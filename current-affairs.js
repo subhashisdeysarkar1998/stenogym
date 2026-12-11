@@ -1,4 +1,4 @@
-// STENOGYM CURRENT AFFAIRS DESK ENGINE (v4.0)
+// STENOGYM CURRENT AFFAIRS DESK ENGINE (v5.1 — Haptics/Audio, Calendar Sort, Print Footer & Live Gear) — SEO, Vector PDF, ₹21 Bundle & GA4 Ready)
 // ==========================================
 
 // ==========================================
@@ -157,13 +157,7 @@ firebase.auth().onAuthStateChanged((user) => {
     }
 });
 
-// Anti-theft & keyboard navigation
-document.addEventListener("contextmenu", (e) => e.preventDefault());
-document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && ["c", "p", "s", "u"].includes(e.key.toLowerCase())) {
-        e.preventDefault();
-    }
-});
+// Web text selection & right-click stay open for student convenience; watermarking lives inside PDFs.
 
 window.addEventListener("keydown", (e) => {
     if (["input", "textarea", "select"].includes(document.activeElement?.tagName?.toLowerCase())) return;
@@ -193,22 +187,25 @@ function isDirectCheckoutUrl(url) {
     return /razorpay\.|rzp\.io|cosmofeed\.com|topmate\.io|instamojo\.com/i.test(url);
 }
 
-window.triggerTelegramDownload = function (e, type = "daily", urlEn = null, urlHi = null) {
+window.triggerTelegramDownload = function (e, type = "daily", urlEn = null, urlHi = null, deckTitle = "") {
     if (e) e.preventDefault();
     const targetUrl = currentLang === "hi" ? urlHi || urlEn : urlEn || urlHi;
 
-    // Paid checkout links open directly without showing Telegram gate
+    // Paid ₹21 bundle checkout links open directly without showing Telegram gate
     if (type === "compilation" && isDirectCheckoutUrl(targetUrl)) {
-        window.open(targetUrl, "_blank");
+        if (typeof window.trackStenoEvent === "function") {
+            window.trackStenoEvent("bundle_21_click", { deck_title: deckTitle || currentCompId || "bundle", checkout_url: targetUrl });
+        }
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
         return;
     }
 
     const hasJoined = localStorage.getItem("hasJoinedTelegram");
     if (!hasJoined) {
-        window.pendingDownload = { type, urlEn, urlHi };
+        window.pendingDownload = { type, urlEn, urlHi, deckTitle };
         document.getElementById("telegramGrowthModal")?.classList.remove("hidden");
     } else {
-        executeDownload(type, urlEn, urlHi);
+        executeDownload(type, urlEn, urlHi, deckTitle);
     }
 };
 
@@ -217,17 +214,20 @@ window.acceptTelegramAndDownload = function () {
     closeTgModal();
     setTimeout(() => {
         if (window.pendingDownload) {
-            executeDownload(window.pendingDownload.type, window.pendingDownload.urlEn, window.pendingDownload.urlHi);
+            executeDownload(window.pendingDownload.type, window.pendingDownload.urlEn, window.pendingDownload.urlHi, window.pendingDownload.deckTitle);
         }
     }, 900);
 };
 
-function executeDownload(type, urlEn, urlHi) {
+function executeDownload(type, urlEn, urlHi, deckTitle = "") {
     if (type === "daily") {
         generateDailyPDF();
     } else if (type === "compilation") {
         const targetUrl = currentLang === "hi" ? urlHi || urlEn : urlEn || urlHi;
-        if (targetUrl) window.open(targetUrl, "_blank");
+        if (typeof window.trackStenoEvent === "function") {
+            window.trackStenoEvent("compilation_pdf_click", { deck_title: deckTitle || currentCompId || "compilation" });
+        }
+        if (targetUrl) window.open(targetUrl, "_blank", "noopener,noreferrer");
     }
 }
 
@@ -331,6 +331,8 @@ window.setLanguage = function (lang) {
         });
     }
     applyStaticTranslations();
+    syncQuizSoundButtons();
+    hydrateCaFeaturedGear();
 
     if (activeView === "daily") {
         renderDailyView();
@@ -446,6 +448,181 @@ function getTimestampMs(ts) {
     if (typeof ts === "object" && ts.seconds) return ts.seconds * 1000;
     return 0;
 }
+
+// ==========================================
+// 6B. QUIZ AUDIO CHIME + HAPTIC VIBRATION + CALENDAR CHRONOLOGICAL SORT
+// ==========================================
+let quizSoundEnabled = localStorage.getItem("stenoQuizSound") !== "off";
+let stenoAudioCtx = null;
+
+function syncQuizSoundButtons() {
+    document.querySelectorAll(".quiz-sound-btn").forEach((btn) => {
+        btn.textContent = quizSoundEnabled ? "🔊" : "🔇";
+        btn.title = quizSoundEnabled ? "Sound & Haptics ON (Click to Mute)" : "Sound Muted (Click to Unmute)";
+    });
+}
+
+window.toggleQuizSound = function () {
+    quizSoundEnabled = !quizSoundEnabled;
+    localStorage.setItem("stenoQuizSound", quizSoundEnabled ? "on" : "off");
+    syncQuizSoundButtons();
+    if (quizSoundEnabled) playQuizFeedback(true);
+};
+
+function playQuizFeedback(isCorrect) {
+    // 1. Subtle Android haptic vibration (always light, non-intrusive)
+    try {
+        if (navigator.vibrate) {
+            navigator.vibrate(isCorrect ? [18, 30, 18] : [38]);
+        }
+    } catch (e) {}
+
+    // 2. Crisp Web Audio chime (respects Mute toggle)
+    if (!quizSoundEnabled) return;
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!stenoAudioCtx) stenoAudioCtx = new AudioCtx();
+        if (stenoAudioCtx.state === "suspended") stenoAudioCtx.resume();
+
+        const now = stenoAudioCtx.currentTime;
+        const osc = stenoAudioCtx.createOscillator();
+        const gain = stenoAudioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(stenoAudioCtx.destination);
+
+        if (isCorrect) {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.085); // E5
+            gain.gain.setValueAtTime(0.085, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.32);
+        } else {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(195, now);
+            osc.frequency.exponentialRampToValueAtTime(135, now + 0.16);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            osc.start(now);
+            osc.stop(now + 0.19);
+        }
+    } catch (e) {}
+}
+
+window.shareQuizScore = async function (mode) {
+    let text = "";
+    if (mode === "daily") {
+        const saved = JSON.parse(localStorage.getItem(getDailyQuizStorageKey()) || '{"correct":0,"attempted":0}');
+        const pct = saved.attempted ? Math.round((saved.correct / saved.attempted) * 100) : 0;
+        text = `I scored ${saved.correct}/${saved.attempted} (${pct}%) on Stenogym Daily Current Affairs Quiz (${formatISTDisplay(selectedDateStr)})! Test yourself free: ${window.location.href}`;
+    } else {
+        const saved = JSON.parse(localStorage.getItem(`quiz_prog_${currentCompId}`) || '{"correct":0,"attempted":0}');
+        const pct = saved.attempted ? Math.round((saved.correct / saved.attempted) * 100) : 0;
+        const title = compilationsData[currentCompId]?.displayTitle || "Current Affairs Drill";
+        text = `I scored ${saved.correct}/${saved.attempted} (${pct}%) on Stenogym "${title}" Quiz! Practice free: ${window.location.href}`;
+    }
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: document.title, text, url: window.location.href });
+        } else {
+            await navigator.clipboard.writeText(text);
+            if (typeof window.showStenoToast === "function") window.showStenoToast("Quiz score copied! Paste in WhatsApp or Telegram.");
+            else alert("Score copied to clipboard!");
+        }
+    } catch (e) {}
+};
+
+// Strict Calendar Chronological Parser (prevents edited old months/weeks from jumping to top!)
+const MONTH_NAME_MAP = {
+    jan: 1, january: 1,
+    feb: 2, february: 2,
+    mar: 3, march: 3,
+    apr: 4, april: 4,
+    may: 5,
+    jun: 6, june: 6,
+    jul: 7, july: 7,
+    aug: 8, august: 8,
+    sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10,
+    nov: 11, november: 11,
+    dec: 12, december: 12
+};
+
+function parseCalendarSortScore(rawText) {
+    const s = String(rawText || "").toLowerCase();
+    // 1. Exact ISO date YYYY-MM-DD
+    const iso = s.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+    if (iso) {
+        return parseInt(iso[1], 10) * 10000 + parseInt(iso[2], 10) * 100 + parseInt(iso[3], 10);
+    }
+    // 2. Year + latest Month mentioned (e.g., "May–June 2026" -> 20260600, "Nov Week 3 2026" -> 20261103)
+    const yearMatches = s.match(/\b(20\d{2})\b/g);
+    const year = yearMatches ? Math.max(...yearMatches.map((y) => parseInt(y, 10))) : 0;
+
+    let maxMonth = 0;
+    const words = s.match(/[a-z]+/g) || [];
+    words.forEach((w) => {
+        if (MONTH_NAME_MAP[w] && MONTH_NAME_MAP[w] > maxMonth) {
+            maxMonth = MONTH_NAME_MAP[w];
+        }
+    });
+
+    // Optional week or day number (e.g. "Week 3" -> 3, "16-22 Nov" -> 22)
+    let subDay = 0;
+    const wk = s.match(/week\s*[-#]?\s*([1-5])/i);
+    if (wk) subDay = parseInt(wk[1], 10);
+    else {
+        const dayNums = s.match(/\b([0-2]?\d|3[01])\b/g);
+        if (dayNums && maxMonth > 0) {
+            const validDays = dayNums.map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= 31);
+            if (validDays.length) subDay = Math.max(...validDays);
+        }
+    }
+
+    if (year > 0 && maxMonth > 0) return year * 10000 + maxMonth * 100 + subDay;
+    if (year > 0) return year * 10000;
+    if (maxMonth > 0) return 2000 * 10000 + maxMonth * 100 + subDay;
+    return 0;
+}
+
+async function hydrateCaFeaturedGear() {
+    const grid = document.getElementById("caLiveGearGrid");
+    if (!grid) return;
+    try {
+        const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!Array.isArray(json.documents) || json.documents.length === 0) return;
+        const items = json.documents.map((doc) => formatRestDocument(doc)).filter((p) => p && p.name);
+        const featured = items.filter((p) => p.featured);
+        const picks = (featured.length >= 2 ? featured : items).slice(0, 3);
+        if (picks.length === 0) return;
+
+        grid.innerHTML = picks
+            .map((p) => {
+                const isMock = /mock/i.test(p.category || "");
+                const safeUrl = /^https?:\/\//i.test(p.link || "") ? p.link : "gear.html";
+                return `<a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="p-3.5 rounded-2xl ${
+                    isMock
+                        ? "bg-amber-50/70 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
+                        : "bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700"
+                } border hover:border-indigo-400 transition flex flex-col justify-between gap-2">
+                    <div>
+                        <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${
+                            isMock ? "bg-amber-500 text-slate-950" : "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
+                        } mb-1.5">${escapeHtml(p.badge || p.category || "Recommended")}</span>
+                        <div class="font-black text-slate-900 dark:text-white line-clamp-2">${escapeHtml(p.name)}</div>
+                        ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.note)}</p>` : ""}
+                    </div>
+                    <div class="text-[11px] font-black text-indigo-600 dark:text-indigo-400">${isMock ? "View Pass & Offer" : "Check Latest Price"} &rarr;</div>
+                </a>`;
+            })
+            .join("");
+    } catch (e) {}
+}
+
 
 // ==========================================
 // 7. STUDY STREAK, DATE & AUDIO BRIEF
@@ -683,9 +860,10 @@ tabSpecial?.addEventListener("click", () => {
 // 9. BOOKMARKS, PROGRESS & SCROLL HIGHLIGHT
 // ==========================================
 window.toggleBookmark = function (e, docId, btnId) {
-    if (!requireLogin(e)) return;
+    if (e) e.preventDefault();
     const btn = document.getElementById(btnId);
     const idx = savedBookmarks.indexOf(docId);
+    let wasAdded = false;
 
     if (idx > -1) {
         savedBookmarks.splice(idx, 1);
@@ -693,6 +871,7 @@ window.toggleBookmark = function (e, docId, btnId) {
         if (btn) btn.innerHTML = currentLang === "hi" ? "🔖 सहेजें" : "🔖 Save";
     } else {
         savedBookmarks.push(docId);
+        wasAdded = true;
         btn?.classList.add("bg-indigo-100", "dark:bg-indigo-900/50", "text-indigo-700", "dark:text-indigo-400");
         if (btn) btn.innerHTML = currentLang === "hi" ? "🔖 सहेजा गया" : "🔖 Saved";
     }
@@ -700,6 +879,8 @@ window.toggleBookmark = function (e, docId, btnId) {
 
     if (activeUser) {
         db.collection("users").doc(activeUser.uid).set({ bookmarks: savedBookmarks }, { merge: true }).catch(() => {});
+    } else if (wasAdded && typeof window.showStenoToast === "function") {
+        window.showStenoToast("Bookmark saved on this device! Sign in free anytime to sync.", "Free Login", "login.html");
     }
 };
 
@@ -1005,8 +1186,12 @@ window.handleDailyRapidAnswer = function (e, docId, uiIdx, selIdx, corIdx, encod
 
     const scoreBadge = document.getElementById("dailyQuizScoreBadge");
     if (scoreBadge) scoreBadge.textContent = `Score: ${saved.correct}/${saved.attempted}`;
+    playQuizFeedback(selIdx === corIdx);
     updateLocalStudyTracker(true);
     restoreDailyRapidAnswerUI(uiIdx, selIdx, corIdx, encodedExp);
+    if (typeof window.trackStenoEvent === "function" && saved.attempted === allArticlesCache.length) {
+        window.trackStenoEvent("quiz_completed", { quiz_type: "daily_rapid", date: selectedDateStr, score: saved.correct, total: saved.attempted });
+    }
 
     if (!readArticlesSet.has(docId)) {
         readArticlesSet.add(docId);
@@ -1208,6 +1393,7 @@ window.handleOptionSelect = function (e, docId, uiIdx, selIdx, corIdx, encodedEx
     const expCorrectPrefix = currentLang === "hi" ? "शानदार!" : "Excellent!";
     const expIncorrectPrefix = currentLang === "hi" ? "गलत।" : "Incorrect.";
 
+    playQuizFeedback(selIdx === corIdx);
     if (selIdx === corIdx) {
         buttons[selIdx].classList.remove("opacity-50");
         buttons[selIdx].classList.replace("border-slate-100", "border-emerald-500");
@@ -1262,18 +1448,30 @@ window.resetQuiz = function (uiIdx) {
 };
 
 // ==========================================
-// 12. NATIVE DAILY PDF GENERATOR
+// 12. CRISP VECTOR DAILY PDF STUDIO (ZERO RAM CRASH + 4-PLATFORM LINKS)
 // ==========================================
 window.generateDailyPDF = function () {
     if (allArticlesCache.length === 0) return alert("No news available to generate PDF.");
-    const btn = document.getElementById("btnDailyPdf");
-    const origHTML = btn ? btn.innerHTML : "";
-    if (btn) {
-        btn.innerHTML = "<span>⏳</span>";
-        btn.disabled = true;
+    if (typeof window.trackStenoEvent === "function") {
+        window.trackStenoEvent("daily_pdf_download", { date: selectedDateStr, lang: currentLang, cards: allArticlesCache.length });
+    }
+
+    const win = window.open("", "_blank");
+    if (!win) {
+        alert("Pop-up blocked! Please allow pop-ups for stenogym.com to save your crisp Vector PDF.");
+        return;
     }
 
     const isHi = currentLang === "hi";
+    const cfg = window.STENOGYM_CONFIG || {
+        siteUrl: "https://stenogym.com",
+        social: {
+            telegram: "https://t.me/stenogym",
+            facebook: "https://www.facebook.com/stenogym",
+            youtube: "https://youtube.com/@stenogym",
+            instagram: "https://www.instagram.com/stenogym"
+        }
+    };
     const logoDataUrl = typeof stenogymLogoBase64 !== "undefined" ? stenogymLogoBase64 : "";
 
     const formatHighlight = (text) => {
@@ -1283,7 +1481,7 @@ window.generateDailyPDF = function () {
             .replace(/\*\*(.+?)\*\*(?!\*)/g, (_, p1) => {
                 const c = p1.replace(/\*/g, "").trim();
                 const isNum = /^[\₹\$€£]?\d+[\d.,]*%?(st|nd|rd|th)?(\s*(Crore|Lakh|Million|Billion))?$/i.test(c) || !isNaN(parseFloat(c));
-                return `<strong style="color:${isNum ? "#e11d48" : "#2563eb"};font-weight:900;">${p1}</strong>`;
+                return `<strong style="color:${isNum ? "#e11d48" : "#1d4ed8"};font-weight:800;">${p1}</strong>`;
             })
             .replace(/(^|[\s(\['"“‘>—–:\/\-])\*([^*\n]+?)\*/g, (_, pre, txt) => `${pre}${txt.trim()}`);
     };
@@ -1295,123 +1493,193 @@ window.generateDailyPDF = function () {
         return acc;
     }, {});
     const sortedCategories = Object.keys(groupedData).sort();
+    const palette = [
+        { hex: "#4f46e5", soft: "#eef2ff", border: "#c7d2fe", text: "#3730a3" },
+        { hex: "#059669", soft: "#ecfdf5", border: "#a7f3d0", text: "#065f46" },
+        { hex: "#d97706", soft: "#fffbeb", border: "#fde68a", text: "#92400e" },
+        { hex: "#e11d48", soft: "#fff1f2", border: "#fecdd3", text: "#9f1239" },
+        { hex: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe", text: "#5b21b6" },
+        { hex: "#0284c7", soft: "#f0f9ff", border: "#bae6fd", text: "#075985" }
+    ];
+    const practiceUrl = `${cfg.siteUrl}/current-affairs.html?tab=daily&date=${encodeURIComponent(selectedDateStr)}`;
 
-    let htmlContent = `<div style="font-family:'Segoe UI',Arial,sans-serif;background:#fff;">`;
-    htmlContent += `<div style="page-break-after:always;padding:20px 40px;">
-        <div style="border-left:8px solid #0f172a;padding-left:24px;margin-bottom:36px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-                <h1 style="margin:0;color:#0f172a;font-size:32px;font-weight:900;letter-spacing:2px;">STENOGYM</h1>
-                <h2 style="margin:4px 0 0 0;color:#e11d48;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;">${isHi ? "दैनिक करेंट अफेयर्स" : "DAILY CURRENT AFFAIRS DIGEST"}</h2>
-            </div>
-            ${logoDataUrl ? `<img src="${logoDataUrl}" style="width:50px;height:50px;object-fit:contain;">` : ""}
-        </div>
-        <div style="margin-bottom:28px;font-size:14px;font-weight:800;color:#334155;border-bottom:2px solid #e2e8f0;padding-bottom:10px;">
-            📅 ${escapeHtml(selectedDateStr)} &nbsp;&bull;&nbsp; ${allArticlesCache.length} Total Cards
-        </div>
-        <div style="margin-bottom:36px;">
-            <h3 style="margin-top:0;color:#0f172a;font-size:16px;text-transform:uppercase;margin-bottom:14px;">Document Index</h3>
-            ${sortedCategories.map((cat, idx) => `<div style="padding:9px 0;border-bottom:1px dashed #e2e8f0;font-size:13px;font-weight:700;color:#334155;display:flex;justify-content:space-between;"><span>${idx + 1}. ${groupedData[cat][0]?.emoji || "📌"} ${escapeHtml(cat)}</span><span style="color:#4f46e5;">${groupedData[cat].length} Cards</span></div>`).join("")}
-        </div>
-        <div style="text-align:center;padding-top:20px;">
-            <a href="https://www.stenogym.com" style="display:inline-block;background:#f8fafc;border:2px solid #4f46e5;color:#4f46e5;text-decoration:none;font-weight:900;font-size:13px;padding:12px 24px;border-radius:6px;">🎯 Practice as Timed Mock on Stenogym</a>
-        </div>
-    </div>`;
-
-    sortedCategories.forEach((category) => {
-        const items = groupedData[category];
-        const catEmoji = items[0]?.emoji || "📌";
-        htmlContent += `<div style="background:#4f46e5;color:#fff;padding:10px 16px;border-radius:4px;margin-top:18px;margin-bottom:14px;page-break-after:avoid;page-break-inside:avoid;">
-            <h2 style="margin:0;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1px;">${catEmoji} ${escapeHtml(category)}</h2>
+    let sectionsHtml = "";
+    sortedCategories.forEach((cat, sIdx) => {
+        const p = palette[sIdx % palette.length];
+        const items = groupedData[cat];
+        const secEmoji = items[0]?.emoji || "📌";
+        sectionsHtml += `
+        <div class="cat-banner" id="sec-${sIdx}" style="background:${p.hex};">
+            <span class="cat-banner-title">${sIdx + 1}. ${secEmoji} ${escapeHtml(cat)} (${items.length})</span>
+            <span class="cat-banner-actions">
+                <a href="${practiceUrl}" target="_blank" class="banner-btn">⚡ Practice Online &nearr;</a>
+                <a href="#doc-index" class="banner-btn">&uarr; Index</a>
+            </span>
         </div>`;
 
-        items.forEach((card, index) => {
-            const hLine = isHi ? card.oneLiner_hi || card.oneLiner : card.oneLiner;
-            const cBullets = isHi ? card.contextBullets_hi || card.contextBullets || [] : card.contextBullets || [];
-            const subCat = isHi ? card.subCategory_hi || card.subCategory : card.subCategory;
-            const statBox = isHi ? card.staticBox_hi?.facts || card.staticBox?.facts : card.staticBox?.facts;
+        items.forEach((card, cIdx) => {
+            const hLine = isHi ? card.oneLiner_hi || card.oneLiner || "" : card.oneLiner || "";
+            const sub = isHi ? card.subCategory_hi || card.subCategory || "" : card.subCategory || "";
+            const bullets = (isHi ? card.contextBullets_hi || card.contextBullets || [] : card.contextBullets || []).filter((b) => String(b).trim() !== "");
+            const st = isHi ? card.staticBox_hi?.facts || card.staticBox?.facts || "" : card.staticBox?.facts || "";
             const mcq = isHi ? card.mcq_hi || card.mcq || {} : card.mcq || {};
 
-            const bullets = cBullets.filter((b) => b.trim() !== "").map((b) => `<li style="page-break-inside:avoid;margin:5px 0;">${formatHighlight(b)}</li>`).join("");
-            const staticFacts = statBox ? `<div style="page-break-inside:avoid;background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 12px;font-size:11px;color:#475569;margin:10px 0;font-weight:600;">🧠 <strong>Static:</strong> ${formatHighlight(statBox)}</div>` : "";
+            const bulletsHtml = bullets.length
+                ? `<ul class="card-bullets">${bullets.map((b) => `<li class="atomic-unit">${formatHighlight(b)}</li>`).join("")}</ul>`
+                : "";
+            const staticHtml = st
+                ? `<div class="static-box atomic-unit" style="border-left-color:${p.hex};background:${p.soft};">🧠 <strong style="color:${p.text};">Static:</strong> ${formatHighlight(st)}</div>`
+                : "";
+
             let mcqHtml = "";
             if (mcq && mcq.question) {
                 const ansIdx = Number(mcq.correctIndex) || 0;
                 const ansChar = String.fromCharCode(65 + ansIdx);
                 const ansText = mcq.options ? mcq.options[ansIdx] : "";
-                mcqHtml = `<div style="page-break-inside:avoid;border-left:3px solid #059669;background:#f0fdf4;padding:10px 14px;margin-top:10px;border-radius:4px;">
-                    <div style="font-size:11.5px;font-weight:800;color:#065f46;margin-bottom:5px;">${isHi ? "प्रश्न:" : "Q."} ${formatHighlight(mcq.question)}</div>
-                    <div style="font-size:11px;font-weight:700;color:#047857;margin-bottom:5px;">${isHi ? "उत्तर:" : "Ans:"} ${ansChar}. ${formatHighlight(ansText)}</div>
-                    <div style="font-size:10.5px;color:#334155;line-height:1.45;border-top:1px dashed #a7f3d0;padding-top:5px;"><em>${formatHighlight(mcq.explanation)}</em></div>
+                mcqHtml = `
+                <div class="mcq-box">
+                    <div class="mcq-q atomic-unit">${isHi ? "प्रश्न:" : "Q."} ${formatHighlight(mcq.question)}</div>
+                    <div class="atomic-unit">
+                        <div class="mcq-a">${isHi ? "उत्तर:" : "Ans:"} ${ansChar}. ${formatHighlight(ansText)}</div>
+                        ${mcq.explanation ? `<div class="mcq-exp">${formatHighlight(mcq.explanation)}</div>` : ""}
+                    </div>
                 </div>`;
             }
-            htmlContent += `<div style="margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
-                <div style="page-break-inside:avoid;page-break-after:avoid;">
-                    <div style="font-size:10px;font-weight:900;color:#e11d48;margin-bottom:3px;text-transform:uppercase;">#${index + 1} &bull; ${escapeHtml(subCat || "NEWS")}</div>
-                    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:8px;line-height:1.4;">${formatHighlight(hLine)}</div>
+
+            sectionsHtml += `
+            <div class="news-card" style="border-left: 3px solid ${p.border};">
+                <div class="atomic-unit keep-with-next">
+                    <div class="card-meta" style="color:${p.text};">#${cIdx + 1} &bull; ${escapeHtml(sub || "EXAM UPDATE")}</div>
+                    ${hLine ? `<div class="card-headline">${formatHighlight(hLine)}</div>` : ""}
                 </div>
-                <ul style="font-size:11.5px;color:#334155;line-height:1.55;margin-top:0;padding-left:18px;list-style-type:disc;">${bullets}</ul>
-                ${staticFacts}
+                ${bulletsHtml}
+                ${staticHtml}
                 ${mcqHtml}
             </div>`;
         });
     });
 
-    htmlContent += `</div>`;
-    const element = document.createElement("div");
-    element.innerHTML = htmlContent;
+    sectionsHtml += `
+    <div class="end-signoff atomic-unit">
+        <div class="end-title">${isHi ? "स्टेनोजिम के साथ रोज़ अभ्यास करें (100% मुफ़्त)" : "Continue Revising Free With Stenogym"}</div>
+        <div class="end-links">
+            <a href="${practiceUrl}" target="_blank">🌐 Live Quiz: stenogym.com</a> &bull;
+            <a href="${cfg.social.telegram}" target="_blank">✈ Telegram: t.me/stenogym</a> &bull;
+            <a href="${cfg.social.youtube}" target="_blank">▶ YouTube: @stenogym</a> &bull;
+            <a href="${cfg.social.facebook}" target="_blank">📘 Facebook: /stenogym</a> &bull;
+            <a href="${cfg.social.instagram}" target="_blank">📷 Instagram: @stenogym</a>
+        </div>
+    </div>`;
 
-    const opt = {
-        margin: [0.5, 0.5, 0.8, 0.5],
-        filename: `Stenogym_Daily_CA_${selectedDateStr.replace(/\s+/g, "_")}.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
-        pagebreak: { mode: ["css", "legacy"] },
-        enableLinks: true,
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: "in", format: "a4", orientation: "portrait" }
-    };
-
-    html2pdf()
-        .set(opt)
-        .from(element)
-        .toPdf()
-        .get("pdf")
-        .then((pdf) => {
-            const totalPages = pdf.internal.getNumberOfPages();
-            const pw = pdf.internal.pageSize.getWidth();
-            const ph = pdf.internal.pageSize.getHeight();
-            for (let i = 1; i <= totalPages; i++) {
-                pdf.setPage(i);
-                pdf.setDrawColor(15, 23, 42);
-                pdf.setLineWidth(0.02);
-                pdf.rect(0.25, 0.25, pw - 0.5, ph - 0.5);
-                if (logoDataUrl) {
-                    try {
-                        pdf.setGState(new pdf.GState({ opacity: 0.03 }));
-                        pdf.addImage(logoDataUrl, "PNG", (pw - 4) / 2, (ph - 4) / 2, 4, 4);
-                        pdf.setGState(new pdf.GState({ opacity: 1.0 }));
-                    } catch (e) {}
-                }
-                pdf.setDrawColor(226, 232, 240);
-                pdf.setLineWidth(0.01);
-                pdf.line(0.25, ph - 0.65, pw - 0.25, ph - 0.65);
-                pdf.setFontSize(9);
-                pdf.setFont("helvetica", "bold");
-                pdf.setTextColor(15, 23, 42);
-                pdf.textWithLink("STENOGYM.COM", 0.5, ph - 0.45, { url: "https://www.stenogym.com" });
-                pdf.setFont("helvetica", "normal");
-                pdf.setTextColor(100, 116, 139);
-                pdf.textWithLink("Official Telegram: t.me/stenogym", 2.2, ph - 0.45, { url: "https://t.me/stenogym" });
-                pdf.setFont("helvetica", "bold");
-                pdf.text(`Page ${i} of ${totalPages}`, pw - 0.9, ph - 0.45);
-            }
-        })
-        .save()
-        .then(() => {
-            if (btn) {
-                btn.innerHTML = origHTML;
-                btn.disabled = false;
-            }
-        });
+    win.document.title = `Stenogym_Daily_CA_${selectedDateStr}_${isHi ? "HI" : "EN"}`;
+    const styleEl = win.document.createElement("style");
+    styleEl.textContent = `
+        @page { size: A4; margin: 8mm 8mm 10.5mm 8mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 800; color: #334155; padding-right: 1mm; padding-top: 1.5mm; } }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #f1f5f9; }
+        .atomic-unit { page-break-inside: avoid; break-inside: avoid; }
+        .keep-with-next { page-break-after: avoid; break-after: avoid; }
+        .toolbar { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 999; font-size: 12px; }
+        .toolbar button { background: #10b981; color: #0f172a; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 13px; white-space: nowrap; }
+        .page-watermark { position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 40; opacity: 0.05; }
+        .wm-logo { width: 250px; height: 250px; object-fit: contain; }
+        .page-border, .page-footer { display: none; }
+        .wrap { max-width: 820px; margin: 18px auto 34px auto; background: #ffffff; border: 2px solid #0f172a; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12); }
+        .cover-page { page-break-after: always; break-after: page; padding: 24px 26px; min-height: 880px; display: flex; flex-direction: column; justify-content: space-between; }
+        .brand-bar { border-left: 8px solid #0f172a; padding-left: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .brand-name { font-size: 30px; font-weight: 900; letter-spacing: 2px; }
+        .brand-sub { font-size: 11px; font-weight: 800; color: #e11d48; letter-spacing: 1.5px; margin-top: 2px; }
+        .brand-logo { width: 52px; height: 52px; object-fit: contain; }
+        .cover-title { font-size: 25px; font-weight: 900; margin: 0 0 8px 0; }
+        .cover-meta { font-size: 12px; font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 18px; }
+        .index-row { display: flex; justify-content: space-between; padding: 8px 11px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: #1e293b; text-decoration: none; margin-bottom: 6px; }
+        .cover-cta { text-align: center; padding: 12px 16px; border: 1.8px solid #4f46e5; border-radius: 8px; background: #eef2ff; font-size: 11px; font-weight: 700; line-height: 1.7; }
+        .cover-cta a { color: #3730a3; text-decoration: none; margin: 0 5px; }
+        .print-layout { width: 100%; border-collapse: collapse; }
+        .content-cell { padding: 12px 24px 24px 24px; }
+        .cat-banner { color: #fff; padding: 8px 14px; border-radius: 6px; margin: 18px 0 12px 0; display: flex; justify-content: space-between; align-items: center; page-break-after: avoid; }
+        .cat-banner-title { font-size: 12.5px; font-weight: 900; text-transform: uppercase; }
+        .banner-btn { background: rgba(255,255,255,0.2); color: #fff; text-decoration: none; font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.38); margin-left: 5px; }
+        .news-card { margin-bottom: 16px; padding: 2px 0 12px 13px; border-bottom: 1px solid #e2e8f0; }
+        .card-meta { font-size: 9.5px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
+        .card-headline { font-size: 12.6px; font-weight: 800; color: #0f172a; line-height: 1.5; margin-bottom: 8px; }
+        .card-bullets { margin: 0 0 9px 0; padding-left: 19px; font-size: 10.6px; line-height: 1.6; color: #334155; }
+        .card-bullets li { margin-bottom: 5px; }
+        .static-box { border-left: 3px solid #64748b; padding: 7px 11px; font-size: 10.2px; line-height: 1.5; color: #334155; margin: 8px 0; border-radius: 0 5px 5px 0; }
+        .mcq-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 3.5px solid #059669; padding: 9px 12px; border-radius: 6px; margin-top: 8px; }
+        .mcq-q { font-size: 10.6px; font-weight: 800; color: #065f46; margin-bottom: 5px; }
+        .mcq-a { font-size: 10.3px; font-weight: 800; color: #047857; margin-bottom: 4px; }
+        .mcq-exp { font-size: 9.9px; color: #334155; border-top: 1px dashed #a7f3d0; padding-top: 5px; line-height: 1.5; }
+        .end-signoff { margin: 18px 0 8px 0; padding: 13px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center; }
+        .end-title { font-size: 11.5px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+        .end-links { font-size: 10px; font-weight: 700; line-height: 1.7; }
+        .end-links a { color: #4f46e5; text-decoration: none; margin: 0 4px; }
+        @media print {
+            body { background: #ffffff; }
+            .toolbar { display: none !important; }
+            .wrap { max-width: 100%; margin: 0; border: none; box-shadow: none; }
+            .cover-page { min-height: 254mm; max-height: 258mm; padding: 6mm 7mm; }
+            .page-border { display: block !important; position: fixed; top: 0; left: 0; right: 0; bottom: 9.5mm; border: 1.8px solid #0f172a; pointer-events: none; z-index: 50; }
+            .page-footer { display: flex !important; position: fixed; left: 0; right: 28mm; bottom: 1.6mm; height: 6mm; padding: 0 1.5mm; align-items: center; justify-content: flex-start; background: #ffffff; z-index: 99; font-size: 7.8pt; font-weight: 800; }
+            .page-footer a { text-decoration: none; color: #0f172a; margin-right: 8px; }
+            .head-sp { height: 6mm; }
+            .foot-sp { height: 17mm; }
+            .content-cell { padding: 0 7mm; }
+        }
+    `;
+    win.document.head.appendChild(styleEl);
+    win.document.body.innerHTML = `
+        <div class="toolbar">
+            <span>📄 Stenogym Vector Daily PDF (${allArticlesCache.length} Cards) — Enable <strong>Background graphics</strong> &amp; disable <strong>Headers and footers</strong></span>
+            <button onclick="window.print()">🖨️ Save as PDF</button>
+        </div>
+        <div class="page-border" aria-hidden="true"></div>
+        <div class="page-footer">
+            <div>
+                <a href="${cfg.siteUrl}" target="_blank">STENOGYM.COM</a>
+                <a href="${cfg.social.telegram}" target="_blank" style="color:#0284c7;">✈ t.me/stenogym</a>
+                <a href="${cfg.social.youtube}" target="_blank" style="color:#dc2626;">▶ @stenogym</a>
+                <a href="${cfg.social.facebook}" target="_blank" style="color:#1877F2;">📘 /stenogym</a>
+            </div>
+        </div>
+        <div class="page-watermark" aria-hidden="true">${logoDataUrl ? `<img src="${logoDataUrl}" class="wm-logo" />` : ""}</div>
+        <div class="wrap">
+            <div class="cover-page" id="doc-index">
+                <div>
+                    <div class="brand-bar">
+                        <div>
+                            <div class="brand-name">STENOGYM</div>
+                            <div class="brand-sub">${isHi ? "दैनिक करेंट अफेयर्स संकलन" : "DAILY CURRENT AFFAIRS DIGEST"}</div>
+                        </div>
+                        ${logoDataUrl ? `<img src="${logoDataUrl}" class="brand-logo" />` : ""}
+                    </div>
+                    <h1 class="cover-title">${escapeHtml(formatISTDisplay(selectedDateStr))}</h1>
+                    <p class="cover-meta">${sortedCategories.length} Categories &bull; ${allArticlesCache.length} Verified Exam Cards &bull; PIB, RBI &amp; Official Sources</p>
+                    ${sortedCategories.map((cat, idx) => {
+                        const p = palette[idx % palette.length];
+                        return `<a href="#sec-${idx}" class="index-row" style="border-left:3.5px solid ${p.hex};background:${p.soft};">
+                            <span><strong style="color:${p.text};">${idx + 1}.</strong> ${groupedData[cat][0]?.emoji || "📌"} ${escapeHtml(cat)}</span>
+                            <span style="color:${p.text};">${groupedData[cat].length} Cards &rarr;</span>
+                        </a>`;
+                    }).join("")}
+                </div>
+                <div class="cover-cta">
+                    <div><a href="${practiceUrl}" target="_blank">🎯 Practice Free Interactive Quiz at <strong>stenogym.com</strong></a></div>
+                    <div>
+                        <a href="${cfg.social.telegram}" target="_blank">✈ Telegram</a> &bull;
+                        <a href="${cfg.social.youtube}" target="_blank">▶ YouTube</a> &bull;
+                        <a href="${cfg.social.facebook}" target="_blank">📘 Facebook</a> &bull;
+                        <a href="${cfg.social.instagram}" target="_blank">📷 Instagram</a>
+                    </div>
+                </div>
+            </div>
+            <table class="print-layout">
+                <thead><tr><td><div class="head-sp"></div></td></tr></thead>
+                <tfoot><tr><td><div class="foot-sp"></div></td></tr></tfoot>
+                <tbody><tr><td class="content-cell">${sectionsHtml}</td></tr></tbody>
+            </table>
+        </div>
+    `;
 };
 
 // ==========================================
@@ -1446,6 +1714,9 @@ async function fetchAllDrillsSummary(forceRefresh = false) {
                     { fieldPath: "folderPdfUrl_en" },
                     { fieldPath: "folderPdfUrl_hi" },
                     { fieldPath: "folderPdfLabel" },
+                    { fieldPath: "isPaidBundle" },
+                    { fieldPath: "bundlePrice" },
+                    { fieldPath: "youtubeUrl" },
                     { fieldPath: "timestamp" }
                 ]
             },
@@ -1479,6 +1750,9 @@ async function fetchAllDrillsSummary(forceRefresh = false) {
                 folderPdfUrl_en: data.folderPdfUrl_en || "",
                 folderPdfUrl_hi: data.folderPdfUrl_hi || "",
                 folderPdfLabel: (data.folderPdfLabel || "").trim(),
+                isPaidBundle: Boolean(data.isPaidBundle),
+                bundlePrice: Number(data.bundlePrice) || 21,
+                youtubeUrl: (data.youtubeUrl || "").trim(),
                 tsMs: getTimestampMs(data.timestamp)
             });
         });
@@ -1489,6 +1763,9 @@ async function fetchAllDrillsSummary(forceRefresh = false) {
 
 function sortEditionsNewestFirst(list) {
     return [...list].sort((a, b) => {
+        const ca = parseCalendarSortScore(`${a.folderName || ""} ${a.displayTitle || ""} ${a.tag || ""} ${a.docId || ""}`);
+        const cb = parseCalendarSortScore(`${b.folderName || ""} ${b.displayTitle || ""} ${b.tag || ""} ${b.docId || ""}`);
+        if (cb !== ca) return cb - ca;
         if (b.tsMs !== a.tsMs) return b.tsMs - a.tsMs;
         return (b.tag || b.docId).localeCompare(a.tag || a.docId);
     });
@@ -1512,8 +1789,15 @@ function renderDeckCardHtml(ed, badgeText, badgeColorClass) {
         ? "📖 डेक खोलें"
         : "📖 Open Deck";
 
-    const defaultPdfLabel = currentLang === "hi" ? "📥 PDF डाउनलोड करें" : "📥 Download PDF";
+    const isPaid = Boolean(ed.isPaidBundle || isDirectCheckoutUrl(pdfEn) || isDirectCheckoutUrl(pdfHi));
+    const priceTag = ed.bundlePrice || 21;
+    const defaultPdfLabel = isPaid
+        ? (currentLang === "hi" ? `🔥 प्रिंट-रेडी मेगा PDF — ₹${priceTag}` : `🔥 Print-Ready Mega PDF — ₹${priceTag}`)
+        : (currentLang === "hi" ? "📥 मुफ़्त PDF (Telegram)" : "📥 Free PDF (Telegram)");
     const pdfBtnLabel = ed.pdfLabel || defaultPdfLabel;
+    const pdfBtnStyle = isPaid
+        ? "bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition w-full"
+        : "bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 transition w-full";
 
     return `
     <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 md:p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
@@ -1535,9 +1819,9 @@ function renderDeckCardHtml(ed, badgeText, badgeColorClass) {
             </a>
             ${
                 hasPdf
-                    ? `<button onclick="triggerTelegramDownload(event, 'compilation', '${escapeJsStr(pdfEn)}', '${escapeJsStr(pdfHi)}')" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 transition w-full">
+                    ? `<button onclick="triggerTelegramDownload(event, 'compilation', '${escapeJsStr(pdfEn)}', '${escapeJsStr(pdfHi)}', '${escapeJsStr(title)}')" class="${pdfBtnStyle}">
                         ${escapeHtml(pdfBtnLabel)}
-                    </button>`
+                    </button>${ed.youtubeUrl ? `<a href="${escapeHtml(ed.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 text-rose-700 dark:text-rose-300 font-bold text-xs px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 transition text-center block w-full">▶ Watch Full YouTube Marathon</a>` : ""}`
                     : ""
             }
         </div>
@@ -1635,7 +1919,13 @@ function renderMonthlyFoldersShelf(editions) {
         }
     });
 
-    const folders = Object.values(folderMap).sort((a, b) => (b.latestTs !== a.latestTs ? b.latestTs - a.latestTs : b.name.localeCompare(a.name)));
+    const folders = Object.values(folderMap).sort((a, b) => {
+        const ca = parseCalendarSortScore(a.name);
+        const cb = parseCalendarSortScore(b.name);
+        if (cb !== ca) return cb - ca;
+        if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+        return b.name.localeCompare(a.name);
+    });
 
     let html = "";
     folders.forEach((folder) => {
@@ -1647,8 +1937,14 @@ function renderMonthlyFoldersShelf(editions) {
             .join("");
         const extraCount = sortedDecks.length > 4 ? `<span class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5">+${sortedDecks.length - 4} more</span>` : "";
         const hasFolderPdf = Boolean(folder.folderPdfEn || folder.folderPdfHi);
-        const defaultLbl = currentLang === "hi" ? "📥 संपूर्ण मासिक मेगा PDF" : "📥 Download Full Month Mega PDF";
+        const isPaidFolder = isDirectCheckoutUrl(folder.folderPdfEn) || isDirectCheckoutUrl(folder.folderPdfHi);
+        const defaultLbl = isPaidFolder
+            ? (currentLang === "hi" ? "🔥 संपूर्ण मासिक प्रिंट PDF — ₹21" : "🔥 Full Month Print-Ready PDF — ₹21")
+            : (currentLang === "hi" ? "📥 संपूर्ण मासिक मेगा PDF" : "📥 Download Full Month Mega PDF");
         const folderBtnLbl = folder.folderPdfLabel || defaultLbl;
+        const folderPdfBtnCls = isPaidFolder
+            ? "bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition w-full"
+            : "bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 transition w-full";
 
         html += `
         <div class="bg-white dark:bg-slate-800 border-2 border-emerald-100 dark:border-emerald-900/50 rounded-3xl p-5 md:p-6 shadow-sm hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-600 transition flex flex-col justify-between">
@@ -1666,7 +1962,7 @@ function renderMonthlyFoldersShelf(editions) {
                 </button>
                 ${
                     hasFolderPdf
-                        ? `<button onclick="triggerTelegramDownload(event, 'compilation', '${escapeJsStr(folder.folderPdfEn)}', '${escapeJsStr(folder.folderPdfHi)}')" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 transition w-full">
+                        ? `<button onclick="triggerTelegramDownload(event, 'compilation', '${escapeJsStr(folder.folderPdfEn)}', '${escapeJsStr(folder.folderPdfHi)}', '${escapeJsStr(folder.name)}')" class="${folderPdfBtnCls}">
                             ${escapeHtml(folderBtnLbl)}
                         </button>`
                         : ""
@@ -1844,26 +2140,33 @@ window.setSpecialFolderFilter = function (key) {
 // ==========================================
 // 14. COMPILATION WORKSPACE & PAGINATION
 // ==========================================
-function injectFaqSchema(cards) {
+function injectFaqSchema(cards, deckTitle = "Current Affairs Revision Deck") {
     const existing = document.getElementById("dynamic-faq-schema");
     if (existing) existing.remove();
+    const cleanTitle = stripBoldMarkers(deckTitle || document.title);
     const schemaData = {
         "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: cards
-            .slice(0, 60)
-            .map((card) => {
-                const mcq = currentLang === "hi" ? card.mcq_hi || card.mcq || {} : card.mcq || {};
-                const q = stripBoldMarkers(mcq?.question || card.oneLiner || "");
-                const ansText = stripBoldMarkers(mcq?.options ? mcq.options[mcq.correctIndex || 0] : "");
-                const exp = stripBoldMarkers(mcq?.explanation || "");
-                return {
-                    "@type": "Question",
-                    name: q,
-                    acceptedAnswer: { "@type": "Answer", text: `${ansText} - ${exp}` }
-                };
-            })
-            .filter((item) => item.name)
+        "@graph": [
+            {
+                "@type": "LearningResource",
+                name: cleanTitle,
+                description: `Free interactive Current Affairs notes, flashcards, and ${cards.length} verified MCQs for SSC CGL, IBPS PO/Clerk, and RRB NTPC.`,
+                educationalLevel: "Indian Competitive Exams (SSC, Banking, Railways)",
+                isAccessibleForFree: true,
+                inLanguage: currentLang === "hi" ? "hi-IN" : "en-IN",
+                author: { "@type": "Organization", name: "Stenogym Editorial Desk", url: "https://stenogym.com/about.html" },
+                provider: { "@type": "Organization", name: "Stenogym", url: "https://stenogym.com" },
+                url: window.location.href
+            },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: "https://stenogym.com/" },
+                    { "@type": "ListItem", position: 2, name: "Current Affairs", item: "https://stenogym.com/current-affairs.html" },
+                    { "@type": "ListItem", position: 3, name: cleanTitle, item: window.location.href }
+                ]
+            }
+        ]
     };
     const script = document.createElement("script");
     script.id = "dynamic-faq-schema";
@@ -1973,7 +2276,7 @@ async function loadAndRenderBundle(compId, bkmkParam = null) {
         document
             .querySelector('meta[name="description"]')
             ?.setAttribute("content", `Interactive practice deck for ${displayTitle} (${cadencePrefix}). Master high-yield MCQs for SSC CGL, RRB NTPC, and Banking exams.`);
-        injectFaqSchema(workingCompilationCards);
+        injectFaqSchema(workingCompilationCards, displayTitle);
 
         currentCompilationPage = 1;
         setCompilationMode(currentCompIsQuizOnly ? "quiz" : "flip");
@@ -2039,6 +2342,8 @@ window.setCompilationMode = function (mode) {
 
     document.getElementById("compilationScoreBadge").style.display = mode === "quiz" ? "inline-block" : "none";
     document.getElementById("btnRetakeCompQuiz").style.display = mode === "quiz" ? "inline-flex" : "none";
+    const shareCompBtn = document.getElementById("btnShareCompScore");
+    if (shareCompBtn) shareCompBtn.style.display = mode === "quiz" ? "inline-flex" : "none";
 
     if (mode === "quiz") {
         const saved = JSON.parse(localStorage.getItem(`quiz_prog_${currentCompId}`) || '{"correct":0,"attempted":0,"answers":{}}');
@@ -2298,6 +2603,7 @@ window.handleCompFlipAnswer = function (e, cardId, uiIdx, selIdx, corIdx, encode
     const expCorrectPrefix = currentLang === "hi" ? "शानदार!" : "Excellent!";
     const expIncorrectPrefix = currentLang === "hi" ? "गलत।" : "Incorrect.";
 
+    playQuizFeedback(selIdx === corIdx);
     if (selIdx === corIdx) {
         buttons[selIdx].classList.remove("opacity-50");
         buttons[selIdx].classList.replace("border-slate-100", "border-emerald-500");
@@ -2362,8 +2668,12 @@ window.handleCompQuizAnswer = function (e, cardId, uiIdx, selIdx, corIdx, encode
     localStorage.setItem(`quiz_prog_${currentCompId}`, JSON.stringify(saved));
 
     document.getElementById("compilationScoreBadge").textContent = `Score: ${saved.correct}/${saved.attempted}`;
+    playQuizFeedback(selIdx === corIdx);
     updateLocalStudyTracker(false);
     restoreCompQuizAnswerUI(uiIdx, selIdx, corIdx, encodedExp);
+    if (typeof window.trackStenoEvent === "function" && saved.attempted > 0 && (saved.attempted % 10 === 0 || saved.attempted === workingCompilationCards.length)) {
+        window.trackStenoEvent("quiz_completed", { quiz_type: "compilation", comp_id: currentCompId, score: saved.correct, total: saved.attempted });
+    }
 
     const filtered = activeCategoryFilter === "all" ? workingCompilationCards : workingCompilationCards.filter((c) => c.category === activeCategoryFilter);
     renderPaginationBar(currentCompilationPage, Math.ceil(filtered.length / COMPILATION_PER_PAGE), filtered);

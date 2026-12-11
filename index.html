@@ -45,6 +45,44 @@
 
   gtag('config', 'G-HH10S2KS46');
 </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "EducationalOrganization",
+          "name": "Stenogym",
+          "url": "https://stenogym.com/",
+          "email": "stenogymsupport@gmail.com",
+          "description": "100% Free AI Shorthand Dictation Practice, Daily Current Affairs, Bilingual Quizzes, and Static GK Hub for SSC, IBPS, and RRB aspirants.",
+          "sameAs": [
+            "https://t.me/stenogym",
+            "https://www.facebook.com/stenogym",
+            "https://youtube.com/@stenogym",
+            "https://www.instagram.com/stenogym"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "name": "Stenogym",
+          "url": "https://stenogym.com/"
+        }
+      ]
+    }
+    </script>
+
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta property="og:site_name" content="Stenogym">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Stenogym | The Ultimate AI Shorthand & SSC Prep Ecosystem">
+    <meta property="og:description" content="Master shorthand at 100+ WPM, practice Daily Current Affairs, and conquer Static GK for SSC Stenographer exams in one unified platform.">
+    <meta property="og:url" content="https://stenogym.com/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Stenogym | The Ultimate AI Shorthand & SSC Prep Ecosystem">
+    <meta name="twitter:description" content="Master shorthand at 100+ WPM, practice Daily Current Affairs, and conquer Static GK for SSC Stenographer exams in one unified platform.">
+    <script defer src="site-config.js?v=1.0"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-cyan-300 selection:text-indigo-900 pt-20 transition-colors duration-300">
 
@@ -76,7 +114,7 @@
                 <!-- Steno Room Dropdown Bridge -->
                 <div class="relative group h-full flex items-center">
                     <button class="flex items-center gap-1 text-slate-300 hover:text-white transition py-2">
-                        <span>Stenoroom</span>
+                        <span>Steno Room</span>
                         <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </button>
                     <!-- Invisible pt-1 bridge prevents menu disappearance -->
@@ -90,6 +128,7 @@
                 </div>
 
                 <a href="blog.html" class="text-slate-300 hover:text-white transition">Blog</a>
+                    <a href="gear.html" class="text-amber-300 hover:text-amber-200 transition font-bold">🛒 Books &amp; Gear</a>
                 <a href="dashboard.html" id="navDashboard" class="hidden text-indigo-300 hover:text-white transition font-bold">Dashboard</a>
                 <a href="login.html" id="desktopLoginBtn" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-white transition font-bold">Login</a>
                 <button id="btnLogout" class="hidden text-rose-400 hover:text-rose-300 border border-slate-700 px-3 py-1.5 rounded-lg transition font-bold">Logout</button>
@@ -110,7 +149,7 @@
                 <!-- Steno Accordion -->
                 <div>
                     <button id="mobileStenoToggle" class="flex justify-between w-full text-slate-300 hover:text-white font-bold transition">
-                        <span>⌨ Stenoroom</span>
+                        <span>⌨️ Steno Room</span>
                         <span id="stenoChevron">▼</span>
                     </button>
                     <div id="mobileStenoMenu" class="hidden flex-col space-y-3 mt-3 pl-6 border-l-2 border-indigo-700">
@@ -121,6 +160,7 @@
                 </div>
 
                 <a href="blog.html" class="block text-slate-300 hover:text-white font-bold">✍️ Blog & Guides</a>
+            <a href="gear.html" class="block text-amber-300 hover:text-white font-bold">🛒 Books &amp; Gear</a>
                 
                 <div class="pt-2 border-t border-indigo-800">
                     <a href="dashboard.html" id="navDashboardMob" class="hidden block text-indigo-300 font-bold mb-2">Dashboard</a>
@@ -247,7 +287,7 @@
                 </a>
 
                 <a href="generator.html" class="bento-card bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 block cursor-pointer group relative overflow-hidden">
-                    <span class="absolute top-0 right-0 bg-emerald-500 text-white text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider shadow-sm">Pro</span>
+                    <span class="absolute top-0 right-0 bg-emerald-500 text-white text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider shadow-sm">100% Free</span>
                     <div class="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300 shadow-sm">🤖</div>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">AI Dictation Studio</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Generate infinite, unseen dictation passages. Set exact word counts and difficulty levels on the fly.</p>
@@ -255,7 +295,7 @@
                 </a>
 
                 <a href="scanner.html" class="bento-card bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 block cursor-pointer group relative overflow-hidden">
-                    <span class="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider shadow-sm">Pro</span>
+                    <span class="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-black px-3 py-1 rounded-bl-lg uppercase tracking-wider shadow-sm">100% Free</span>
                     <div class="w-14 h-14 bg-amber-100 dark:bg-amber-900/50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 shadow-sm">📸</div>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Live OCR Scanner</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Upload physical book pages. Our OCR engine extracts text and instantly generates custom audio dictations.</p>
@@ -476,7 +516,7 @@
                     <!-- YouTube -->
                     <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#FF0000] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
                     <!-- Telegram -->
-                    <a href="https://t.me/+3EJOKkceGBA4YWE1" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
+                    <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
                     <!-- Contact -->
                     <a href="contact.html" class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" /><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" /></svg></a>
                 </div>
@@ -729,17 +769,7 @@
             }
         });
 
-        // PREMIUM INTERCEPT TRIPWIRE
-        const premiumCards = document.querySelectorAll('a[href="generator.html"], a[href="scanner.html"]');
-        premiumCards.forEach(card => {
-            card.addEventListener('click', (e) => {
-                if (!currentUser) {
-                    e.preventDefault(); 
-                    alert("🔒 Premium Feature Locked!\n\nPlease create a 100% free account to unlock the AI Dictation Studio and Live Document Scanner.");
-                    window.location.href = "login.html"; 
-                }
-            });
-        });
+        // Steno Room tools (Preset Room, AI Studio & Live Scanner) are 100% Free and open directly.
     </script>
 
 <!-- ========================================== -->
@@ -783,13 +813,14 @@
     <!-- Hidden Menu -->
     <div id="stenoFabMenu">
         <!-- Telegram -->
-        <a href="https://t.me/+3EJOKkceGBA4YWE1" target="_blank" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
+        <a href="https://t.me/stenogym" target="_blank" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
         <!-- YouTube -->
         <a href="https://youtube.com/@stenogym" target="_blank" class="fab-item fab-yt" title="YouTube"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
         <!-- Clean Instagram Icon -->
         <a href="https://www.instagram.com/stenogym" target="_blank" class="fab-item fab-ig" title="Instagram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
         <!-- Share Action -->
-        <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
+        <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item" style="background-color:#1877F2;" title="Facebook Page" aria-label="Follow Stenogym on Facebook"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
+            <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
     </div>
     
     <!-- Main Draggable Badge with Wiggling Pencil -->

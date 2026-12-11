@@ -46,6 +46,19 @@
 
   gtag('config', 'G-HH10S2KS46');
 </script>
+
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta property="og:site_name" content="Stenogym">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Recommended Gear & Books | Stenogym">
+    <meta property="og:description" content="Discover the best pencils, notebooks, GK books, and audio gear recommended for SSC stenography and competitive exam students.">
+    <meta property="og:url" content="https://stenogym.com/gear.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Recommended Gear & Books | Stenogym">
+    <meta name="twitter:description" content="Discover the best pencils, notebooks, GK books, and audio gear recommended for SSC stenography and competitive exam students.">
+    <script defer src="site-config.js?v=1.0"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col pt-20 transition-colors duration-300">
 
@@ -184,6 +197,29 @@
 
     <!-- 3. DYNAMIC STOREFRONT -->
     <main class="flex-grow max-w-7xl mx-auto px-6 py-10 w-full">
+        <!-- Crawlable Curated Exam Gear Guide + Interactive Filter Bar (SEO & Conversion) -->
+        <section class="mb-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg md:text-xl font-black text-slate-900 dark:text-white translation-el" data-en="Curated Exam Books, Mock Passes &amp; Steno Gear" data-hi="चुनिंदा परीक्षा पुस्तकें, मॉक टेस्ट पास और स्टेनो गियर">Curated Exam Books, Mock Passes &amp; Steno Gear</h2>
+                    <p class="text-xs md:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Handpicked Mock Test Passes (Testbook / Oliveboard), SSC CGL/CHSL &amp; IBPS/SBI PYQ books, Pitman notebooks, pencils, and tactile keyboards vetted by the Stenogym team.</p>
+                </div>
+                <div class="w-full md:w-64 flex-shrink-0">
+                    <input type="text" id="gearSearchInput" oninput="renderStoreUI()" placeholder="🔍 Search books, passes, gear..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500 dark:text-white">
+                </div>
+            </div>
+
+            <!-- Interactive Exam & Aisle Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-700" id="gearFilterPills">
+                <button onclick="setGearFilter('all')" data-filter="all" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-black bg-indigo-600 text-white shadow-sm transition">🌟 All Items</button>
+                <button onclick="setGearFilter('mocks')" data-filter="mocks" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-black bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition">🎯 Mock Test Passes</button>
+                <button onclick="setGearFilter('SSC')" data-filter="SSC" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">🏛️ SSC Exams</button>
+                <button onclick="setGearFilter('Banking')" data-filter="Banking" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">🏦 Banking</button>
+                <button onclick="setGearFilter('Railways')" data-filter="Railways" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">🚂 Railways</button>
+                <button onclick="setGearFilter('Steno')" data-filter="Steno" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">⌨️ Steno Gear</button>
+                <button onclick="setGearFilter('books')" data-filter="books" class="gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">📚 Exam Books</button>
+            </div>
+        </section>
         <div id="loadingState" class="flex flex-col items-center justify-center py-20 text-slate-400">
             <div class="text-4xl animate-bounce mb-4">📦</div>
             <p class="font-bold tracking-wider uppercase text-sm translation-el" data-en="Loading Store Inventory..." data-hi="स्टोर इन्वेंट्री लोड हो रही है...">Loading Store Inventory...</p>
@@ -208,8 +244,9 @@
                     <!-- YouTube -->
                     <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#FF0000] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
                     <!-- Telegram -->
-                    <a href="https://t.me/+3EJOKkceGBA4YWE1" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
+                    <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
                     <!-- Contact -->
+                    <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Follow Stenogym on Facebook" class="w-8 h-8 rounded-full bg-[#1877F2] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
                     <a href="contact.html" class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" /><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" /></svg></a>
                 </div>
             </div>
@@ -377,69 +414,151 @@
         // Smart Navigation Auth
         firebase.auth().onAuthStateChanged(user => {
             if (user) {
-                document.getElementById('navLogin')?.classList.add('hidden');
+                document.getElementById('desktopLoginBtn')?.classList.add('hidden');
                 document.getElementById('mobileLoginBtn')?.classList.add('hidden');
                 document.getElementById('navDashboard')?.classList.remove('hidden');
-                document.getElementById('mobileDashboardBtn')?.classList.remove('hidden');
+                document.getElementById('navDashboardMob')?.classList.remove('hidden');
                 document.getElementById('btnLogout')?.classList.remove('hidden');
                 document.getElementById('mobileLogoutBtn')?.classList.remove('hidden');
                 document.getElementById('btnLogout').onclick = () => firebase.auth().signOut().then(() => window.location.reload());
                 document.getElementById('mobileLogoutBtn').onclick = () => firebase.auth().signOut().then(() => window.location.reload());
             } else {
-                document.getElementById('navLogin')?.classList.remove('hidden');
+                document.getElementById('desktopLoginBtn')?.classList.remove('hidden');
                 document.getElementById('mobileLoginBtn')?.classList.remove('hidden');
+                document.getElementById('navDashboard')?.classList.add('hidden');
+                document.getElementById('navDashboardMob')?.classList.add('hidden');
+                document.getElementById('btnLogout')?.classList.add('hidden');
+                document.getElementById('mobileLogoutBtn')?.classList.add('hidden');
             }
         });
 
+        let activeGearFilter = 'all';
+
+        window.setGearFilter = function(filterVal) {
+            activeGearFilter = filterVal || 'all';
+            document.querySelectorAll('.gear-pill').forEach(btn => {
+                const isAct = btn.getAttribute('data-filter') === activeGearFilter;
+                if (isAct) {
+                    btn.className = "gear-pill px-3.5 py-2 rounded-xl text-xs font-black bg-indigo-600 text-white shadow-sm transition";
+                } else if (btn.getAttribute('data-filter') === 'mocks') {
+                    btn.className = "gear-pill px-3.5 py-2 rounded-xl text-xs font-black bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition";
+                } else {
+                    btn.className = "gear-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition";
+                }
+            });
+            renderStoreUI();
+        };
+
+        function inferCategorySlug(categoryName) {
+            const lc = (categoryName || '').toLowerCase();
+            if (lc.includes('mock')) return 'mocks';
+            if (lc.includes('book')) return 'gk';
+            if (lc.includes('writing') || lc.includes('pencil') || lc.includes('notebook') || lc.includes('keyboard')) return 'steno';
+            return lc.replace(/[^a-z0-9]+/g, '-') || 'gear';
+        }
+
+        function matchesGearFilter(p, categoryName) {
+            const lcCat = (categoryName || '').toLowerCase();
+            const tag = (p.examTag || 'All').toLowerCase();
+            const q = (document.getElementById('gearSearchInput')?.value || '').trim().toLowerCase();
+
+            if (q) {
+                const hay = `${p.name || ''} ${p.name_hi || ''} ${p.note || ''} ${p.badge || ''} ${categoryName || ''} ${p.examTag || ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+
+            if (activeGearFilter === 'all') return true;
+            if (activeGearFilter === 'mocks') return lcCat.includes('mock');
+            if (activeGearFilter === 'books') return lcCat.includes('book');
+            if (activeGearFilter === 'Steno') return tag === 'steno' || lcCat.includes('writing') || lcCat.includes('notebook') || lcCat.includes('keyboard');
+            return tag === activeGearFilter.toLowerCase() || tag === 'all';
+        }
+
         window.renderStoreUI = function() {
             const storeContainer = document.getElementById('storeContainer');
-            if(Object.keys(cachedStoreProducts).length === 0) return;
-            
-            let htmlBuffer = "";
-            const priceBtnLabel = currentLang === 'hi' ? 'नवीनतम कीमत जांचें &rarr;' : 'Check Latest Price &rarr;';
-            const highlyRecLabel = currentLang === 'hi' ? 'अत्यधिक अनुशंसित' : 'Highly Recommended';
+            if (Object.keys(cachedStoreProducts).length === 0) return;
 
-            for (const [categoryName, products] of Object.entries(cachedStoreProducts)) {
-                // If you had bilingual categories in DB, you would process them here.
-                // Assuming simple translation fallback for category names:
+            let htmlBuffer = "";
+            const defaultPriceBtn = currentLang === 'hi' ? 'नवीनतम कीमत जांचें &rarr;' : 'Check Latest Price &rarr;';
+            const mockBtnLabel = currentLang === 'hi' ? 'मॉक पास और ऑफ़र देखें &rarr;' : 'View Pass &amp; Latest Offer &rarr;';
+            const highlyRecLabel = currentLang === 'hi' ? 'शीर्ष पसंद' : 'Top Pick';
+
+            // Prioritize Mock Test Passes & Recommended Books first, then other aisles
+            const priorityOrder = (cat) => {
+                const lc = cat.toLowerCase();
+                if (lc.includes('mock')) return 1;
+                if (lc.includes('book')) return 2;
+                if (lc.includes('writing') || lc.includes('notebook')) return 3;
+                if (lc.includes('keyboard')) return 4;
+                if (lc.includes('audio')) return 5;
+                return 6;
+            };
+
+            const sortedEntries = Object.entries(cachedStoreProducts).sort((a, b) => priorityOrder(a[0]) - priorityOrder(b[0]));
+            let renderedCount = 0;
+
+            for (const [categoryName, rawProducts] of sortedEntries) {
+                const products = rawProducts
+                    .filter(p => matchesGearFilter(p, categoryName))
+                    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+                if (products.length === 0) continue;
+                renderedCount += products.length;
+
                 let translatedCat = categoryName;
-                if(currentLang === 'hi') {
-                    if(categoryName.toLowerCase().includes('gear')) translatedCat = "स्टेनो गियर";
-                    if(categoryName.toLowerCase().includes('book')) translatedCat = "महत्वपूर्ण पुस्तकें";
+                if (currentLang === 'hi') {
+                    const lc = categoryName.toLowerCase();
+                    if (lc.includes('mock')) translatedCat = "मॉक टेस्ट पास 🎯";
+                    else if (lc.includes('book')) translatedCat = "महत्वपूर्ण पुस्तकें 📚";
+                    else if (lc.includes('gear')) translatedCat = "स्टेनो गियर";
                 }
 
                 const safeCategoryName = escapeHtml(translatedCat);
-                
+                const isMockAisle = categoryName.toLowerCase().includes('mock');
+                const catSlug = inferCategorySlug(categoryName);
+
                 htmlBuffer += `
-                    <div class="mb-12">
-                        <h2 class="text-2xl md:text-3xl font-black text-slate-800 dark:text-white mb-6 pb-2 border-b-2 border-indigo-100 dark:border-slate-800 flex items-center gap-3">
-                            ${safeCategoryName}
-                        </h2>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div id="${catSlug}" class="mb-12 scroll-mt-24">
+                        <div class="flex items-center justify-between gap-2 mb-6 pb-2 border-b-2 ${isMockAisle ? 'border-amber-300 dark:border-amber-800' : 'border-indigo-100 dark:border-slate-800'}">
+                            <h2 class="text-2xl md:text-3xl font-black text-slate-800 dark:text-white flex items-center gap-3">
+                                ${safeCategoryName}
+                            </h2>
+                            <span class="text-xs font-bold text-slate-400">${products.length} ${products.length === 1 ? 'Item' : 'Items'}</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                 `;
 
                 products.forEach(p => {
                     const safeName = escapeHtml((currentLang === 'hi' && p.name_hi) ? p.name_hi : (p.name || 'Recommended Product'));
                     const safeImage = sanitizeUrl(p.image || '');
                     const safeLink = sanitizeUrl(p.link || '#') || '#';
-                    const featureBadge = p.featured 
-                        ? `<span class="absolute top-3 right-3 bg-rose-500 text-white text-[10px] font-black px-2 py-1 rounded-sm uppercase tracking-widest shadow-sm z-20">${highlyRecLabel}</span>` 
+                    const badgeText = p.badge ? escapeHtml(p.badge) : (p.featured ? highlyRecLabel : '');
+                    const featureBadge = badgeText
+                        ? `<span class="absolute top-3 right-3 ${isMockAisle ? 'bg-amber-500 text-slate-950' : 'bg-rose-500 text-white'} text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider shadow-sm z-20">${badgeText}</span>`
                         : '';
+                    const examTagPill = (p.examTag && p.examTag !== 'All')
+                        ? `<span class="inline-block mb-2 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">🎯 ${escapeHtml(p.examTag)}</span>`
+                        : '';
+                    const noteHtml = p.note
+                        ? `<p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed line-clamp-2">${escapeHtml(p.note)}</p>`
+                        : '';
+                    const ctaStyle = isMockAisle
+                        ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black'
+                        : 'bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold';
 
                     htmlBuffer += `
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group relative">
-                            
-                            <div class="h-56 bg-white dark:bg-slate-900 p-6 flex items-center justify-center border-b border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl border ${isMockAisle ? 'border-amber-200 dark:border-amber-800/60' : 'border-slate-200 dark:border-slate-700'} shadow-sm overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group relative">
+                            <div class="h-52 bg-white dark:bg-slate-900 p-6 flex items-center justify-center border-b border-slate-100 dark:border-slate-700 relative overflow-hidden">
                                 ${featureBadge}
-                                <div class="absolute inset-0 bg-slate-50 dark:bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                                <img src="${safeImage}" alt="${safeName}" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal relative z-10 group-hover:scale-105 transition-transform duration-500">
+                                <img src="${safeImage}" alt="${safeName}" loading="lazy" class="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal relative z-10 group-hover:scale-105 transition-transform duration-500">
                             </div>
-                            
-                            <div class="p-6 flex flex-col flex-grow bg-slate-50/50 dark:bg-slate-800">
-                                <h3 class="text-lg font-black text-slate-900 dark:text-white mb-4 line-clamp-2 leading-tight">${safeName}</h3>
+                            <div class="p-5 md:p-6 flex flex-col flex-grow bg-slate-50/50 dark:bg-slate-800">
+                                <div>${examTagPill}</div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 dark:text-white mb-2 line-clamp-2 leading-snug">${safeName}</h3>
+                                ${noteHtml}
                                 <div class="flex-grow"></div>
-                                <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-center shadow-md hover:shadow-lg transition-all duration-200 tracking-wide text-sm">
-                                    ${priceBtnLabel}
+                                <a href="${safeLink}" data-product-name="${safeName}" target="_blank" rel="noopener noreferrer sponsored" class="w-full ${ctaStyle} py-3 rounded-xl text-center shadow-md hover:shadow-lg transition-all duration-200 tracking-wide text-sm block">
+                                    ${isMockAisle ? mockBtnLabel : defaultPriceBtn}
                                 </a>
                             </div>
                         </div>
@@ -449,8 +568,17 @@
                 htmlBuffer += `</div></div>`;
             }
 
+            if (renderedCount === 0) {
+                htmlBuffer = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-10 text-center max-w-md mx-auto shadow-sm">
+                    <div class="text-4xl mb-3">🔍</div>
+                    <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">No matching items in this filter yet</h3>
+                    <p class="text-xs text-slate-500 mb-4">Try switching back to All Items or clearing your search box.</p>
+                    <button onclick="document.getElementById('gearSearchInput').value=''; setGearFilter('all');" class="bg-indigo-600 text-white text-xs font-black px-5 py-2.5 rounded-xl">Show All Items</button>
+                </div>`;
+            }
+
             storeContainer.innerHTML = htmlBuffer;
-        }
+        };
 
         // Fetch Products and Build UI
         async function loadStorefront() {
@@ -474,7 +602,11 @@
                     cachedStoreProducts[data.category].push(data);
                 });
 
-                renderStoreUI();
+                const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+                if (hash === 'mocks') setGearFilter('mocks');
+                else if (hash === 'steno') setGearFilter('Steno');
+                else if (hash === 'gk') setGearFilter('books');
+                else renderStoreUI();
                 
                 loadingState.classList.add('hidden');
                 storeContainer.classList.remove('hidden');
@@ -528,13 +660,14 @@
     <!-- Hidden Menu -->
     <div id="stenoFabMenu">
         <!-- Telegram -->
-        <a href="https://t.me/+3EJOKkceGBA4YWE1" target="_blank" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
+        <a href="https://t.me/stenogym" target="_blank" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
         <!-- YouTube -->
         <a href="https://youtube.com/@stenogym" target="_blank" class="fab-item fab-yt" title="YouTube"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
         <!-- Clean Instagram Icon -->
         <a href="https://www.instagram.com/stenogym" target="_blank" class="fab-item fab-ig" title="Instagram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
         <!-- Share Action -->
-        <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
+        <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item" style="background-color:#1877F2;" title="Facebook Page" aria-label="Follow Stenogym on Facebook"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
+            <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
     </div>
     
     <!-- Main Draggable Badge with Wiggling Pencil -->

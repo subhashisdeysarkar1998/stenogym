@@ -8,7 +8,7 @@
     <meta name="robots" content="noindex, nofollow">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="site-config.js?v=1.0"></script>
     <script src="logo.js?v=2.1"></script>
 
     <style>
@@ -165,17 +165,26 @@
                             <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Regenerate Selected Date:</span>
                             <div class="flex items-center bg-white rounded-xl p-1 border border-slate-300">
                                 <select id="managePdfType" class="bg-transparent text-slate-700 text-xs font-bold outline-none px-2 py-1 cursor-pointer">
-                                    <option value="daily_en">📄 Daily Digest (EN)</option>
-                                    <option value="daily_hi">📄 Daily Digest (HI)</option>
-                                    <option value="quiz_en">⚡ Compact Quiz Sheet (EN)</option>
-                                    <option value="quiz_hi">⚡ Compact Quiz Sheet (HI)</option>
-                                    <option value="cheat_en">📑 Cheat Sheet (EN)</option>
-                                    <option value="cheat_hi">📑 Cheat Sheet (HI)</option>
+                                    <option value="magazine_en">📖 PDF 1: Study Magazine — Notes Only (EN)</option>
+                                    <option value="magazine_hi">📖 PDF 1: Study Magazine — Notes Only (HI)</option>
+                                    <option value="workbook_en">📝 PDF 2: Blind Practice Workbook — Ans at Back (EN)</option>
+                                    <option value="workbook_hi">📝 PDF 2: Blind Practice Workbook — Ans at Back (HI)</option>
+                                    <option value="cheat_en">📑 PDF 3: Exam-Eve 1-Line Capsule (EN)</option>
+                                    <option value="cheat_hi">📑 PDF 3: Exam-Eve 1-Line Capsule (HI)</option>
+                                    <option value="daily_en">📄 All-in-One Digest — Notes + Inline MCQs (EN)</option>
+                                    <option value="daily_hi">📄 All-in-One Digest — Notes + Inline MCQs (HI)</option>
+                                    <option value="quiz_en">⚡ Compact Quiz Sheet — Inline Ans (EN)</option>
+                                    <option value="quiz_hi">⚡ Compact Quiz Sheet — Inline Ans (HI)</option>
                                 </select>
                                 <button onclick="triggerUniversalPDF('manage')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 rounded-lg shadow-sm transition text-xs ml-2">
                                     Generate PDF
                                 </button>
                             </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportStudioJson('manage', 'youtube')" title="Export loaded day for YouTube Long Studio v2.11" class="bg-rose-600 hover:bg-rose-700 text-white font-black py-1.5 px-3 rounded-lg text-xs transition shadow-xs">🎬 YT JSON</button>
+                            <button onclick="exportStudioJson('manage', 'reel')" title="Export top cards for Reel Studio v3.7 (5+1 / 9+1)" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-black py-1.5 px-3 rounded-lg text-xs transition shadow-xs">📱 Reel JSON</button>
+                            <button onclick="exportStaticSeoHtml('manage')" title="Download crawlable static SEO HTML landing page for Google & AI Search" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-1.5 px-3 rounded-lg text-xs transition shadow-xs">🌐 SEO HTML</button>
                         </div>
                     </div>
 
@@ -240,6 +249,10 @@
                         <div class="flex flex-wrap gap-2">
                             <button onclick="fetchDrillForContext('weekly')" id="btnFetchWeekly" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition">📥 Fetch Cards</button>
                             <button onclick="saveDrillInfoOnly('weekly')" id="btnSaveWeeklyInfo" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition">💾 Save Info Only</button>
+                            <button onclick="copyDeckQuizUrl('weekly')" class="bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 font-black text-xs px-3 py-2.5 rounded-xl transition" title="Copy live quiz URL for YouTube/Telegram">🔗 URL</button>
+                            <button onclick="exportSelectedContextDeck('weekly', 'youtube', this)" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">🎬 YT</button>
+                            <button onclick="exportSelectedContextDeck('weekly', 'reel', this)" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">📱 Reel</button>
+                            <button onclick="exportSelectedContextDeck('weekly', 'seo', this)" class="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">🌐 SEO</button>
                             <button onclick="deleteDrillByContext('weekly')" id="btnDeleteWeekly" class="bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-black text-xs px-3.5 py-2.5 rounded-xl transition">🗑️ Delete</button>
                         </div>
                     </div>
@@ -277,7 +290,26 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-black uppercase text-slate-400 mb-1">Optional Custom Button Label</label>
-                            <input type="text" id="weeklyPdfLabel" placeholder="Default: 📥 Download PDF" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                            <input type="text" id="weeklyPdfLabel" placeholder="Default: 📥 Free PDF / 🔥 ₹21 Bundle" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- MONETIZATION (₹21 BUNDLE) & YOUTUBE MARATHON SYNC -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-amber-50/40 border border-amber-200/80 rounded-2xl p-3.5">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="weeklyIsPaidBundle" class="w-4 h-4 accent-amber-600 cursor-pointer">
+                            <div>
+                                <label for="weeklyIsPaidBundle" class="text-xs font-black text-amber-900 cursor-pointer">🔥 Mark as Paid Print Bundle</label>
+                                <p class="text-[10px] text-amber-800/80">Shows gold ₹XX checkout CTA &amp; skips Telegram gate.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-amber-800 mb-1">Bundle Price (₹ INR)</label>
+                            <input type="number" id="weeklyBundlePrice" value="21" min="1" max="999" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-black outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-rose-700 mb-1">Optional YouTube Marathon URL</label>
+                            <input type="url" id="weeklyYoutubeUrl" placeholder="https://youtube.com/watch?v=... (embeds inside PDF &amp; Deck)" class="w-full bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:border-rose-500">
                         </div>
                     </div>
 
@@ -370,6 +402,10 @@
                         <div class="flex flex-wrap gap-2">
                             <button onclick="fetchDrillForContext('ms')" id="btnFetchMs" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition">📥 Fetch Cards</button>
                             <button onclick="saveDrillInfoOnly('ms')" id="btnSaveMsInfo" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition">💾 Save Info Only</button>
+                            <button onclick="copyDeckQuizUrl('ms')" class="bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 font-black text-xs px-3 py-2.5 rounded-xl transition" title="Copy live quiz URL for YouTube/Telegram">🔗 URL</button>
+                            <button onclick="exportSelectedContextDeck('ms', 'youtube', this)" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">🎬 YT</button>
+                            <button onclick="exportSelectedContextDeck('ms', 'reel', this)" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">📱 Reel</button>
+                            <button onclick="exportSelectedContextDeck('ms', 'seo', this)" class="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-2.5 rounded-xl transition">🌐 SEO</button>
                             <button onclick="deleteDrillByContext('ms')" id="btnDeleteMs" class="bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-black text-xs px-3.5 py-2.5 rounded-xl transition">🗑️ Delete</button>
                         </div>
                     </div>
@@ -420,7 +456,26 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-black uppercase text-slate-400 mb-1">Optional Custom Button Label</label>
-                            <input type="text" id="msPdfLabel" placeholder="Default: 📥 Download PDF" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                            <input type="text" id="msPdfLabel" placeholder="Default: 📥 Free PDF / 🔥 Print-Ready PDF — ₹21" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- MONETIZATION (₹21 BUNDLE) & YOUTUBE MARATHON SYNC -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-amber-50/40 border border-amber-200/80 rounded-2xl p-3.5">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="msIsPaidBundle" class="w-4 h-4 accent-amber-600 cursor-pointer">
+                            <div>
+                                <label for="msIsPaidBundle" class="text-xs font-black text-amber-900 cursor-pointer">🔥 Mark as ₹21 Paid Bundle</label>
+                                <p class="text-[10px] text-amber-800/80">Online quiz stays 100% free; PDF button becomes gold ₹XX checkout.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-amber-800 mb-1">Bundle Price (₹ INR)</label>
+                            <input type="number" id="msBundlePrice" value="21" min="1" max="999" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-black outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase text-rose-700 mb-1">Optional YouTube Marathon URL</label>
+                            <input type="url" id="msYoutubeUrl" placeholder="https://youtube.com/watch?v=... (clickable inside PDF &amp; Site)" class="w-full bg-white border border-rose-200 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:border-rose-500">
                         </div>
                     </div>
 
@@ -525,6 +580,7 @@
                                     <button onclick="filterBrowseCadence('weekly')" class="browse-cad-pill px-2.5 py-1 rounded-lg bg-white text-slate-600 border" data-cad="weekly">Weekly</button>
                                     <button onclick="filterBrowseCadence('monthly')" class="browse-cad-pill px-2.5 py-1 rounded-lg bg-white text-slate-600 border" data-cad="monthly">Monthly</button>
                                     <button onclick="filterBrowseCadence('special')" class="browse-cad-pill px-2.5 py-1 rounded-lg bg-white text-slate-600 border" data-cad="special">Special</button>
+                                    <select id="browseSortMode" onchange="renderBrowseDrillsTable()" class="ml-2 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 outline-none"><option value="calendar">📅 Calendar Month (Newest)</option><option value="recent">🕒 Last Edited</option><option value="az">🔤 Title A–Z</option></select>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 items-end">
@@ -580,11 +636,49 @@
                         </div>
                     </div>
 
-                    <!-- SUB-TAB B: FOLDERS & CRASH-PROOF VECTOR MEGA PDF BUILDER -->
-                    <div id="libFoldersView" class="hidden p-5 md:p-6 bg-slate-50 space-y-4">
+                    <!-- SUB-TAB B: FOLDERS, MULTI-FOLDER BUNDLE MERGER & MEGA PDF BUILDER -->
+                    <div id="libFoldersView" class="hidden p-5 md:p-6 bg-slate-50 space-y-5">
                         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 font-semibold">
-                            <strong>⚡ Crash-Proof Vector Mega PDF Studio (REST Powered):</strong> Build a Full Magazine Digest, Compact Layout A Quiz Sheet, or 1-Line Cheat Sheet for any entire folder—zero browser RAM crash even at 500+ cards. Attach the single Full-Folder Telegram/Drive link below to display it at the top of the Month Folder.
+                            <strong>⚡ Crash-Proof Vector Mega PDF Studio (REST Powered):</strong> Build a Full Magazine Digest, Compact Layout A Quiz Sheet, or 1-Line Cheat Sheet for any single folder or multi-month ₹21/₹49 Super Bundle—complete with clickable Website, Telegram, YouTube, Facebook &amp; Instagram links.
                         </div>
+
+                        <!-- MULTI-FOLDER BUNDLE MERGER BAR (3-Month / 6-Month / Yearly Mega Pack) -->
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 md:p-5 space-y-3 shadow-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-black text-amber-950">🔥 Multi-Folder Mega Bundle Merger (3-Month / 6-Month ₹21–₹49 PDF Pack)</h3>
+                                    <p class="text-[11px] font-semibold text-amber-800">Tick 2 or more folders below, set a bundle title, and generate one deduplicated crash-proof Vector PDF or SEO HTML page in 1 click.</p>
+                                </div>
+                                <span id="multiFolderSelectedBadge" class="bg-amber-500 text-slate-950 text-[11px] font-black px-3 py-1 rounded-full">0 Folders Selected</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-end">
+                                <div class="md:col-span-2">
+                                    <label class="block text-[10px] font-black uppercase text-amber-900 mb-1">Bundle Title (Cover Page Heading)</label>
+                                    <input type="text" id="multiBundleTitle" placeholder="e.g., 6-Month Current Affairs Mega Bundle (Jul–Dec 2026)" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-amber-900 mb-1">PDF Format &amp; Language</label>
+                                    <select id="multiBundleFormat" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+                                    <option value="magazine_en">📖 PDF 1: Study Magazine — Notes Only (EN)</option>
+                                    <option value="magazine_hi">📖 PDF 1: Study Magazine — Notes Only (HI)</option>
+                                    <option value="workbook_en">📝 PDF 2: Blind Practice Workbook — Ans at Back (EN)</option>
+                                    <option value="workbook_hi">📝 PDF 2: Blind Practice Workbook — Ans at Back (HI)</option>
+                                    <option value="cheat_en">📑 PDF 3: Exam-Eve 1-Line Capsule (EN)</option>
+                                    <option value="cheat_hi">📑 PDF 3: Exam-Eve 1-Line Capsule (HI)</option>
+                                    <option value="full_en">📄 All-in-One Digest — Notes + Inline MCQs (EN)</option>
+                                    <option value="full_hi">📄 All-in-One Digest — Notes + Inline MCQs (HI)</option>
+                                    <option value="quiz_en">⚡ Compact Quiz Sheet — Inline Ans (EN)</option>
+                                    <option value="quiz_hi">⚡ Compact Quiz Sheet — Inline Ans (HI)</option>
+                                    </select>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="buildMultiFolderMegaPDF(this)" id="btnBuildMultiBundle" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs px-3 py-2 rounded-xl shadow-sm transition whitespace-nowrap">
+                                        📄 Build Bundle PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="foldersBuilderList" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
                     </div>
                 </div>
@@ -619,16 +713,26 @@
 
                         <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
                             <select id="stagingPdfType" class="bg-transparent text-slate-200 text-xs font-bold outline-none px-2 py-1.5 cursor-pointer">
-                                <option value="daily_en" class="text-slate-900">📄 Full PDF (EN)</option>
-                                <option value="daily_hi" class="text-slate-900">📄 Full PDF (HI)</option>
-                                <option value="quiz_en" class="text-slate-900">⚡ Compact Quiz Sheet (EN)</option>
-                                <option value="quiz_hi" class="text-slate-900">⚡ Compact Quiz Sheet (HI)</option>
-                                <option value="cheat_en" class="text-slate-900">📑 Cheat Sheet (EN)</option>
-                                <option value="cheat_hi" class="text-slate-900">📑 Cheat Sheet (HI)</option>
+                                    <option class="text-slate-900" value="magazine_en">📖 PDF 1: Study Magazine — Notes Only (EN)</option>
+                                    <option class="text-slate-900" value="magazine_hi">📖 PDF 1: Study Magazine — Notes Only (HI)</option>
+                                    <option class="text-slate-900" value="workbook_en">📝 PDF 2: Blind Practice Workbook — Ans at Back (EN)</option>
+                                    <option class="text-slate-900" value="workbook_hi">📝 PDF 2: Blind Practice Workbook — Ans at Back (HI)</option>
+                                    <option class="text-slate-900" value="cheat_en">📑 PDF 3: Exam-Eve 1-Line Capsule (EN)</option>
+                                    <option class="text-slate-900" value="cheat_hi">📑 PDF 3: Exam-Eve 1-Line Capsule (HI)</option>
+                                    <option class="text-slate-900" value="daily_en">📄 All-in-One Digest — Notes + Inline MCQs (EN)</option>
+                                    <option class="text-slate-900" value="daily_hi">📄 All-in-One Digest — Notes + Inline MCQs (HI)</option>
+                                    <option class="text-slate-900" value="quiz_en">⚡ Compact Quiz Sheet — Inline Ans (EN)</option>
+                                    <option class="text-slate-900" value="quiz_hi">⚡ Compact Quiz Sheet — Inline Ans (HI)</option>
                             </select>
                             <button onclick="triggerUniversalPDF('staging')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-1.5 px-3.5 rounded-lg shadow-sm transition text-xs ml-1">
                                 PDF
                             </button>
+                        </div>
+
+                        <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1">
+                            <button onclick="exportStudioJson('staging', 'youtube')" title="1-Click Export JSON for YouTube Long Studio v2.11" class="bg-rose-600 hover:bg-rose-500 text-white font-black py-1.5 px-2.5 rounded-lg transition text-[11px]">🎬 YT</button>
+                            <button onclick="exportStudioJson('staging', 'reel')" title="1-Click Export JSON for Reel Studio v3.7" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black py-1.5 px-2.5 rounded-lg transition text-[11px]">📱 Reel</button>
+                            <button onclick="exportStaticSeoHtml('staging')" title="1-Click Export Static SEO Landing Page HTML (Googlebot & AI Search)" class="bg-sky-600 hover:bg-sky-500 text-white font-black py-1.5 px-2.5 rounded-lg transition text-[11px]">🌐 SEO</button>
                         </div>
 
                         <button onclick="publishStagedNews()" id="btnPublishCA" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 px-4 rounded-xl shadow transition text-xs flex items-center gap-1.5">
@@ -714,6 +818,6 @@
     </div>
 
     <!-- DEDICATED MODULE ENGINE (SEPARATE FILE = ZERO LIVE SERVER CORRUPTION) -->
-    <script type="module" src="admin-ca.js?v=4.4"></script>
+    <script type="module" src="admin-ca.js?v=5.1"></script>
 </body>
 </html>

@@ -186,6 +186,32 @@ function initDefaultDates() {
 }
 initDefaultDates();
 
+
+const ADMIN_MONTH_MAP = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+    may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
+    sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+};
+
+function parseCalendarSortScore(rawText) {
+    const s = String(rawText || "").toLowerCase();
+    const iso = s.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+    if (iso) return parseInt(iso[1], 10) * 10000 + parseInt(iso[2], 10) * 100 + parseInt(iso[3], 10);
+    const yrs = s.match(/\b(20\d{2})\b/g);
+    const year = yrs ? Math.max(...yrs.map((y) => parseInt(y, 10))) : 0;
+    let maxMonth = 0;
+    (s.match(/[a-z]+/g) || []).forEach((w) => {
+        if (ADMIN_MONTH_MAP[w] && ADMIN_MONTH_MAP[w] > maxMonth) maxMonth = ADMIN_MONTH_MAP[w];
+    });
+    let subDay = 0;
+    const wk = s.match(/week\s*[-#]?\s*([1-5])/i);
+    if (wk) subDay = parseInt(wk[1], 10);
+    if (year > 0 && maxMonth > 0) return year * 10000 + maxMonth * 100 + subDay;
+    if (year > 0) return year * 10000;
+    if (maxMonth > 0) return 2000 * 10000 + maxMonth * 100 + subDay;
+    return 0;
+}
+
 function slugify(str) {
     return String(str || "")
         .toLowerCase()
@@ -359,6 +385,9 @@ function getContextIds(ctx) {
             pdfEn: "weeklyPdfUrl_en",
             pdfHi: "weeklyPdfUrl_hi",
             pdfLabel: "weeklyPdfLabel",
+            isPaid: "weeklyIsPaidBundle",
+            price: "weeklyBundlePrice",
+            ytUrl: "weeklyYoutubeUrl",
             select: "weeklyExistingSelect",
             editBar: "weeklyEditBar",
             btnFetch: "btnFetchWeekly",
@@ -376,6 +405,9 @@ function getContextIds(ctx) {
         pdfEn: "msPdfUrl_en",
         pdfHi: "msPdfUrl_hi",
         pdfLabel: "msPdfLabel",
+        isPaid: "msIsPaidBundle",
+        price: "msBundlePrice",
+        ytUrl: "msYoutubeUrl",
         select: "msExistingSelect",
         editBar: "msEditBar",
         btnFetch: "btnFetchMs",
@@ -491,6 +523,10 @@ function resetDeckForm(ctx) {
     clear(ids.pdfEn, "");
     clear(ids.pdfHi, "");
     clear(ids.pdfLabel, "");
+    const paidEl = document.getElementById(ids.isPaid);
+    if (paidEl) paidEl.checked = false;
+    clear(ids.price, "21");
+    clear(ids.ytUrl, "");
     clear(ids.mode, ctx === "weekly" ? "quiz_only" : "study_quiz");
     syncSlugPreview(ctx);
 }
@@ -499,7 +535,14 @@ function populateExistingDropdowns() {
     const weeklySel = document.getElementById("weeklyExistingSelect");
     const msSel = document.getElementById("msExistingSelect");
 
-    const weeklyItems = browseDrillsCache.filter((d) => d.cadence === "weekly");
+    const weeklyItems = browseDrillsCache
+        .filter((d) => d.cadence === "weekly")
+        .sort((a, b) => {
+            const ca = parseCalendarSortScore(`${a.displayTitle || ""} ${a.docId}`);
+            const cb = parseCalendarSortScore(`${b.displayTitle || ""} ${b.docId}`);
+            return cb !== ca ? cb - ca : b.tsMs - a.tsMs;
+        });
+
     const msItems = browseDrillsCache.filter((d) => d.cadence === "monthly" || d.cadence === "special");
 
     if (weeklySel) {
@@ -515,17 +558,45 @@ function populateExistingDropdowns() {
 
     if (msSel) {
         const prev = msSel.value;
-        msSel.innerHTML =
-            msItems.length === 0
-                ? '<option value="">— No Monthly / Special decks found yet —</option>'
-                : msItems
-                      .map((d) => {
-                          const tag = d.cadence === "monthly" ? "📥" : "🎯";
-                          const fLabel = d.folderName ? `[${d.folderName}] ` : "";
-                          return `<option value="${escapeHtml(d.docId)}">${tag} ${escapeHtml(fLabel + (d.displayTitle || d.docId))} (${d.count})</option>`;
-                      })
-                      .join("");
-        if (prev && msItems.some((x) => x.docId === prev)) msSel.value = prev;
+        if (msItems.length === 0) {
+            msSel.innerHTML = '<option value="">— No Monthly / Special decks found yet —</option>';
+        } else {
+            const groupMap = {};
+            msItems.forEach((d) => {
+                const isSpecial = d.cadence === "special";
+                const gKey = isSpecial
+                    ? `special::${d.folderName || "Standalone Special Boosters"}`
+                    : `monthly::${d.folderName || "Standalone Monthly Digests"}`;
+                if (!groupMap[gKey]) {
+                    groupMap[gKey] = {
+                        isSpecial,
+                        label: d.folderName
+                            ? `${isSpecial ? "🎯 Special: " : "📁 Month: "}${d.folderName}`
+                            : isSpecial ? "🎯 Standalone Special Boosters" : "📥 Standalone Monthly Digests",
+                        calScore: parseCalendarSortScore(d.folderName || d.displayTitle || d.docId),
+                        items: []
+                    };
+                }
+                groupMap[gKey].items.push(d);
+            });
+
+            const orderedGroups = Object.values(groupMap).sort((a, b) => {
+                if (a.isSpecial !== b.isSpecial) return a.isSpecial ? 1 : -1;
+                if (b.calScore !== a.calScore) return b.calScore - a.calScore;
+                return a.label.localeCompare(b.label);
+            });
+
+            msSel.innerHTML = orderedGroups
+                .map((g) => {
+                    const sortedKids = [...g.items].sort((a, b) => (a.displayTitle || a.docId).localeCompare(b.displayTitle || b.docId));
+                    const opts = sortedKids
+                        .map((d) => `<option value="${escapeHtml(d.docId)}">${escapeHtml(d.displayTitle || d.docId)} (${d.count} cards)</option>`)
+                        .join("");
+                    return `<optgroup label="${escapeHtml(g.label)}">${opts}</optgroup>`;
+                })
+                .join("");
+            if (prev && msItems.some((x) => x.docId === prev)) msSel.value = prev;
+        }
     }
 }
 
@@ -550,6 +621,12 @@ function fillDeckFormFromMeta(ctx, d) {
     document.getElementById(ids.pdfEn).value = d.pdfEmbedUrl_en || d.pdfEmbedUrl || "";
     document.getElementById(ids.pdfHi).value = d.pdfEmbedUrl_hi || "";
     document.getElementById(ids.pdfLabel).value = d.pdfLabel || "";
+    const paidEl = document.getElementById(ids.isPaid);
+    if (paidEl) paidEl.checked = Boolean(d.isPaidBundle);
+    const priceEl = document.getElementById(ids.price);
+    if (priceEl) priceEl.value = d.bundlePrice || 21;
+    const ytEl = document.getElementById(ids.ytUrl);
+    if (ytEl) ytEl.value = d.youtubeUrl || "";
     syncSlugPreview(ctx);
 }
 
@@ -1081,6 +1158,9 @@ window.publishStagedNews = async function () {
             const pdfEn = document.getElementById(ids.pdfEn).value.trim();
             const pdfHi = document.getElementById(ids.pdfHi).value.trim();
             const pdfLabel = document.getElementById(ids.pdfLabel).value.trim();
+            const isPaidBundle = Boolean(document.getElementById(ids.isPaid)?.checked);
+            const bundlePrice = Math.max(1, parseInt(document.getElementById(ids.price)?.value, 10) || 21);
+            const youtubeUrl = (document.getElementById(ids.ytUrl)?.value || "").trim();
 
             // { merge: true } guarantees folderPdfUrl_en / folderPdfUrl_hi / folderPdfLabel are NEVER wiped!
             await setDoc(
@@ -1095,6 +1175,9 @@ window.publishStagedNews = async function () {
                     pdfEmbedUrl_en: pdfEn || null,
                     pdfEmbedUrl_hi: pdfHi || null,
                     pdfLabel: pdfLabel || null,
+                    isPaidBundle,
+                    bundlePrice,
+                    youtubeUrl: youtubeUrl || null,
                     count: window.stagedNewsItems.length,
                     cards: window.stagedNewsItems,
                     timestamp: serverTimestamp()
@@ -1138,6 +1221,9 @@ window.saveDrillInfoOnly = async function (ctx) {
         const pdfEn = document.getElementById(ids.pdfEn).value.trim();
         const pdfHi = document.getElementById(ids.pdfHi).value.trim();
         const pdfLabel = document.getElementById(ids.pdfLabel).value.trim();
+        const isPaidBundle = Boolean(document.getElementById(ids.isPaid)?.checked);
+        const bundlePrice = Math.max(1, parseInt(document.getElementById(ids.price)?.value, 10) || 21);
+        const youtubeUrl = (document.getElementById(ids.ytUrl)?.value || "").trim();
 
         await updateDoc(doc(db, "ca_drills", docId), {
             cadence,
@@ -1146,7 +1232,10 @@ window.saveDrillInfoOnly = async function (ctx) {
             deckMode,
             pdfEmbedUrl_en: pdfEn || null,
             pdfEmbedUrl_hi: pdfHi || null,
-            pdfLabel: pdfLabel || null
+            pdfLabel: pdfLabel || null,
+            isPaidBundle,
+            bundlePrice,
+            youtubeUrl: youtubeUrl || null
         });
 
         await fetchAllDrillsMetadata();
@@ -1614,6 +1703,9 @@ async function fetchAllDrillsMetadata() {
                 { fieldPath: "folderPdfUrl_en" },
                 { fieldPath: "folderPdfUrl_hi" },
                 { fieldPath: "folderPdfLabel" },
+                { fieldPath: "isPaidBundle" },
+                { fieldPath: "bundlePrice" },
+                { fieldPath: "youtubeUrl" },
                 { fieldPath: "timestamp" }
             ]
         },
@@ -1635,6 +1727,9 @@ async function fetchAllDrillsMetadata() {
         folderPdfUrl_en: d.folderPdfUrl_en || "",
         folderPdfUrl_hi: d.folderPdfUrl_hi || "",
         folderPdfLabel: (d.folderPdfLabel || "").trim(),
+        isPaidBundle: Boolean(d.isPaidBundle),
+        bundlePrice: Number(d.bundlePrice) || 21,
+        youtubeUrl: (d.youtubeUrl || "").trim(),
         tsMs: d.timestamp ? Date.parse(d.timestamp) || 0 : 0
     }));
     list.sort((a, b) => b.tsMs - a.tsMs || a.docId.localeCompare(b.docId));
@@ -1701,10 +1796,12 @@ function renderBrowseDrillsTable() {
             const cadClass = badgeMap[d.cadence] || "bg-slate-100 text-slate-600";
             const cleanTitle = d.displayTitle || d.date.replace(/[-_]+/g, " ");
             const modeTag = d.deckMode === "quiz_only" ? '<span class="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-black">QUIZ</span>' : "";
+            const paidTag = d.isPaidBundle ? `<span class="ml-1 text-[9px] bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded font-black">₹${d.bundlePrice || 21}</span>` : "";
+            const ytTag = d.youtubeUrl ? '<span class="ml-1 text-[9px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-black">▶ YT</span>' : "";
             return `
             <tr class="hover:bg-slate-50 transition">
                 <td class="px-4 py-3"><input type="checkbox" class="chk-browse-drill accent-indigo-600 w-4 h-4" value="${escapeHtml(d.docId)}" onchange="updateBulkSelectedCount()"></td>
-                <td class="px-4 py-3 whitespace-nowrap"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${cadClass}">${escapeHtml(d.cadence)}</span>${modeTag}</td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${cadClass}">${escapeHtml(d.cadence)}</span>${modeTag}${paidTag}${ytTag}</td>
                 <td class="px-4 py-3">
                     <div class="font-bold text-slate-900">${escapeHtml(cleanTitle)}</div>
                     <div class="text-[10px] font-mono text-slate-400">${escapeHtml(d.docId)}</div>
@@ -1717,8 +1814,12 @@ function renderBrowseDrillsTable() {
                     }
                 </td>
                 <td class="px-4 py-3 font-bold text-slate-600 whitespace-nowrap">${d.count}</td>
-                <td class="px-4 py-3 text-right whitespace-nowrap">
-                    <button onclick="selectDrillFromBrowse('${escapeJsStr(d.docId)}')" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-black text-xs px-3 py-1.5 rounded-lg transition">Edit / Expand</button>
+                <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                    <button onclick="copyQuizUrlByDocId('${escapeJsStr(d.docId)}')" title="Copy live student quiz URL" class="bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 font-black text-[11px] px-2 py-1.5 rounded-lg transition">🔗</button>
+                    <button onclick="exportDrillById('${escapeJsStr(d.docId)}', 'youtube', this)" title="Export YouTube Long Studio v2.11 JSON" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-black text-[11px] px-2 py-1.5 rounded-lg transition">🎬 YT</button>
+                    <button onclick="exportDrillById('${escapeJsStr(d.docId)}', 'reel', this)" title="Export Reel Studio v3.7 JSON" class="bg-fuchsia-50 hover:bg-fuchsia-600 hover:text-white text-fuchsia-700 font-black text-[11px] px-2 py-1.5 rounded-lg transition">📱 Reel</button>
+                    <button onclick="exportDrillById('${escapeJsStr(d.docId)}', 'seo', this)" title="Export Static SEO HTML Landing Page" class="bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 font-black text-[11px] px-2 py-1.5 rounded-lg transition">🌐 SEO</button>
+                    <button onclick="selectDrillFromBrowse('${escapeJsStr(d.docId)}')" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-black text-xs px-3 py-1.5 rounded-lg transition">Edit</button>
                 </td>
             </tr>`;
         })
@@ -1823,7 +1924,13 @@ function renderFoldersBuilderList() {
         if (!groups[key].folderPdfLabel && d.folderPdfLabel) groups[key].folderPdfLabel = d.folderPdfLabel;
     });
 
-    const list = Object.values(groups).sort((a, b) => a.name.localeCompare(b.name));
+    const list = Object.values(groups).sort((a, b) => {
+        if (a.cadence !== b.cadence) return a.cadence === "monthly" ? -1 : 1;
+        const ca = parseCalendarSortScore(a.name);
+        const cb = parseCalendarSortScore(b.name);
+        if (cb !== ca) return cb - ca;
+        return a.name.localeCompare(b.name);
+    });
     if (list.length === 0) {
         wrap.innerHTML =
             '<div class="col-span-full text-center py-10 text-slate-400 font-bold bg-white rounded-2xl border border-dashed border-slate-300">No folders created yet. Use "All Drills & Bulk Move" to group decks into a folder like "May–June 2026".</div>';
@@ -1834,22 +1941,35 @@ function renderFoldersBuilderList() {
         .map(
             (f, idx) => `
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <div>
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${f.cadence === "monthly" ? "bg-emerald-100 text-emerald-800" : "bg-violet-100 text-violet-800"}">${escapeHtml(f.cadence)}</span>
-                <h4 class="text-lg font-black text-slate-900 mt-1">📁 ${escapeHtml(f.name)}</h4>
-                <p class="text-xs font-bold text-slate-500">${f.decks.length} Category Decks &bull; ${f.totalMcqs} Total Cards</p>
+            <div class="flex items-start justify-between gap-2">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input type="checkbox" class="chk-multi-folder mt-1 w-4 h-4 accent-amber-500" data-cadence="${escapeHtml(f.cadence)}" data-folder="${escapeHtml(f.name)}" onchange="updateMultiFolderCount()">
+                    <div>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${f.cadence === "monthly" ? "bg-emerald-100 text-emerald-800" : "bg-violet-100 text-violet-800"}">${escapeHtml(f.cadence)}</span>
+                        <h4 class="text-lg font-black text-slate-900 mt-1">📁 ${escapeHtml(f.name)}</h4>
+                        <p class="text-xs font-bold text-slate-500">${f.decks.length} Category Decks &bull; ${f.totalMcqs} Total Cards</p>
+                    </div>
+                </label>
+                <div class="flex flex-col gap-1 items-end">
+                    <button onclick="exportFolderYtJson('${escapeJsStr(f.cadence)}', '${escapeJsStr(f.name)}', this)" title="Export entire merged folder for YouTube Long Studio" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 font-black text-[11px] px-2.5 py-1 rounded-lg transition whitespace-nowrap">🎬 YT JSON</button>
+                    <button onclick="exportFolderSeoHtml('${escapeJsStr(f.cadence)}', '${escapeJsStr(f.name)}', this)" title="Export crawlable Static SEO HTML landing page for this entire folder" class="bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-200 font-black text-[11px] px-2.5 py-1 rounded-lg transition whitespace-nowrap">🌐 SEO Page</button>
+                </div>
             </div>
 
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
                 <div class="text-[10px] font-black uppercase text-slate-500">1. Build Crash-Proof Vector Mega PDF</div>
                 <div class="flex gap-2">
                     <select id="megaPdfOpt-${idx}" class="flex-grow bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-                        <option value="full_en">📄 Full Magazine Digest (English)</option>
-                        <option value="full_hi">📄 Full Magazine Digest (Hindi)</option>
-                        <option value="quiz_en">⚡ Compact Layout A Quiz Sheet (English)</option>
-                        <option value="quiz_hi">⚡ Compact Layout A Quiz Sheet (Hindi)</option>
-                        <option value="cheat_en">📑 1-Line Revision Cheat Sheet (English)</option>
-                        <option value="cheat_hi">📑 1-Line Revision Cheat Sheet (Hindi)</option>
+                        <option value="magazine_en">📖 PDF 1: Study Magazine — Notes Only (EN)</option>
+                        <option value="magazine_hi">📖 PDF 1: Study Magazine — Notes Only (HI)</option>
+                        <option value="workbook_en">📝 PDF 2: Blind Practice Workbook — Ans at Back (EN)</option>
+                        <option value="workbook_hi">📝 PDF 2: Blind Practice Workbook — Ans at Back (HI)</option>
+                        <option value="cheat_en">📑 PDF 3: Exam-Eve 1-Line Capsule (EN)</option>
+                        <option value="cheat_hi">📑 PDF 3: Exam-Eve 1-Line Capsule (HI)</option>
+                        <option value="full_en">📄 All-in-One Digest — Notes + Inline MCQs (EN)</option>
+                        <option value="full_hi">📄 All-in-One Digest — Notes + Inline MCQs (HI)</option>
+                        <option value="quiz_en">⚡ Compact Quiz Sheet — Inline Ans (EN)</option>
+                        <option value="quiz_hi">⚡ Compact Quiz Sheet — Inline Ans (HI)</option>
                     </select>
                     <button onclick="buildFolderVectorMegaPDF('${escapeJsStr(f.cadence)}', '${escapeJsStr(f.name)}', 'megaPdfOpt-${idx}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-1.5 rounded-lg shadow-xs whitespace-nowrap transition">
                         📄 Build PDF
@@ -1859,9 +1979,9 @@ function renderFoldersBuilderList() {
 
             <div class="bg-indigo-50/50 p-3.5 rounded-xl border border-indigo-100 space-y-2">
                 <div class="text-[10px] font-black uppercase text-indigo-700">2. Attach Full-Folder Telegram / Drive Link (Single Top Button)</div>
-                <input type="url" id="folderLinkEn-${idx}" value="${escapeHtml(f.folderPdfEn)}" placeholder="Full-Month Telegram / Drive PDF URL (English)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                <input type="url" id="folderLinkEn-${idx}" value="${escapeHtml(f.folderPdfEn)}" placeholder="Full-Month Telegram / Razorpay / Topmate ₹21 URL (EN)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                 <input type="url" id="folderLinkHi-${idx}" value="${escapeHtml(f.folderPdfHi)}" placeholder="Full-Month Telegram / Drive PDF URL (Hindi — Optional)" class="w-full bg-white border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
-                <input type="text" id="folderLinkLabel-${idx}" value="${escapeHtml(f.folderPdfLabel)}" placeholder="Optional Button Label (Default: 📥 Full Month Mega PDF)" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                <input type="text" id="folderLinkLabel-${idx}" value="${escapeHtml(f.folderPdfLabel)}" placeholder="Optional Label (Default: 🔥 Full Month PDF — ₹21 / 📥 Free PDF)" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                 <button onclick="saveFolderPdfLinks('${escapeJsStr(f.cadence)}', '${escapeJsStr(f.name)}', 'folderLinkEn-${idx}', 'folderLinkHi-${idx}', 'folderLinkLabel-${idx}', this)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs py-2 rounded-lg transition">
                     💾 Save Folder Mega PDF Links
                 </button>
@@ -1917,7 +2037,7 @@ function formatVectorHighlight(txt) {
         .replace(/(^|[\s(\['"“‘>—–:\/\-])\*([^*\n]+?)\*/g, (_, pre, inner) => `${pre}${inner.trim()}`);
 }
 
-function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, lang, totalCards }) {
+function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, lang, totalCards, youtubeUrl = '' }) {
     const win = window.open("", "_blank");
     if (!win) {
         alert("Pop-up blocked! Please allow pop-ups for this site to open the Vector PDF studio.");
@@ -1926,8 +2046,20 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
 
     const isHi = lang === "hi";
     const logoDataUrl = typeof stenogymLogoBase64 !== "undefined" ? stenogymLogoBase64 : "";
-    const tgUrl = "https://t.me/stenogym";
-    const siteUrl = "https://www.stenogym.com";
+    const cfg = window.STENOGYM_CONFIG || {
+        siteUrl: "https://stenogym.com",
+        social: {
+            telegram: "https://t.me/stenogym",
+            facebook: "https://www.facebook.com/stenogym",
+            youtube: "https://youtube.com/@stenogym",
+            instagram: "https://www.instagram.com/stenogym"
+        }
+    };
+    const tgUrl = cfg.social.telegram;
+    const ytUrl = youtubeUrl || cfg.social.youtube;
+    const fbUrl = cfg.social.facebook;
+    const igUrl = cfg.social.instagram;
+    const siteUrl = cfg.siteUrl;
     const twoColIndex = sections.length > 10 ? "index-grid-2" : "";
 
     const palette = [
@@ -1959,7 +2091,7 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
                             const p = palette[idx % palette.length];
                             return `<a href="#sec-${idx}" class="index-row" style="border-left: 3.5px solid ${p.hex}; background: ${p.soft};">
                                 <span><strong style="color:${p.text};">${idx + 1}.</strong> ${s.emoji || "📌"} ${escapeHtml(s.title)}</span>
-                                <span class="index-count" style="color:${p.text};">${s.cards.length} ${mode === "quiz" ? "MCQs" : "Cards"} &rarr;</span>
+                                <span class="index-count" style="color:${p.text};">${s.cards.length} ${mode === "quiz" || mode === "workbook" ? "MCQs" : "Cards"} &rarr;</span>
                             </a>`;
                         })
                         .join("")}
@@ -1967,12 +2099,20 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
             </div>
         </div>
         <div class="cover-cta">
-            <a href="${siteUrl}/current-affairs.html" target="_blank">🎯 Practice Interactive Flashcards &amp; Timed Quizzes at <strong>www.stenogym.com</strong></a>
+            <div><a href="${siteUrl}/current-affairs.html" target="_blank">🎯 Practice Free Interactive Flashcards &amp; Timed Quizzes at <strong>stenogym.com</strong></a></div>
+            <div style="margin-top:4px;font-size:10.5px;">
+                <a href="${tgUrl}" target="_blank">✈ Telegram: t.me/stenogym</a> &bull;
+                <a href="${ytUrl}" target="_blank" style="color:#dc2626;">▶ ${youtubeUrl ? "Watch Full Video Marathon" : "YouTube: @stenogym"}</a> &bull;
+                <a href="${fbUrl}" target="_blank" style="color:#1877F2;">📘 Facebook</a> &bull;
+                <a href="${igUrl}" target="_blank" style="color:#be185d;">📷 Instagram</a>
+            </div>
+            <div style="margin-top:4px;font-size:9px;color:#475569;font-weight:600;">Verified by Stenogym Editorial Desk &bull; Primary Sources: PIB, RBI &amp; Official Releases</div>
         </div>
     </div>`;
 
     let sectionsHtml = "";
     let globalQNum = 0;
+    const workbookAnswerKey = [];
 
     sections.forEach((sec, sIdx) => {
         const p = palette[sIdx % palette.length];
@@ -2004,7 +2144,43 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
             const mcq = isHi ? card.mcq_hi || card.mcq || {} : card.mcq || {};
             const itemEmoji = card.emoji || secEmoji;
 
-            if (mode === "cheat") {
+            if (mode === "workbook") {
+                const qText = mcq.question || hLine || "";
+                const opts = Array.isArray(mcq.options) ? mcq.options : [];
+                const ansIdx = Number(mcq.correctIndex) || 0;
+                const ansChar = String.fromCharCode(65 + ansIdx);
+                const ansTxt = opts[ansIdx] || "";
+                const expTxt = mcq.explanation || "";
+                if (!qText) return;
+                workbookAnswerKey.push({ num: globalQNum, cat: sec.title, ansChar, ansTxt, expTxt });
+                sectionsHtml += `
+                <div class="qz-card atomic-unit" style="border-left-color:${p.hex};">
+                    <div class="qz-q"><span class="qz-num" style="color:${p.text};">Q${globalQNum}.</span> ${formatVectorHighlight(qText)}</div>
+                    ${
+                        opts.length
+                            ? `<div class="qz-opts" style="margin-bottom:2px;">
+                                ${opts.map((o, oi) => `<div class="qz-opt"><span class="qz-let">(${String.fromCharCode(65 + oi)})</span> ${formatVectorHighlight(o)}</div>`).join("")}
+                               </div>`
+                            : ""
+                    }
+                </div>`;
+            } else if (mode === "magazine") {
+                const bulletsHtml = bullets.length
+                    ? `<ul class="card-bullets">${bullets.map((b) => `<li class="atomic-unit">${formatVectorHighlight(b)}</li>`).join("")}</ul>`
+                    : "";
+                const staticHtml = st
+                    ? `<div class="static-box atomic-unit" style="border-left-color:${p.hex};background:${p.soft};">🧠 <strong style="color:${p.text};">Static GK:</strong> ${formatVectorHighlight(st)}</div>`
+                    : "";
+                sectionsHtml += `
+                <div class="news-card" style="border-left: 3px solid ${p.border};">
+                    <div class="atomic-unit keep-with-next">
+                        <div class="card-meta" style="color:${p.text};">#${cIdx + 1} &bull; ${escapeHtml(sub || "EXAM UPDATE")}</div>
+                        ${hLine ? `<div class="card-headline">${formatVectorHighlight(hLine)}</div>` : ""}
+                    </div>
+                    ${bulletsHtml}
+                    ${staticHtml}
+                </div>`;
+            } else if (mode === "cheat") {
                 sectionsHtml += `
                 <div class="cheat-row atomic-unit ${cIdx % 2 === 1 ? "alt" : ""}" style="border-left: 3px solid ${p.hex};">
                     <span class="cheat-emoji">${itemEmoji}</span>
@@ -2062,13 +2238,38 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
         });
     });
 
+    if (mode === "workbook" && workbookAnswerKey.length > 0) {
+        sectionsHtml += `
+        <div style="page-break-before: always; break-before: page;">
+            <div class="cat-banner" id="sec-anskey" style="background:#059669;">
+                <span class="cat-banner-title">✅ ${isHi ? "उत्तर कुंजी और व्याख्या (Answer Key & Explanations)" : "ANSWER KEY & TRAP-ALERT EXPLANATIONS"} (${workbookAnswerKey.length} Qs)</span>
+                <span class="cat-banner-actions"><a href="#doc-index" class="banner-btn">&uarr; Index</a></span>
+            </div>
+            <div class="ans-grid atomic-unit">
+                ${workbookAnswerKey.map((a) => `<div class="ans-pill"><strong>Q${a.num}:</strong> <span>${a.ansChar}</span></div>`).join("")}
+            </div>
+            <div style="margin-top:12px;">
+                ${workbookAnswerKey
+                    .map(
+                        (a) => `<div class="ans-exp-row atomic-unit">
+                            <span class="ans-exp-num">Q${a.num} (${a.ansChar}):</span>
+                            <strong>${formatVectorHighlight(a.ansTxt)}</strong>${a.expTxt ? ` &mdash; ${formatVectorHighlight(a.expTxt)}` : ""}
+                        </div>`
+                    )
+                    .join("")}
+            </div>
+        </div>`;
+    }
+
     sectionsHtml += `
     <div class="end-signoff atomic-unit">
         <div class="end-title">${isHi ? "अभ्यास जारी रखें — स्टेनोजिम के साथ" : "Keep Your Streak Going With Stenogym"}</div>
         <div class="end-links">
-            <a href="${siteUrl}/current-affairs.html" target="_blank">🌐 Live Desk: www.stenogym.com/current-affairs.html</a>
-            <span>&bull;</span>
-            <a href="${tgUrl}" target="_blank">✈ Telegram: t.me/stenogym</a>
+            <a href="${siteUrl}/current-affairs.html" target="_blank">🌐 Live Quiz: stenogym.com</a> &bull;
+            <a href="${tgUrl}" target="_blank">✈ Telegram: t.me/stenogym</a> &bull;
+            <a href="${ytUrl}" target="_blank" style="color:#dc2626;">▶ ${youtubeUrl ? "Watch Matching YouTube Marathon" : "YouTube: @stenogym"}</a> &bull;
+            <a href="${fbUrl}" target="_blank" style="color:#1877F2;">📘 Facebook: /stenogym</a> &bull;
+            <a href="${igUrl}" target="_blank" style="color:#be185d;">📷 Instagram: @stenogym</a>
         </div>
     </div>`;
 
@@ -2077,7 +2278,7 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
     styleEl.textContent = `
         @page {
             size: A4;
-            margin: 8mm 8mm 9.5mm 8mm;
+            margin: 8mm 8mm 10.5mm 8mm;
             @bottom-right {
                 content: "Page " counter(page) " of " counter(pages);
                 font-family: 'Segoe UI', Arial, sans-serif;
@@ -2161,6 +2362,12 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
         .cheat-emoji { font-size: 13px; line-height: 1.4; min-width: 22px; text-align: center; flex-shrink: 0; }
         .cheat-text { flex: 1; color: #1e293b; }
         .cheat-sub { font-weight: 800; text-transform: uppercase; font-size: 9.2px; margin-right: 6px; padding: 1.5px 6px; border-radius: 4px; }
+        /* BLIND WORKBOOK ANSWER KEY GRID + COMPACT EXPLANATIONS */
+        .ans-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 10px 0 14px 0; }
+        .ans-pill { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 5px; padding: 4px 6px; font-size: 9.2pt; text-align: center; color: #065f46; }
+        .ans-pill span { font-weight: 900; color: #047857; }
+        .ans-exp-row { font-size: 9.3pt; line-height: 1.48; color: #334155; padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
+        .ans-exp-num { font-weight: 900; color: #065f46; margin-right: 4px; }
         /* END SIGN-OFF */
         .end-signoff { margin: 18px 0 8px 0; padding: 13px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center; }
         .end-title { font-size: 11.5px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
@@ -2171,26 +2378,33 @@ function openVectorPrintStudio({ docTitle, subtitle, coverMeta, sections, mode, 
             body { background: #ffffff; }
             .toolbar { display: none !important; }
             .wrap { max-width: 100%; margin: 0; border: none; box-shadow: none; }
-            .cover-page { min-height: 266mm; max-height: 270mm; padding: 7mm 7mm 7mm 7mm; }
+            .cover-page { min-height: 252mm; max-height: 256mm; padding: 6mm 7mm 6mm 7mm; overflow: hidden; }
             /* REPEATING A4 BORDER ENDING ABOVE THE OUTSIDE FOOTNOTE */
-            .page-border { display: block !important; position: fixed; top: 0; left: 0; right: 0; bottom: 8mm; border: 1.8px solid #0f172a; pointer-events: none; z-index: 50; }
+            .page-border { display: block !important; position: fixed; top: 0; left: 0; right: 0; bottom: 9.5mm; border: 1.8px solid #0f172a; pointer-events: none; z-index: 50; }
             /* CLICKABLE FOOTNOTE SITTING CLEANLY OUTSIDE & BELOW THE DARK BORDER */
-            .page-footer { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; height: 6.5mm; padding: 0 1.5mm; align-items: center; justify-content: space-between; background: #ffffff; z-index: 55; font-size: 8.5pt; }
+            .page-footer { display: flex !important; position: fixed; left: 0; right: 28mm; bottom: 1.8mm; height: 6mm; padding: 0 1.5mm; align-items: center; justify-content: flex-start; background: #ffffff; z-index: 99; font-size: 7.8pt; }
             .head-sp { height: 6mm; }
-            .foot-sp { height: 15mm; }
+            .foot-sp { height: 17mm; }
             .content-cell { padding: 0 7mm; }
         }
     `;
     win.document.head.appendChild(styleEl);
     win.document.body.innerHTML = `
         <div class="toolbar">
-            <span>📄 Stenogym Vector PDF Ready (${totalCards} ${mode === "quiz" ? "MCQs" : "Cards"}) &mdash; In Print: check <strong>Background graphics</strong> &amp; uncheck <strong>Headers and footers</strong></span>
+            <span>📄 Stenogym Vector PDF Ready (${totalCards} ${mode === "quiz" || mode === "workbook" ? "MCQs" : "Cards"}) &mdash; In Print: check <strong>Background graphics</strong> &amp; uncheck <strong>Headers and footers</strong></span>
             <button onclick="window.print()">🖨️ Save as PDF</button>
         </div>
         <div class="page-border" aria-hidden="true"></div>
         <div class="page-footer">
-            <a href="${siteUrl}" target="_blank" class="ft-brand">STENOGYM.COM</a>
-            <a href="${tgUrl}" target="_blank" class="ft-tg">✈ Official Telegram: t.me/stenogym</a>
+            <div>
+                <a href="${siteUrl}" target="_blank" class="ft-brand">STENOGYM.COM</a>
+                <span style="color:#cbd5e1;margin:0 5px;">|</span>
+                <a href="${tgUrl}" target="_blank" class="ft-tg">✈ t.me/stenogym</a>
+                <span style="color:#cbd5e1;margin:0 5px;">|</span>
+                <a href="${ytUrl}" target="_blank" style="color:#dc2626;font-weight:800;text-decoration:none;">▶ YouTube</a>
+                <span style="color:#cbd5e1;margin:0 5px;">|</span>
+                <a href="${fbUrl}" target="_blank" style="color:#1877F2;font-weight:800;text-decoration:none;">📘 Facebook</a>
+            </div>
         </div>
         <div class="page-watermark" aria-hidden="true">
             ${logoDataUrl ? `<img src="${logoDataUrl}" class="wm-logo" />` : `<div class="wm-text">STENOGYM</div>`}
@@ -2236,18 +2450,17 @@ window.buildFolderVectorMegaPDF = async function (cadence, folderName, selectId,
 
         const isHi = lang === "hi";
         const modeLabel =
-            mode === "cheat"
-                ? isHi
-                    ? "1-लाइन रिवीजन शीट"
-                    : "1-Line Revision Cheat Sheet"
+            mode === "magazine"
+                ? isHi ? "मासिक अध्ययन पत्रिका (नोट्स + Static GK)" : "PDF 1: Study Magazine (Notes & Static GK Only)"
+                : mode === "workbook"
+                ? isHi ? "ब्लाइंड प्रैक्टिस वर्कबुक (उत्तर अंत में)" : "PDF 2: Blind Exam Practice Workbook (Answer Key at Back)"
+                : mode === "cheat"
+                ? isHi ? "1-लाइन सुपर रिवीजन कैप्सूल" : "PDF 3: Exam-Eve 1-Line Super Revision Capsule"
                 : mode === "quiz"
-                ? isHi
-                    ? "रैपिड MCQ क्विज़ शीट"
-                    : "Compact Layout A Quiz Sheet"
-                : isHi
-                ? "संपूर्ण नोट्स + MCQ"
-                : "Complete Notes + Verification MCQs";
+                ? isHi ? "रैपिड मेगा MCQ क्विज़ शीट" : "Compact Layout A Quiz Sheet (Inline Answers)"
+                : isHi ? "संपूर्ण नोट्स + MCQ" : "All-in-One Digest (Notes + Inline MCQs)";
 
+        const folderYtUrl = decks.find((d) => d.youtubeUrl)?.youtubeUrl || "";
         openVectorPrintStudio({
             docTitle: folderName,
             subtitle: isHi ? "मासिक मेगा करेंट अफेयर्स संकलन" : "MONTHLY MEGA CURRENT AFFAIRS DIGEST",
@@ -2255,7 +2468,8 @@ window.buildFolderVectorMegaPDF = async function (cadence, folderName, selectId,
             sections,
             mode,
             lang,
-            totalCards
+            totalCards,
+            youtubeUrl: folderYtUrl
         });
     } catch (err) {
         alert("Mega PDF Build Error: " + err.message);
@@ -2279,20 +2493,20 @@ window.triggerUniversalPDF = function (sourceContext) {
 
     if (sourceContext === "manage") {
         targetLabel = document.getElementById("caManageDate").value;
-        if (targetLabel) practiceUrl = `https://www.stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(targetLabel)}`;
+        if (targetLabel) practiceUrl = `https://stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(targetLabel)}`;
     } else if (activeStagingContext === "daily") {
         targetLabel = document.getElementById("dailyTargetDate").value;
-        if (targetLabel) practiceUrl = `https://www.stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(targetLabel)}`;
+        if (targetLabel) practiceUrl = `https://stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(targetLabel)}`;
     } else if (activeStagingContext === "weekly") {
         const slug = document.getElementById("weeklyIdentifier").value.trim();
         targetLabel = document.getElementById("weeklyDisplayTitle").value.trim() || slug || "Weekly Drill";
         reportTitle = "WEEKLY SPEED DRILL";
-        if (slug) practiceUrl = `https://www.stenogym.com/current-affairs.html?topic=${encodeURIComponent(slug)}`;
+        if (slug) practiceUrl = `https://stenogym.com/current-affairs.html?topic=${encodeURIComponent(slug)}`;
     } else {
         const slug = document.getElementById("msIdentifier").value.trim();
         targetLabel = document.getElementById("msDisplayTitle").value.trim() || slug || "Compilation";
         reportTitle = document.getElementById("msCadenceType").value === "special" ? "SPECIAL TOPIC BOOSTER" : "MONTHLY CATEGORY DIGEST";
-        if (slug) practiceUrl = `https://www.stenogym.com/current-affairs.html?topic=${encodeURIComponent(slug)}`;
+        if (slug) practiceUrl = `https://stenogym.com/current-affairs.html?topic=${encodeURIComponent(slug)}`;
     }
 
     const isHi = langCode === "hi";
@@ -2304,19 +2518,17 @@ window.triggerUniversalPDF = function (sourceContext) {
     }, {});
     const sortedCategories = Object.keys(groupedData).sort();
 
-    const mode = pdfFormat === "quiz" ? "quiz" : pdfFormat === "cheat" ? "cheat" : "full";
+    const mode = ["quiz", "cheat", "magazine", "workbook"].includes(pdfFormat) ? pdfFormat : "full";
     const modeLabel =
-        mode === "cheat"
-            ? isHi
-                ? "1-लाइन रिवीजन शीट"
-                : "1-Line Revision Cheat Sheet"
+        mode === "magazine"
+            ? isHi ? "अध्ययन पत्रिका (नोट्स + Static GK)" : "PDF 1: Study Magazine (Notes & Static GK Only)"
+            : mode === "workbook"
+            ? isHi ? "ब्लाइंड प्रैक्टिस वर्कबुक (उत्तर अंत में)" : "PDF 2: Blind Practice Workbook (Answer Key at Back)"
+            : mode === "cheat"
+            ? isHi ? "1-लाइन सुपर रिवीजन कैप्सूल" : "PDF 3: Exam-Eve 1-Line Super Revision Capsule"
             : mode === "quiz"
-            ? isHi
-                ? "रैपिड MCQ क्विज़ शीट"
-                : "Compact Layout A Quiz Sheet (Inline Answers & Trap Alerts)"
-            : isHi
-            ? "संपूर्ण नोट्स + MCQ"
-            : "Complete Notes + Verification MCQs";
+            ? isHi ? "रैपिड MCQ क्विज़ शीट" : "Compact Layout A Quiz Sheet (Inline Answers & Trap Alerts)"
+            : isHi ? "संपूर्ण नोट्स + MCQ" : "All-in-One Digest (Notes + Inline MCQs)";
 
     const sections = sortedCategories.map((cat) => ({
         practiceUrl,
@@ -2325,6 +2537,13 @@ window.triggerUniversalPDF = function (sourceContext) {
         cards: groupedData[cat]
     }));
 
+    const activeYtUrl =
+        activeStagingContext === "weekly"
+            ? (document.getElementById("weeklyYoutubeUrl")?.value || "").trim()
+            : activeStagingContext === "ms"
+            ? (document.getElementById("msYoutubeUrl")?.value || "").trim()
+            : "";
+
     openVectorPrintStudio({
         docTitle: targetLabel,
         subtitle: reportTitle,
@@ -2332,7 +2551,8 @@ window.triggerUniversalPDF = function (sourceContext) {
         sections,
         mode,
         lang: langCode,
-        totalCards: rawData.length
+        totalCards: rawData.length,
+        youtubeUrl: activeYtUrl
     });
 };
 
@@ -2590,3 +2810,605 @@ window.purgeSelectedDay = async function () {
 document.getElementById("caManageDate")?.addEventListener("change", fetchCAManage);
 document.getElementById("caManageCategory")?.addEventListener("change", renderCAManageCards);
 document.getElementById("btnRefreshCAManage")?.addEventListener("click", fetchCAManage);
+
+// ==========================================
+// 15. MULTI-FOLDER BUNDLE MERGER, 1-CLICK STUDIO JSON EXPORTER & STATIC SEO HTML GENERATOR
+// ==========================================
+function triggerBrowserFileDownload(filename, contentStr, mimeType = "application/json;charset=utf-8") {
+    const blob = new Blob([contentStr], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, 250);
+}
+
+function stripEmojiAndMd(str) {
+    return String(str || "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, "")
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function stripEmojiKeepBold(str) {
+    return String(str || "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+window.updateMultiFolderCount = function () {
+    const count = document.querySelectorAll(".chk-multi-folder:checked").length;
+    const badge = document.getElementById("multiFolderSelectedBadge");
+    if (badge) badge.textContent = `${count} Folder${count === 1 ? "" : "s"} Selected`;
+};
+
+window.buildMultiFolderMegaPDF = async function (btn) {
+    const selectedBoxes = Array.from(document.querySelectorAll(".chk-multi-folder:checked"));
+    if (selectedBoxes.length < 2) {
+        return alert("Tick at least 2 folders below to merge into a Multi-Folder Mega Bundle PDF.");
+    }
+
+    const customTitle = (document.getElementById("multiBundleTitle")?.value || "").trim() ||
+        selectedBoxes.map((b) => b.getAttribute("data-folder")).join(" + ");
+    const [mode, lang] = (document.getElementById("multiBundleFormat")?.value || "full_en").split("_");
+
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Building...";
+
+    try {
+        const sections = [];
+        const seenHeadlines = new Set();
+        let totalCards = 0;
+        let firstYtUrl = "";
+
+        for (let fi = 0; fi < selectedBoxes.length; fi++) {
+            const cad = selectedBoxes[fi].getAttribute("data-cadence");
+            const fname = selectedBoxes[fi].getAttribute("data-folder");
+            const decks = browseDrillsCache
+                .filter((d) => d.cadence === cad && d.folderName === fname)
+                .sort((a, b) => (a.displayTitle || a.docId).localeCompare(b.displayTitle || b.docId));
+
+            for (let di = 0; di < decks.length; di++) {
+                btn.innerHTML = `⏳ F${fi + 1}/${selectedBoxes.length} • D${di + 1}/${decks.length}`;
+                const d = await restGetDoc("ca_drills", decks[di].docId);
+                if (!firstYtUrl && d?.youtubeUrl) firstYtUrl = d.youtubeUrl;
+                if (d && Array.isArray(d.cards)) {
+                    const uniqueCards = [];
+                    d.cards.forEach((c) => {
+                        const key = normalizeHeadlineKey(c.oneLiner || c.mcq?.question);
+                        if (!key || !seenHeadlines.has(key)) {
+                            if (key) seenHeadlines.add(key);
+                            uniqueCards.push(c);
+                        }
+                    });
+                    if (uniqueCards.length > 0) {
+                        totalCards += uniqueCards.length;
+                        sections.push({
+                            docId: decks[di].docId,
+                            title: `${fname} — ${decks[di].displayTitle || decks[di].date.replace(/[-_]+/g, " ")}`,
+                            emoji: uniqueCards[0]?.emoji || "📌",
+                            cards: uniqueCards
+                        });
+                    }
+                }
+            }
+        }
+
+        if (totalCards === 0) return alert("No cards found in the selected folders.");
+
+        const isHi = lang === "hi";
+        const modeLabel =
+            mode === "magazine"
+                ? isHi ? "मेगा अध्ययन पत्रिका (नोट्स + Static GK)" : "PDF 1: Mega Study Magazine (Notes & Static GK Only)"
+                : mode === "workbook"
+                ? isHi ? "मेगा ब्लाइंड प्रैक्टिस वर्कबुक (उत्तर अंत में)" : "PDF 2: Mega Blind Practice Workbook (Answer Key at Back)"
+                : mode === "cheat"
+                ? isHi ? "1-लाइन मेगा रिवीजन कैप्सूल" : "PDF 3: Mega Exam-Eve 1-Line Revision Capsule"
+                : mode === "quiz"
+                ? isHi ? "रैपिड मेगा MCQ क्विज़ शीट" : "Compact Layout A Mega Quiz Sheet"
+                : isHi ? "संपूर्ण मेगा संकलन (नोट्स + MCQ)" : "All-in-One Mega Bundle (Notes + Inline MCQs)";
+
+        openVectorPrintStudio({
+            docTitle: customTitle,
+            subtitle: isHi ? "स्टेनोजिम मेगा करंट अफेयर्स बंडल" : "STENOGYM MULTI-MONTH MEGA CURRENT AFFAIRS BUNDLE",
+            coverMeta: `${selectedBoxes.length} Folders • ${sections.length} Sections • ${totalCards} Verified Deduplicated Cards • ${modeLabel}`,
+            sections,
+            mode,
+            lang,
+            totalCards,
+            youtubeUrl: firstYtUrl
+        });
+    } catch (err) {
+        alert("Multi-Folder Bundle Error: " + err.message);
+    } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    }
+};
+
+function buildReelStudioPayload(cards, { headerTitle, dateDisplay, ctaMode = "pdf" }) {
+    const cleanCards = (cards || []).filter((c) => c.mcq && c.mcq.question && Array.isArray(c.mcq.options) && c.mcq.options.length >= 4);
+    if (cleanCards.length === 0) throw new Error("No valid MCQ cards found to build Reel Studio v3.7 JSON.");
+
+    // Prioritize high-priority cards first, pick up to 10 (9 answered + 1 viewer challenge) or 6 (5+1) for Daily
+    const sorted = [...cleanCards].sort((a, b) => (a.priority === "high" ? -1 : 1) - (b.priority === "high" ? -1 : 1));
+    const maxItems = sorted.length >= 10 ? 10 : sorted.length >= 6 ? 6 : sorted.length;
+    const picked = sorted.slice(0, maxItems);
+
+    const hasChallenge = picked.length >= 2;
+    const mainList = hasChallenge ? picked.slice(0, picked.length - 1) : picked;
+    const vqCard = hasChallenge ? picked[picked.length - 1] : null;
+
+    const toReelItem = (c) => {
+        const exp = String(c.mcq?.explanation || "").trim();
+        let noteType = "EXAM NOTE";
+        let noteBody = "";
+        const trapSplit = exp.split(/(?:\|\s*)?(?:\*\*)?Trap Alert:(?:\*\*)?\s*/i);
+        if (trapSplit.length > 1 && trapSplit[1].trim()) {
+            noteType = "TRAP ALERT";
+            noteBody = stripEmojiAndMd(trapSplit[1]).slice(0, 125);
+        } else if (exp) {
+            noteBody = stripEmojiAndMd(exp).slice(0, 125);
+        } else if (c.staticBox?.facts) {
+            noteBody = stripEmojiAndMd(c.staticBox.facts).slice(0, 125);
+        }
+        return {
+            category: stripEmojiAndMd(c.subCategory || c.category || "CURRENT AFFAIRS").toUpperCase().slice(0, 26),
+            q: stripEmojiKeepBold(c.mcq.question),
+            options: c.mcq.options.slice(0, 4).map((o) => stripEmojiAndMd(o)),
+            correct_index: Number(c.mcq.correctIndex) || 0,
+            note_type: noteType,
+            note: noteBody
+        };
+    };
+
+    const payload = {
+        header_title: stripEmojiAndMd(headerTitle || "IMPORTANT CURRENT AFFAIRS").toUpperCase().slice(0, 38),
+        date_display: stripEmojiAndMd(dateDisplay || getISTDateString(0)),
+        date_spoken: stripEmojiAndMd(dateDisplay || getISTDateString(0)),
+        website: "stenogym.com",
+        cta_mode: ctaMode,
+        cta_headline: "FREE EXAM PDF & TIMED QUIZ",
+        cta_pill: 'COMMENT "PDF" OR JOIN t.me/stenogym',
+        questions: mainList.map(toReelItem)
+    };
+
+    if (vqCard) {
+        payload.viewer_question = {
+            category: stripEmojiAndMd(vqCard.subCategory || vqCard.category || "CHALLENGE").toUpperCase().slice(0, 26),
+            q: stripEmojiKeepBold(vqCard.mcq.question),
+            options: vqCard.mcq.options.slice(0, 4).map((o) => stripEmojiAndMd(o))
+        };
+    }
+
+    return payload;
+}
+
+function buildYouTubeStudioPayload(cards) {
+    return (cards || []).map((c) => ({
+        category: stripEmojiAndMd(c.category || "Current Affairs"),
+        subCategory: stripEmojiAndMd(c.subCategory || c.category || "General"),
+        priority: c.priority === "standard" ? "standard" : "high",
+        oneLiner: stripEmojiKeepBold(c.oneLiner || ""),
+        contextBullets: (c.contextBullets || []).map((b) => stripEmojiKeepBold(b)).filter(Boolean),
+        staticBox: { facts: stripEmojiAndMd(c.staticBox?.facts || "") },
+        mcq: {
+            question: stripEmojiKeepBold(c.mcq?.question || ""),
+            options: (c.mcq?.options || ["", "", "", ""]).slice(0, 4).map((o) => stripEmojiAndMd(o)),
+            correctIndex: Number(c.mcq?.correctIndex) || 0,
+            explanation: stripEmojiKeepBold(c.mcq?.explanation || "")
+        }
+    }));
+}
+
+function getContextExportMeta(sourceContext) {
+    if (sourceContext === "manage") {
+        const dt = document.getElementById("caManageDate")?.value || getISTDateString(0);
+        return {
+            title: `Daily Current Affairs — ${dt}`,
+            slug: `daily-ca-${dt}`,
+            dateDisplay: dt,
+            practiceUrl: `https://stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(dt)}`,
+            youtubeUrl: "",
+            pdfUrl: "https://t.me/stenogym",
+            isPaid: false,
+            price: 21,
+            ctaMode: "pdf"
+        };
+    }
+    if (activeStagingContext === "daily") {
+        const dt = document.getElementById("dailyTargetDate")?.value || getISTDateString(0);
+        return {
+            title: `Daily Current Affairs — ${dt}`,
+            slug: `daily-ca-${dt}`,
+            dateDisplay: dt,
+            practiceUrl: `https://stenogym.com/current-affairs.html?tab=daily&date=${encodeURIComponent(dt)}`,
+            youtubeUrl: "",
+            pdfUrl: "https://t.me/stenogym",
+            isPaid: false,
+            price: 21,
+            ctaMode: "pdf"
+        };
+    }
+    const ids = getContextIds(activeStagingContext);
+    const slug = (document.getElementById(ids.id)?.value || "").trim() || slugify(document.getElementById(ids.title)?.value || "stenogym-deck");
+    const title = (document.getElementById(ids.title)?.value || "").trim() || slug;
+    return {
+        title,
+        slug,
+        dateDisplay: (ids.folder ? document.getElementById(ids.folder)?.value.trim() : "") || "2026 Special",
+        practiceUrl: `https://stenogym.com/current-affairs.html?topic=${encodeURIComponent(slug)}`,
+        youtubeUrl: (document.getElementById(ids.ytUrl)?.value || "").trim(),
+        pdfUrl: (document.getElementById(ids.pdfEn)?.value || "").trim() || "https://t.me/stenogym",
+        isPaid: Boolean(document.getElementById(ids.isPaid)?.checked),
+        price: Number(document.getElementById(ids.price)?.value) || 21,
+        ctaMode: activeStagingContext === "ms" ? "growth" : "pdf"
+    };
+}
+
+window.exportStudioJson = function (sourceContext, studioType) {
+    if (sourceContext === "staging") syncStagingFromDOM();
+    const cards = sourceContext === "staging" ? window.stagedNewsItems : caInspectCache;
+    if (!cards || cards.length === 0) return alert("No cards loaded to export.");
+
+    try {
+        const meta = getContextExportMeta(sourceContext);
+        if (studioType === "youtube") {
+            const payload = buildYouTubeStudioPayload(cards);
+            triggerBrowserFileDownload(`Stenogym_YT_${meta.slug}.json`, JSON.stringify(payload, null, 2));
+            alert(`✅ Exported ${payload.length} cards ready for YouTube Long Studio v2.11!`);
+        } else {
+            const payload = buildReelStudioPayload(cards, {
+                headerTitle: meta.title,
+                dateDisplay: meta.dateDisplay,
+                ctaMode: meta.ctaMode
+            });
+            triggerBrowserFileDownload(`Stenogym_Reel_${meta.slug}.json`, JSON.stringify(payload, null, 2));
+            alert(`✅ Exported ${payload.questions.length}+1 questions ready for Reel Studio v3.7!`);
+        }
+    } catch (err) {
+        alert("Export Error: " + err.message);
+    }
+};
+
+function generateStaticSeoHtmlString({ title, slug, subtitle, cards, practiceUrl, youtubeUrl = "", pdfUrl = "https://t.me/stenogym", isPaid = false, price = 21 }) {
+    const safeSlug = slugify(slug || title || "current-affairs-2026") || "current-affairs-2026";
+    const canonicalUrl = `https://stenogym.com/${safeSlug}.html`;
+    const todayIso = getISTDateString(0);
+    const metaDesc = `${stripEmojiAndMd(title)} — ${cards.length} verified Current Affairs notes, Static GK facts, and exam MCQs for SSC CGL, CHSL, IBPS PO/Clerk & RRB NTPC on Stenogym.`;
+
+    const fmtBold = (txt) =>
+        escapeHtml(stripEmojiKeepBold(txt)).replace(/\*\*(.+?)\*\*/g, '<strong class="text-indigo-700 dark:text-amber-300 font-extrabold">$1</strong>');
+
+    const grouped = cards.reduce((acc, c) => {
+        const cat = stripEmojiAndMd(c.category || "Current Affairs");
+        if (!acc[cat]) acc[cat] = [];
+        acc[cat].push(c);
+        return acc;
+    }, {});
+
+    let bodySections = "";
+    let qCounter = 0;
+    Object.entries(grouped).forEach(([cat, list]) => {
+        bodySections += `<section class="space-y-4">
+            <h2 class="text-xl md:text-2xl font-black text-slate-900 dark:text-white border-b-2 border-indigo-600 pb-2">${escapeHtml(cat)} (${list.length})</h2>`;
+        list.forEach((c) => {
+            qCounter++;
+            const mcq = c.mcq || {};
+            const ansIdx = Number(mcq.correctIndex) || 0;
+            const ansChar = String.fromCharCode(65 + ansIdx);
+            const ansTxt = mcq.options?.[ansIdx] || "";
+            const bullets = (c.contextBullets || []).filter((b) => String(b).trim());
+            const staticTxt = c.staticBox?.facts || "";
+
+            bodySections += `<article class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 md:p-6 shadow-sm space-y-3">
+                <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">#${qCounter} &bull; ${escapeHtml(stripEmojiAndMd(c.subCategory || cat))}</div>
+                ${c.oneLiner ? `<h3 class="text-base md:text-lg font-black text-slate-900 dark:text-white leading-snug">${fmtBold(c.oneLiner)}</h3>` : ""}
+                ${bullets.length ? `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">${bullets.map((b) => `<li>${fmtBold(b)}</li>`).join("")}</ul>` : ""}
+                ${staticTxt ? `<div class="bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-600 p-3 rounded-r-xl text-xs md:text-sm text-slate-700 dark:text-slate-200"><strong>Static GK:</strong> ${fmtBold(staticTxt)}</div>` : ""}
+                ${mcq.question ? `<div class="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4 text-sm space-y-2">
+                    <p class="font-bold text-slate-900 dark:text-white">Q${qCounter}. ${fmtBold(mcq.question)}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">${(mcq.options || []).map((o, oi) => `<strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(stripEmojiAndMd(o))}`).join(" &nbsp;|&nbsp; ")}</p>
+                    <p class="text-xs font-black text-emerald-800 dark:text-emerald-300">Answer: Option ${ansChar} (${escapeHtml(stripEmojiAndMd(ansTxt))})</p>
+                    ${mcq.explanation ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${fmtBold(mcq.explanation)}</p>` : ""}
+                </div>` : ""}
+            </article>`;
+        });
+        bodySections += `</section>`;
+    });
+
+    const pdfCtaHtml = isPaid
+        ? `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs px-5 py-3 rounded-xl shadow-md transition">🔥 Print-Ready Mega PDF — ₹${price}</a>`
+        : `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="bg-[#0088cc] hover:bg-[#0077b5] text-white font-black text-xs px-5 py-3 rounded-xl shadow-md transition">✈ Download Free PDF on Telegram</a>`;
+
+    const ytCtaHtml = youtubeUrl
+        ? `<a href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-5 py-3 rounded-xl shadow-md transition">▶ Watch Full YouTube Marathon</a>`
+        : "";
+
+    const schemaJson = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "LearningResource",
+                name: stripEmojiAndMd(title),
+                description: metaDesc,
+                datePublished: todayIso,
+                dateModified: todayIso,
+                isAccessibleForFree: true,
+                educationalLevel: "SSC CGL, CHSL, Stenographer, IBPS PO/Clerk, RRB NTPC",
+                author: { "@type": "Organization", name: "Stenogym Editorial Desk", url: "https://stenogym.com/about.html" },
+                provider: { "@type": "Organization", name: "Stenogym", url: "https://stenogym.com/" },
+                url: canonicalUrl
+            },
+            {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                    { "@type": "ListItem", position: 1, name: "Home", item: "https://stenogym.com/" },
+                    { "@type": "ListItem", position: 2, name: "Current Affairs", item: "https://stenogym.com/current-affairs.html" },
+                    { "@type": "ListItem", position: 3, name: stripEmojiAndMd(title), item: canonicalUrl }
+                ]
+            }
+        ]
+    });
+
+    return `<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(stripEmojiAndMd(title))} — Verified Notes &amp; MCQs | Stenogym</title>
+    <meta name="description" content="${escapeHtml(metaDesc)}">
+    <link rel="canonical" href="${canonicalUrl}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta property="og:site_name" content="Stenogym">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="${escapeHtml(stripEmojiAndMd(title))} | Stenogym">
+    <meta property="og:description" content="${escapeHtml(metaDesc)}">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="site-config.js?v=1.0"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HH10S2KS46');</script>
+    <script type="application/ld+json">${schemaJson}</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+    <nav class="bg-indigo-950 text-white shadow-md sticky top-0 z-50 border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 md:px-6 h-16 flex justify-between items-center">
+            <a href="index.html" class="font-black tracking-wider text-xl uppercase"><span class="text-yellow-400">✏️</span> STENOGYM</a>
+            <div class="flex items-center gap-4 text-xs md:text-sm font-bold">
+                <a href="current-affairs.html" class="text-cyan-300 hover:text-white">Current Affairs</a>
+                <a href="gk.html" class="text-slate-300 hover:text-white hidden sm:inline">Static GK</a>
+                <a href="app.html" class="text-slate-300 hover:text-white hidden sm:inline">Free Steno Room</a>
+                <a href="gear.html" class="text-amber-300 hover:text-white">Books &amp; Mocks</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-slate-900 text-white py-10 px-4 border-b-4 border-indigo-600">
+        <div class="max-w-4xl mx-auto space-y-4">
+            <div class="text-xs font-black uppercase tracking-widest text-emerald-400">✅ Stenogym Editorial Desk &bull; PIB, RBI &amp; Official Sources &bull; Updated ${todayIso}</div>
+            <h1 class="text-2xl md:text-4xl font-black leading-tight">${escapeHtml(stripEmojiAndMd(title))}</h1>
+            <p class="text-sm md:text-base text-slate-300">${escapeHtml(subtitle || `${cards.length} verified exam notes, Static GK facts, and PYQ-style MCQs for SSC, IBPS & RRB.`)}</p>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a href="${escapeHtml(practiceUrl)}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs px-5 py-3 rounded-xl shadow-md transition">⚡ Take Free Interactive Rapid Quiz &rarr;</a>
+                ${pdfCtaHtml}
+                ${ytCtaHtml}
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 md:px-6 py-8 space-y-8">
+        <div class="ad-slot-wrapper" data-ad-slot="seo-top" data-ad-active="false"></div>
+        ${bodySections}
+        <div class="ad-slot-wrapper" data-ad-slot="seo-bottom" data-ad-active="false"></div>
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-sm">
+            <h2 class="text-lg font-black text-slate-900">Ready to Test Your Retention?</h2>
+            <p class="text-xs md:text-sm text-slate-500">Practice these exact ${cards.length} questions in interactive Flip &amp; Learn and Rapid Quiz mode — 100% free on Stenogym.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+                <a href="${escapeHtml(practiceUrl)}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs px-5 py-2.5 rounded-xl">⚡ Open Interactive Quiz</a>
+                <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="bg-[#0088cc] text-white font-black text-xs px-5 py-2.5 rounded-xl">✈ Official Telegram</a>
+                <a href="gear.html" class="bg-amber-100 text-amber-900 font-black text-xs px-5 py-2.5 rounded-xl">🛒 Best Exam Books &amp; Mocks</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 px-6 text-center text-xs space-y-3 border-t-4 border-indigo-600">
+        <div class="flex flex-wrap justify-center gap-4 font-bold text-slate-300">
+            <a href="index.html">Home</a>
+            <a href="current-affairs.html">Current Affairs</a>
+            <a href="gk.html">Static GK</a>
+            <a href="gear.html">Books &amp; Gear</a>
+            <a href="about.html">About</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms</a>
+        </div>
+        <div class="flex justify-center gap-4 pt-1 font-bold">
+            <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="text-sky-400">Telegram</a>
+            <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="text-rose-400">YouTube</a>
+            <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" class="text-blue-400">Facebook</a>
+            <a href="https://www.instagram.com/stenogym" target="_blank" rel="noopener noreferrer" class="text-pink-400">Instagram</a>
+        </div>
+        <p>&copy; 2026 Stenogym. All rights reserved. Reader-supported via display ads and exam resource affiliate links.</p>
+    </footer>
+</body>
+</html>`;
+}
+
+window.exportStaticSeoHtml = function (sourceContext) {
+    if (sourceContext === "staging") syncStagingFromDOM();
+    const cards = sourceContext === "staging" ? window.stagedNewsItems : caInspectCache;
+    if (!cards || cards.length === 0) return alert("No cards loaded to export.");
+    const meta = getContextExportMeta(sourceContext);
+    const htmlStr = generateStaticSeoHtmlString({
+        title: meta.title,
+        slug: meta.slug,
+        subtitle: `${cards.length} Verified Exam Notes, Static GK & MCQs (${meta.dateDisplay})`,
+        cards,
+        practiceUrl: meta.practiceUrl,
+        youtubeUrl: meta.youtubeUrl,
+        pdfUrl: meta.pdfUrl,
+        isPaid: meta.isPaid,
+        price: meta.price
+    });
+    triggerBrowserFileDownload(`${meta.slug}.html`, htmlStr, "text/html;charset=utf-8");
+    alert(`✅ Downloaded crawlable Static SEO Landing Page "${meta.slug}.html"! Upload to your Netlify root and add to sitemap.xml for instant Googlebot + AI Search indexing.`);
+};
+
+window.exportDrillById = async function (docId, type, btn) {
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳";
+    try {
+        const d = await restGetDoc("ca_drills", docId);
+        if (!d || !Array.isArray(d.cards) || d.cards.length === 0) return alert("No cards found inside this deck.");
+        const title = d.displayTitle || d.date || docId;
+        const slug = slugify(docId || title);
+
+        if (type === "youtube") {
+            const payload = buildYouTubeStudioPayload(d.cards);
+            triggerBrowserFileDownload(`Stenogym_YT_${slug}.json`, JSON.stringify(payload, null, 2));
+        } else if (type === "reel") {
+            const payload = buildReelStudioPayload(d.cards, {
+                headerTitle: title,
+                dateDisplay: d.folderName || "2026 Special",
+                ctaMode: d.cadence === "monthly" || d.cadence === "special" ? "growth" : "pdf"
+            });
+            triggerBrowserFileDownload(`Stenogym_Reel_${slug}.json`, JSON.stringify(payload, null, 2));
+        } else if (type === "seo") {
+            const htmlStr = generateStaticSeoHtmlString({
+                title,
+                slug,
+                subtitle: `${d.folderName ? d.folderName + " • " : ""}${d.cards.length} Verified Exam Notes & MCQs`,
+                cards: d.cards,
+                practiceUrl: `https://stenogym.com/current-affairs.html?topic=${encodeURIComponent(docId)}`,
+                youtubeUrl: d.youtubeUrl || "",
+                pdfUrl: d.pdfEmbedUrl_en || d.pdfEmbedUrl || "https://t.me/stenogym",
+                isPaid: Boolean(d.isPaidBundle),
+                price: Number(d.bundlePrice) || 21
+            });
+            triggerBrowserFileDownload(`${slug}.html`, htmlStr, "text/html;charset=utf-8");
+        }
+    } catch (err) {
+        alert("Export Error: " + err.message);
+    } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    }
+};
+
+window.exportFolderSeoHtml = async function (cadence, folderName, btn) {
+    const decks = browseDrillsCache
+        .filter((d) => d.cadence === cadence && d.folderName === folderName)
+        .sort((a, b) => (a.displayTitle || a.docId).localeCompare(b.displayTitle || b.docId));
+    if (decks.length === 0) return alert("No decks in this folder.");
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳...";
+    try {
+        const allCards = [];
+        let ytUrl = "";
+        let folderPdf = "";
+        for (const dk of decks) {
+            const d = await restGetDoc("ca_drills", dk.docId);
+            if (!ytUrl && d?.youtubeUrl) ytUrl = d.youtubeUrl;
+            if (!folderPdf && (d?.folderPdfUrl_en || d?.pdfEmbedUrl_en)) folderPdf = d.folderPdfUrl_en || d.pdfEmbedUrl_en;
+            if (d && Array.isArray(d.cards)) allCards.push(...d.cards);
+        }
+        const slug = slugify(`${folderName}-current-affairs`);
+        const isPaid = /razorpay\.|rzp\.io|cosmofeed\.com|topmate\.io/i.test(folderPdf);
+        const htmlStr = generateStaticSeoHtmlString({
+            title: `${folderName} Complete Current Affairs Digest`,
+            slug,
+            subtitle: `${decks.length} Exam Categories • ${allCards.length} Verified Notes, Static GK & MCQs`,
+            cards: allCards,
+            practiceUrl: `https://stenogym.com/current-affairs.html?tab=${encodeURIComponent(cadence)}&folder=${encodeURIComponent(folderName)}`,
+            youtubeUrl: ytUrl,
+            pdfUrl: folderPdf || "https://t.me/stenogym",
+            isPaid,
+            price: 21
+        });
+        triggerBrowserFileDownload(`${slug}.html`, htmlStr, "text/html;charset=utf-8");
+        alert(`✅ Exported crawlable Static SEO Page "${slug}.html" (${allCards.length} cards across ${decks.length} categories)!`);
+    } catch (err) {
+        alert("Folder SEO Export Error: " + err.message);
+    } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    }
+};
+
+
+// ==========================================
+// 16. DIRECT DECK URL COPY + TAB 3/4 EXPORTS + FOLDER YOUTUBE JSON EXPORTER
+// ==========================================
+window.copyQuizUrlByDocId = async function (docId) {
+    if (!docId) return;
+    const url = `https://stenogym.com/current-affairs.html?topic=${encodeURIComponent(docId)}`;
+    try {
+        await navigator.clipboard.writeText(url);
+        alert(`✅ Copied Live Topic Quiz URL:\n${url}\n\nPaste directly into YouTube Long Studio, Telegram, or Facebook First Comment!`);
+    } catch (e) {
+        prompt("Copy Topic Quiz URL:", url);
+    }
+};
+
+window.copyDeckQuizUrl = function (ctx) {
+    const ids = getContextIds(ctx);
+    const docId = (document.getElementById(ids.id)?.value || "").trim() || (document.getElementById(ids.select)?.value || "").trim();
+    if (!docId) return alert("Select or enter a Deck first.");
+    window.copyQuizUrlByDocId(docId);
+};
+
+window.exportSelectedContextDeck = async function (ctx, type, btn) {
+    const ids = getContextIds(ctx);
+    const docId = (document.getElementById(ids.id)?.value || "").trim() || (document.getElementById(ids.select)?.value || "").trim();
+    if (!docId) return alert("Select an existing deck first.");
+    await window.exportDrillById(docId, type, btn);
+};
+
+window.exportFolderYtJson = async function (cadence, folderName, btn) {
+    const decks = browseDrillsCache
+        .filter((d) => d.cadence === cadence && d.folderName === folderName)
+        .sort((a, b) => (a.displayTitle || a.docId).localeCompare(b.displayTitle || b.docId));
+    if (decks.length === 0) return alert("No decks inside this folder.");
+
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳...";
+    try {
+        const mergedCards = [];
+        const seen = new Set();
+        for (const dk of decks) {
+            const d = await restGetDoc("ca_drills", dk.docId);
+            if (d && Array.isArray(d.cards)) {
+                d.cards.forEach((c) => {
+                    const key = normalizeHeadlineKey(c.oneLiner || c.mcq?.question);
+                    if (!key || !seen.has(key)) {
+                        if (key) seen.add(key);
+                        mergedCards.push(c);
+                    }
+                });
+            }
+        }
+        const payload = buildYouTubeStudioPayload(mergedCards);
+        const slug = slugify(`${folderName}-full-marathon`);
+        triggerBrowserFileDownload(`Stenogym_YT_${slug}.json`, JSON.stringify(payload, null, 2));
+        alert(`✅ Exported ${payload.length} deduplicated cards across ${decks.length} categories for YouTube Long Studio!`);
+    } catch (err) {
+        alert("Folder YT Export Error: " + err.message);
+    } finally {
+        btn.innerHTML = orig;
+        btn.disabled = false;
+    }
+};

@@ -1,14 +1,38 @@
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(?:(?:www\.)?stenogym\.com|[a-z0-9-]+\.netlify\.app|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)$/i;
+
+function getSafeCorsHeaders(req) {
+    const origin = req.headers.get("origin") || "";
+    const allowed = origin && ALLOWED_ORIGIN_RE.test(origin) ? origin : "https://stenogym.com";
+    return {
+        "Access-Control-Allow-Origin": allowed,
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Vary": "Origin"
+    };
+}
+
+function isOriginPermitted(req) {
+    const origin = req.headers.get("origin") || "";
+    const referer = req.headers.get("referer") || "";
+    if (origin) return ALLOWED_ORIGIN_RE.test(origin);
+    if (referer) {
+        try {
+            return ALLOWED_ORIGIN_RE.test(new URL(referer).origin);
+        } catch {
+            return false;
+        }
+    }
+    return true;
+}
+
 // netlify/functions/fetch-daily-news.mjs
 
 export default async (req) => {
-    const headers = {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Access-Control-Allow-Methods": "POST, OPTIONS"
-    };
+    const headers = { ...getSafeCorsHeaders(req), "Content-Type": "application/json" };
 
-    if (req.method === "OPTIONS") return new Response("", { headers, status: 200 });
+    if (req.method === "OPTIONS") return new Response("", { headers, status: 204 });
     if (req.method !== "POST") return new Response("Method Not Allowed", { headers, status: 405 });
+    if (!isOriginPermitted(req)) return new Response(JSON.stringify({ success: false, error: "Forbidden origin" }), { headers, status: 403 });
 
     try {
         const body = await req.json();
