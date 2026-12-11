@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-ca.html
+Disallow: /dashboard.html
+Disallow: /login.html
+Disallow: /api/
+
+# Explicit AdSense & AI Search Bot permissions for public study hubs
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-ca.html
+Disallow: /dashboard.html
+Disallow: /login.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-ca.html
+Disallow: /dashboard.html
+Disallow: /login.html
+
+Sitemap: https://stenogym.com/sitemap.xml
