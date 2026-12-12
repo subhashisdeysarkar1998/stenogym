@@ -8,13 +8,18 @@
     <link rel="canonical" href="https://stenogym.com/admin.html">
     <meta name="robots" content="noindex, nofollow">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <!-- Added version query to css/js to bust cache -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };
+    </script>
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <script defer src="site-config.js?v=1.0"></script>
-    
-    <script src="logo.js?v=2.1"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="logo.js?v=2.1"></script>
     
     <style>
         .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
@@ -106,6 +111,9 @@
         <header class="bg-white h-16 shadow-sm flex items-center justify-between px-6 sticky top-0 z-10 hidden md:flex border-b border-slate-100">
             <h1 id="headerTitle" class="text-xl font-black text-slate-800 uppercase tracking-tight">Static GK Engine</h1>
             <div class="flex items-center gap-4 text-sm font-semibold text-slate-500">
+                <a href="/current-affairs-archive" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-1.5 rounded-xl text-xs font-black transition shadow-xs">
+                    <span>📚</span> Live 2026 Archive &nearr;
+                </a>
                 <a href="admin-ca.html" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-black transition shadow-xs">
                     <span>🗞️</span> Switch to CA Studio &nearr;
                 </a>
@@ -137,6 +145,15 @@
                                 <span>📄</span> Generate Topic PDF
                             </button>
                         </div>
+                    </div>
+
+                    <input type="hidden" id="gkEditingDocId" value="">
+                    <div id="gkEditingBanner" class="hidden mb-6 bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-xs sm:text-sm font-black text-amber-900 flex items-center gap-2">
+                            <span>✏️</span>
+                            <span id="gkEditingBannerText">Editing existing Static GK topic</span>
+                        </div>
+                        <button type="button" onclick="cancelGKEdit()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black transition">✕ Cancel Edit / New Topic</button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-slate-50 p-5 rounded-2xl border border-slate-200">
@@ -373,12 +390,20 @@
                             <div class="space-y-4">
                                 <div><label class="block text-xs font-bold text-slate-500 mb-1">URL Slug</label><input type="text" id="blogSlug" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-mono focus:border-indigo-500"></div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">Category</label>
-                                    <select id="blogCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-bold focus:border-indigo-500">
-                                        <option value="Speed Strategy">Speed Strategy</option>
-                                        <option value="Exam Prep">Exam Prep</option>
-                                        <option value="Fundamentals">Fundamentals</option>
-                                    </select>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Category (Select or Type Custom)</label>
+                                    <input type="text" id="blogCategory" list="blogCategorySuggestions" value="Speed Strategy" placeholder="e.g., SSC Stenographer, Banking Mains..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-bold focus:border-indigo-500">
+                                    <datalist id="blogCategorySuggestions">
+                                        <option value="Speed Strategy"></option>
+                                        <option value="Exam Prep"></option>
+                                        <option value="Fundamentals"></option>
+                                        <option value="SSC Stenographer"></option>
+                                        <option value="SSC CGL &amp; CHSL"></option>
+                                        <option value="IBPS &amp; Banking"></option>
+                                        <option value="RRB NTPC &amp; Railways"></option>
+                                        <option value="Current Affairs Guide"></option>
+                                        <option value="Static GK Guide"></option>
+                                        <option value="Books &amp; Gear Reviews"></option>
+                                    </datalist>
                                 </div>
                                 <div><label class="block text-xs font-bold text-slate-500 mb-1">Featured Cover Image URL</label><input type="text" id="blogImage" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></div>
                                 <div><label class="block text-xs font-bold text-slate-500 mb-1">Meta Description (EN)</label><textarea id="blogMeta_en" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></textarea></div>
@@ -686,7 +711,7 @@
                         </div>
                     </div>
                     <div class="space-y-4">
-                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Category</label><select id="editBlogCategory" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold outline-none focus:border-emerald-500"><option value="Speed Strategy">Speed Strategy</option><option value="Exam Prep">Exam Prep</option><option value="Fundamentals">Fundamentals</option></select></div>
+                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Category (Select or Type Custom)</label><input type="text" id="editBlogCategory" list="blogCategorySuggestions" placeholder="Type any category..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold outline-none focus:border-emerald-500"></div>
                         <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">URL Slug</label><input type="text" id="editBlogSlug" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-mono outline-none focus:border-emerald-500"></div>
                         <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Image URL</label><input type="text" id="editBlogImage" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></div>
                         <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Meta Description (EN)</label><textarea id="editBlogMeta_en" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></textarea></div>
@@ -1324,25 +1349,39 @@
                 });
             });
 
+            const editingId = (document.getElementById('gkEditingDocId')?.value || '').trim();
             try {
                 const subjEl = document.getElementById('gkSubject');
-                await addDoc(collection(db, "static_gk"), { 
-                    subjectKey: subjEl.value, 
-                    subjectName: subjEl.options[subjEl.selectedIndex].text, 
-                    topicTitle: tEn, 
-                    topicTitle_hi: tHi || tEn, 
-                    notes: window.quillGkEn.root.innerHTML, 
-                    notes_hi: window.quillGkHi.root.innerHTML, 
-                    flashcards, 
+                const gkPayload = {
+                    subjectKey: subjEl.value,
+                    subjectName: subjEl.options[subjEl.selectedIndex].text,
+                    topicTitle: tEn,
+                    topicTitle_hi: tHi || tEn,
+                    notes: window.quillGkEn.root.innerHTML,
+                    notes_hi: window.quillGkHi.root.innerHTML,
+                    flashcards,
                     flashcards_hi,
                     practiceQs,
                     practiceQs_hi,
-                    mcqs, 
-                    mcqs_hi, 
-                    updatedAt: serverTimestamp() 
-                });
-                alert("Static GK Topic Published Live to Database!");
-            } catch(e) { alert("Error saving GK: " + e.message); } finally { btn.innerHTML = "<span>💾</span> Publish Topic to Database"; btn.disabled = false; }
+                    mcqs,
+                    mcqs_hi,
+                    updatedAt: serverTimestamp()
+                };
+                if (editingId) {
+                    await updateDoc(doc(db, "static_gk", editingId), gkPayload);
+                    alert("✅ Static GK Topic Updated Successfully!");
+                    cancelGKEdit(false);
+                } else {
+                    await addDoc(collection(db, "static_gk"), gkPayload);
+                    alert("✅ Static GK Topic Published Live to Database!");
+                }
+            } catch(e) {
+                alert("Error saving GK: " + e.message);
+            } finally {
+                const stillEditing = Boolean((document.getElementById('gkEditingDocId')?.value || '').trim());
+                btn.innerHTML = stillEditing ? "<span>💾</span> Save Topic Updates" : "<span>💾</span> Publish Topic to Database";
+                btn.disabled = false;
+            }
         };
 
         // CRASH-PROOF VECTOR PDF STUDIO FOR STATIC GK (4-PLATFORM LINKS)
@@ -1570,7 +1609,8 @@
                         <td class="px-6 py-4 text-xs font-semibold text-slate-600">
                             Notes + ${fcCount} Cards + ${pracCount} Practice + ${mcqCount} MCQs
                         </td>
-                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <td class="px-6 py-4 text-right whitespace-nowrap space-x-3">
+                            <button onclick="editGKTopic('${topic.id}')" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-lg font-bold text-xs transition">✏️ Edit</button>
                             <button onclick="deleteGKTopic('${topic.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Delete</button>
                         </td>
                     </tr>`;
@@ -1585,6 +1625,86 @@
                 btn.className = active ? 'gk-sub-filter active px-4 py-2 rounded-xl text-xs font-black bg-indigo-600 text-white transition shadow-sm' : 'gk-sub-filter px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
             });
             renderGKManageTable();
+        };
+
+        window.editGKTopic = function(id) {
+            const topic = allGkTopicsCache.find(t => t.id === id);
+            if (!topic) { alert("Topic not found in cache. Please refresh."); return; }
+
+            document.getElementById('gkEditingDocId').value = topic.id;
+            const banner = document.getElementById('gkEditingBanner');
+            const bannerText = document.getElementById('gkEditingBannerText');
+            if (banner && bannerText) {
+                bannerText.textContent = `Editing: ${topic.topicTitle || topic.id} (${topic.subjectName || topic.subjectKey || 'Static GK'})`;
+                banner.classList.remove('hidden');
+            }
+
+            const subjSelect = document.getElementById('gkSubject');
+            if (topic.subjectKey && subjSelect.querySelector(`option[value="${topic.subjectKey}"]`)) {
+                subjSelect.value = topic.subjectKey;
+            }
+            document.getElementById('gkTopicTitle').value = topic.topicTitle || "";
+            document.getElementById('gkTopicTitle_hi').value = topic.topicTitle_hi || "";
+
+            window.quillGkEn.setContents([]);
+            window.quillGkHi.setContents([]);
+            if (topic.notes) window.quillGkEn.clipboard.dangerouslyPasteHTML(topic.notes);
+            if (topic.notes_hi) window.quillGkHi.clipboard.dangerouslyPasteHTML(topic.notes_hi);
+
+            document.getElementById('flashcardsContainer').innerHTML = "";
+            const fcs = Array.isArray(topic.flashcards) ? topic.flashcards : [];
+            const fcsHi = Array.isArray(topic.flashcards_hi) ? topic.flashcards_hi : [];
+            fcs.forEach((fc, idx) => {
+                const h = fcsHi[idx] || {};
+                addFlashcardUI(fc.front || "", fc.back || "", fc.context || "", h.front || "", h.back || "", h.context || "");
+            });
+
+            document.getElementById('practiceContainer').innerHTML = "";
+            const pqs = Array.isArray(topic.practiceQs) ? topic.practiceQs : [];
+            const pqsHi = Array.isArray(topic.practiceQs_hi) ? topic.practiceQs_hi : [];
+            pqs.forEach((pq, idx) => {
+                const h = pqsHi[idx] || {};
+                addPracticeUI(
+                    pq.question || "", pq.options?.[0] || "", pq.options?.[1] || "", pq.options?.[2] || "", pq.options?.[3] || "", pq.explanation || "", pq.correctIndex ?? 0, pq.sourceExam || "Concept Check",
+                    h.question || "", h.options?.[0] || "", h.options?.[1] || "", h.options?.[2] || "", h.options?.[3] || "", h.explanation || ""
+                );
+            });
+
+            document.getElementById('mcqsContainer').innerHTML = "";
+            const mqs = Array.isArray(topic.mcqs) ? topic.mcqs : [];
+            const mqsHi = Array.isArray(topic.mcqs_hi) ? topic.mcqs_hi : [];
+            mqs.forEach((mq, idx) => {
+                const h = mqsHi[idx] || {};
+                addMcqUI(
+                    mq.question || "", mq.options?.[0] || "", mq.options?.[1] || "", mq.options?.[2] || "", mq.options?.[3] || "", mq.explanation || "", mq.correctIndex ?? 0, mq.sourceExam || "SSC CGL",
+                    h.question || "", h.options?.[0] || "", h.options?.[1] || "", h.options?.[2] || "", h.options?.[3] || "", h.explanation || ""
+                );
+            });
+
+            updateGKCounts();
+            const pubBtn = document.getElementById('btnPublishGK');
+            if (pubBtn) pubBtn.innerHTML = '<span>💾</span> Save Topic Updates';
+
+            const gkNavBtn = document.querySelector('.nav-btn[data-target="tab-gk"]');
+            if (gkNavBtn) gkNavBtn.click();
+            document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.cancelGKEdit = function(clearForm = true) {
+            document.getElementById('gkEditingDocId').value = "";
+            document.getElementById('gkEditingBanner')?.classList.add('hidden');
+            const pubBtn = document.getElementById('btnPublishGK');
+            if (pubBtn) pubBtn.innerHTML = '<span>💾</span> Publish Topic to Database';
+            if (clearForm) {
+                document.getElementById('gkTopicTitle').value = "";
+                document.getElementById('gkTopicTitle_hi').value = "";
+                window.quillGkEn.setContents([]);
+                window.quillGkHi.setContents([]);
+                document.getElementById('flashcardsContainer').innerHTML = "";
+                document.getElementById('practiceContainer').innerHTML = "";
+                document.getElementById('mcqsContainer').innerHTML = "";
+                updateGKCounts();
+            }
         };
 
         window.deleteGKTopic = async function(id) {
@@ -1641,7 +1761,7 @@
                     meta: document.getElementById('blogMeta_en').value, 
                     meta_hi: document.getElementById('blogMeta_hi').value,
                     tags: document.getElementById('blogTags').value,
-                    category: document.getElementById('blogCategory').value, 
+                    category: document.getElementById('blogCategory').value.trim() || 'Exam Prep', 
                     image: document.getElementById('blogImage').value,
                     createdAt: serverTimestamp()
                 });
@@ -1700,7 +1820,7 @@
                     meta: document.getElementById('editBlogMeta_en').value.trim(), 
                     meta_hi: document.getElementById('editBlogMeta_hi').value.trim(), 
                     tags: document.getElementById('editBlogTags').value.trim(), 
-                    category: document.getElementById('editBlogCategory').value, 
+                    category: document.getElementById('editBlogCategory').value.trim() || 'Exam Prep', 
                     image: document.getElementById('editBlogImage').value.trim() 
                 }); 
                 closeBlogModal(); fetchBlogs(); 

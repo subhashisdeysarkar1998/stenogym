@@ -17,17 +17,25 @@
         }
     </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Firebase & PDF SDKs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+        };
+    </script>
+
+    <!-- Firebase Compat SDKs (Auth & Cloud Sync; Public Topics Load via Fast REST API) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <!-- Link to Base64 logo asset -->
-    <script src="logo.js"></script>
+    <!-- Deferred Base64 Logo Asset for Crisp Vector PDF -->
+    <script defer src="logo.js?v=2.1"></script>
 
     <style>
         .perspective-1000 { perspective: 1000px; }
@@ -48,8 +56,12 @@
         /* Gamification SVG Ring */
         .progress-ring__circle { transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1); transform: rotate(-90deg); transform-origin: 50% 50%; }
 
-        /* Anti-Theft Lock */
-        . { user-select: none; -webkit-user-select: none; -ms-user-select: none; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        @keyframes bookmarkPulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.75); }
+            50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.25); }
+        }
+        .bookmark-highlight-ring { animation: bookmarkPulse 0.9s ease-in-out 3; border-radius: 1rem; }
         #forensicWatermark { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; opacity: 0.03; font-size: 20px; font-weight: 900; color: #000; transform: rotate(-30deg) scale(1.5); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 60px; letter-spacing: 2px; }
         .dark #forensicWatermark { color: #fff; opacity: 0.02; }
     </style>
@@ -102,7 +114,8 @@
 
                 <a href="index.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Home" data-hi="होम">Home</a>
                 <a href="current-affairs.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a>
-                <a href="gk.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a>
+                <a href="/current-affairs-archive" class="text-emerald-300 hover:text-white transition font-bold translation-el" data-en="2026 Archive" data-hi="2026 आर्काइव">2026 Archive</a>
+                <a href="gk.html" class="text-cyan-300 hover:text-white transition font-black translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a>
                 
                 <div class="relative group h-full flex items-center">
                     <button class="flex items-center gap-1 text-slate-300 hover:text-white transition py-2 font-bold">
@@ -139,8 +152,9 @@
         <div id="mobileMenu" class="hidden md:hidden bg-indigo-900 dark:bg-slate-900 border-b border-indigo-800 shadow-lg absolute w-full left-0 top-20">
             <div class="flex flex-col px-6 py-4 space-y-4 font-semibold text-sm">
                 <a href="index.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🏠 Home" data-hi="🏠 होम">🏠 Home</a>
-                <a href="current-affairs.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🗞 Current Affairs" data-hi="🗞️ करंट अफेयर्स">🗞️ Current Affairs</a>
-                <a href="gk.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="📚 Static GK" data-hi="📚 स्टेटिक GK">📚 Static GK</a>
+                <a href="current-affairs.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🗞️ Current Affairs" data-hi="🗞️ करंट अफेयर्स">🗞️ Current Affairs</a>
+                <a href="/current-affairs-archive" class="block text-emerald-300 hover:text-white font-bold translation-el" data-en="📚 2026–27 Master Archive" data-hi="📚 2026–27 मास्टर आर्काइव">📚 2026–27 Master Archive</a>
+                <a href="gk.html" class="block text-cyan-300 font-black translation-el" data-en="📖 Static GK" data-hi="📖 स्टेटिक GK">📖 Static GK</a>
                 
                 <div>
                     <button id="mobileStenoToggle" class="flex justify-between w-full text-slate-300 hover:text-white font-bold transition">
@@ -423,6 +437,7 @@
             <div>
                 <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5" data-en="Resources" data-hi="संसाधन">Resources</h4>
                 <ul class="space-y-3 text-sm font-medium">
+                    <li><a href="/current-affairs-archive" class="text-cyan-400 font-bold hover:underline" data-en="2026–27 Master CA Archive" data-hi="2026–27 मास्टर CA आर्काइव">2026–27 Master CA Archive</a></li>
                     <li><a href="blog.html" class="hover:text-cyan-400 transition" data-en="The Stenogym Blog" data-hi="स्टेनोजिम ब्लॉग">The Stenogym Blog</a></li>
                     <li><a href="current-affairs.html" class="hover:text-cyan-400 transition" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a></li>
                     <li><a href="gk.html" class="hover:text-cyan-400 transition" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a></li>
@@ -566,6 +581,7 @@
         const firebaseConfig = { apiKey: "AIzaSyCilbp4K3EXNZbG2a4R-CeZQk7ijtqQh10", authDomain: "stenogym.firebaseapp.com", projectId: "stenogym" };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig); 
         const db = firebase.firestore();
+        try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
         let activeUser = null;
 
         firebase.auth().onAuthStateChanged(user => {
@@ -578,7 +594,7 @@
                 document.getElementById('mobileLogoutBtn').onclick = () => firebase.auth().signOut().then(() => window.location.reload());
                 
                 const wm = document.getElementById('forensicWatermark');
-                wm.innerHTML = Array(30).fill(`<span>${user.email}</span>`).join('');
+                if (wm) wm.innerHTML = Array(30).fill(`<span>${escapeHtml(user.email)}</span>`).join('');
                 
                 // MULTI-DEVICE BOOKMARK CLOUD SYNC
                 const userRef = db.collection('users').doc(user.uid);
@@ -738,51 +754,179 @@
         // ==========================================
         // CONTENT LOADING, SEO ROUTING & SMART CACHE
         // ==========================================
+        const GK_FIRESTORE_REST = "https://firestore.googleapis.com/v1/projects/stenogym/databases/(default)/documents";
+        const GK_CACHE_TTL_MS = 5 * 60 * 1000;
+
+        function parseGkFsVal(val) {
+            if (!val || typeof val !== "object") return null;
+            if (val.stringValue !== undefined) return val.stringValue;
+            if (val.booleanValue !== undefined) return val.booleanValue;
+            if (val.integerValue !== undefined) return parseInt(val.integerValue, 10);
+            if (val.doubleValue !== undefined) return parseFloat(val.doubleValue);
+            if (val.timestampValue !== undefined) return val.timestampValue;
+            if (val.arrayValue !== undefined) return Array.isArray(val.arrayValue.values) ? val.arrayValue.values.map(parseGkFsVal) : [];
+            if (val.mapValue !== undefined && val.mapValue.fields) {
+                const o = {};
+                for (const [k, v] of Object.entries(val.mapValue.fields)) o[k] = parseGkFsVal(v);
+                return o;
+            }
+            return null;
+        }
+        function formatGkRestDoc(doc) {
+            const o = {};
+            if (doc && doc.fields) {
+                for (const [k, v] of Object.entries(doc.fields)) o[k] = parseGkFsVal(v);
+            }
+            return { id: doc?.name ? doc.name.split("/").pop() : "", ...o };
+        }
+        function readGkCache(key) {
+            try {
+                const raw = sessionStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (Date.now() - parsed.ts > GK_CACHE_TTL_MS) return null;
+                return parsed.data;
+            } catch (e) { return null; }
+        }
+        function writeGkCache(key, data) {
+            try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+        }
+        async function restGetStaticGkDoc(docId) {
+            try {
+                const res = await fetch(`${GK_FIRESTORE_REST}/static_gk/${encodeURIComponent(docId)}`);
+                if (!res.ok) return null;
+                return formatGkRestDoc(await res.json());
+            } catch (e) { return null; }
+        }
+        async function restQueryStaticGkSubject(subjectKey) {
+            const cacheKey = `sg_gk_subj_${subjectKey}`;
+            const cached = readGkCache(cacheKey);
+            if (Array.isArray(cached)) return cached;
+            const res = await fetch(`${GK_FIRESTORE_REST}:runQuery`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    structuredQuery: {
+                        from: [{ collectionId: "static_gk" }],
+                        where: { fieldFilter: { field: { fieldPath: "subjectKey" }, op: "EQUAL", value: { stringValue: subjectKey } } }
+                    }
+                })
+            });
+            if (!res.ok) throw new Error("REST subject query failed");
+            const rows = await res.json();
+            const docs = (Array.isArray(rows) ? rows : []).filter(r => r.document).map(r => formatGkRestDoc(r.document));
+            writeGkCache(cacheKey, docs);
+            return docs;
+        }
+
+        function parseGkBookmark(bkmk) {
+            if (!bkmk) return null;
+            let m = bkmk.match(/^gk_(fc|prac|drill)_(.+)_(\d+)$/);
+            if (m) return { mode: m[1] === "fc" ? "flashcards" : (m[1] === "prac" ? "practice" : "drill"), topicId: m[2], index: parseInt(m[3], 10), raw: bkmk };
+            if (bkmk.startsWith("gk_")) return { mode: "notes", topicId: bkmk.replace(/^gk_/, ""), index: 0, raw: bkmk };
+            return { mode: "notes", topicId: bkmk, index: 0, raw: bkmk };
+        }
+
+        function focusGkBookmark(bm) {
+            if (!bm) return;
+            if (bm.mode === "flashcards") {
+                switchMode("flashcards");
+                if (bm.index >= 0 && bm.index < workingFlashcards.length) {
+                    currentFlashcardIndex = bm.index;
+                    renderActiveFlashcard();
+                }
+                const fcBox = document.getElementById("flashcardInner");
+                if (fcBox) {
+                    fcBox.scrollIntoView({ behavior: "smooth", block: "center" });
+                    fcBox.classList.add("bookmark-highlight-ring");
+                    setTimeout(() => fcBox.classList.remove("bookmark-highlight-ring"), 3000);
+                }
+            } else if (bm.mode === "practice") {
+                switchMode("practice");
+                const neededPage = Math.floor(bm.index / PRACTICE_PER_PAGE) + 1;
+                while (currentPracticePage < neededPage) { currentPracticePage++; renderPracticePage(); }
+                setTimeout(() => {
+                    const card = document.getElementById(`pracCard-${bm.index}`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: "smooth", block: "center" });
+                        card.classList.add("bookmark-highlight-ring");
+                        setTimeout(() => card.classList.remove("bookmark-highlight-ring"), 3000);
+                    }
+                }, 120);
+            } else if (bm.mode === "drill") {
+                switchMode("drill");
+                const neededPage = Math.floor(bm.index / DRILLS_PER_PAGE) + 1;
+                while (currentDrillPage < neededPage) { currentDrillPage++; renderDrillPage(); }
+                setTimeout(() => {
+                    const card = document.getElementById(`drillCard-${bm.index}`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: "smooth", block: "center" });
+                        card.classList.add("bookmark-highlight-ring");
+                        setTimeout(() => card.classList.remove("bookmark-highlight-ring"), 3000);
+                    }
+                }, 120);
+            }
+        }
+
         let currentSubject = "polity"; let currentTopicId = null; let activeTopicsList = []; let activeTopicData = null;
         function escapeHtml(v) { const d = document.createElement('div'); d.textContent = v ?? ''; return d.innerHTML; }
         const urlParams = new URLSearchParams(window.location.search);
 
-        document.addEventListener('DOMContentLoaded', () => { 
+        function activateSubjectPillUI(subj) {
+            document.querySelectorAll('.subject-pill').forEach(p => p.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700 translation-el");
+            const activePill = document.querySelector(`.subject-pill[data-subject="${subj}"]`);
+            if (activePill) activePill.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-indigo-600 text-white shadow-md translation-el";
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
             setLanguage(currentLang);
-            const topicParam = urlParams.get('topic');
+            const bookmarkParam = urlParams.get('bookmark');
+            const parsedBm = parseGkBookmark(bookmarkParam);
+            const topicParam = urlParams.get('topic') || parsedBm?.topicId || null;
+
             if (topicParam) {
-                db.collection("static_gk").doc(topicParam).get().then(doc => {
-                    if (doc.exists) {
-                        const subj = doc.data().subjectKey;
-                        document.querySelectorAll('.subject-pill').forEach(p => p.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700 translation-el");
-                        const activePill = document.querySelector(`.subject-pill[data-subject="${subj}"]`);
-                        if(activePill) activePill.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-indigo-600 text-white shadow-md translation-el";
-                        currentSubject = subj;
-                        loadSubjectTopics(subj, topicParam);
-                    } else { loadSubjectTopics(currentSubject); }
-                }).catch(() => loadSubjectTopics(currentSubject));
-            } else { loadSubjectTopics(currentSubject); }
+                const docData = await restGetStaticGkDoc(topicParam);
+                if (docData && docData.subjectKey) {
+                    currentSubject = docData.subjectKey;
+                    activateSubjectPillUI(currentSubject);
+                    await loadSubjectTopics(currentSubject, topicParam, parsedBm);
+                } else {
+                    await loadSubjectTopics(currentSubject);
+                }
+            } else {
+                await loadSubjectTopics(currentSubject);
+            }
         });
 
         document.querySelectorAll('.subject-pill').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.subject-pill').forEach(p => p.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700 translation-el");
-                btn.className = "subject-pill px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition bg-indigo-600 text-white shadow-md translation-el";
-                currentSubject = btn.getAttribute('data-subject'); loadSubjectTopics(currentSubject);
+                currentSubject = btn.getAttribute('data-subject');
+                activateSubjectPillUI(currentSubject);
+                loadSubjectTopics(currentSubject);
             });
         });
 
-        async function loadSubjectTopics(subjectKey, topicToSelect = null) {
+        async function loadSubjectTopics(subjectKey, topicToSelect = null, bookmarkInfo = null) {
             const listEl = document.getElementById('topicList');
             listEl.innerHTML = `<div class="p-3 text-xs font-bold text-slate-400">Loading...</div>`;
             try {
-                let snap;
-                try { snap = await db.collection("static_gk").where("subjectKey", "==", subjectKey).get({ source: 'server' }); } 
-                catch(e) { snap = await db.collection("static_gk").where("subjectKey", "==", subjectKey).get(); }
-                
-                activeTopicsList = []; 
-                snap.forEach(doc => activeTopicsList.push({ id: doc.id, ...doc.data() }));
+                try {
+                    activeTopicsList = await restQueryStaticGkSubject(subjectKey);
+                } catch (restErr) {
+                    const snap = await db.collection("static_gk").where("subjectKey", "==", subjectKey).get();
+                    activeTopicsList = [];
+                    snap.forEach(doc => activeTopicsList.push({ id: doc.id, ...doc.data() }));
+                }
                 document.getElementById('topicCountBadge').textContent = `${activeTopicsList.length} Topics`;
-                renderTopicListUI(); 
-                
+                renderTopicListUI();
+
                 if (activeTopicsList.length > 0) {
-                    if(topicToSelect && activeTopicsList.some(t => t.id === topicToSelect)) selectTopic(topicToSelect);
-                    else selectTopic(activeTopicsList[0].id);
+                    if (topicToSelect && activeTopicsList.some(t => t.id === topicToSelect)) {
+                        selectTopic(topicToSelect);
+                        if (bookmarkInfo) focusGkBookmark(bookmarkInfo);
+                    } else {
+                        selectTopic(activeTopicsList[0].id);
+                    }
                 } else {
                     listEl.innerHTML = `<div class="p-3 text-xs font-bold text-slate-400">No topics found.</div>`;
                     document.getElementById('activeTopicTitle').textContent = "Select a topic";
@@ -957,7 +1101,7 @@
                 const bkmrkDoc = `gk_prac_${currentTopicId}_${qIdx}`;
                 const isBkmrk = savedBookmarks.includes(bkmrkDoc);
                 html += `
-                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl">
+                    <div id="pracCard-${qIdx}" data-bkmrk="${bkmrkDoc}" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl transition">
                         <div class="flex items-center justify-between mb-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-900/50 px-2 py-0.5 rounded">Practice #${qIdx + 1}</span>
@@ -1012,13 +1156,21 @@
                 playChime('flip'); triggerHaptic(false);
             }
             saved.answers[qIdx] = selectedIdx;
+            saved.topicTitle = activeTopicData?.topicTitle || currentTopicId;
+            saved.subjectName = activeTopicData?.subjectName || "Static GK";
             saved.lastUpdated = Date.now();
             localStorage.setItem(`gk_prac_prog_${currentTopicId}`, JSON.stringify(saved));
             
             if (activeUser) {
                 db.collection('users').doc(activeUser.uid).collection('quiz_scores').doc(`gk_prac_${currentTopicId}`).set({
-                    correct: practiceCorrectCount, attempted: practiceAttemptedCount, lastUpdated: new Date()
-                }, { merge: true });
+                    topicId: currentTopicId,
+                    topicTitle: saved.topicTitle,
+                    subjectName: saved.subjectName,
+                    mode: 'practice',
+                    correct: practiceCorrectCount,
+                    attempted: practiceAttemptedCount,
+                    lastUpdated: new Date()
+                }, { merge: true }).catch(() => {});
             }
 
             restorePracticeAnswerUI(qIdx, selectedIdx, correctIdx, encodedExp);
@@ -1087,7 +1239,7 @@
                 const bkmrkDoc = `gk_drill_${currentTopicId}_${qIdx}`;
                 const isBkmrk = savedBookmarks.includes(bkmrkDoc);
                 html += `
-                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl">
+                    <div id="drillCard-${qIdx}" data-bkmrk="${bkmrkDoc}" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl transition">
                         <div class="flex items-center justify-between mb-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-2 py-0.5 rounded">Drill ${qIdx + 1}</span>
@@ -1142,13 +1294,21 @@
                 playChime('flip'); triggerHaptic(false);
             }
             saved.answers[qIdx] = selectedIdx;
+            saved.topicTitle = activeTopicData?.topicTitle || currentTopicId;
+            saved.subjectName = activeTopicData?.subjectName || "Static GK";
             saved.lastUpdated = Date.now();
             localStorage.setItem(`gk_drill_prog_${currentTopicId}`, JSON.stringify(saved));
             
             if (activeUser) {
                 db.collection('users').doc(activeUser.uid).collection('quiz_scores').doc(`gk_drill_${currentTopicId}`).set({
-                    correct: drillCorrectCount, attempted: drillAttemptedCount, lastUpdated: new Date()
-                }, { merge: true });
+                    topicId: currentTopicId,
+                    topicTitle: saved.topicTitle,
+                    subjectName: saved.subjectName,
+                    mode: 'drill',
+                    correct: drillCorrectCount,
+                    attempted: drillAttemptedCount,
+                    lastUpdated: new Date()
+                }, { merge: true }).catch(() => {});
             }
 
             restoreDrillAnswerUI(qIdx, selectedIdx, correctIdx, encodedExp);
@@ -1218,182 +1378,165 @@
         // Free web selection enabled for better student study experience; watermarking stays inside PDFs.
 
         // ==========================================
-        // CLIENT-SIDE PDF GENERATOR (UPGRADED UI & FORENSICS)
+        // CRISP A4 VECTOR PRINT STUDIO (ZERO RAM CRASH)
         // ==========================================
         window.generateTopicPDF = function() {
             if (!activeTopicData) return;
-            
-            const btn = document.getElementById('dynamicActionBtn');
-            const origHtml = btn.innerHTML;
-            btn.innerHTML = "Generating..."; btn.disabled = true;
 
-            const topicTitle = (currentLang === 'hi' && activeTopicData.topicTitle_hi) ? activeTopicData.topicTitle_hi : activeTopicData.topicTitle;
+            const topicTitle = (currentLang === 'hi' && activeTopicData.topicTitle_hi) ? activeTopicData.topicTitle_hi : (activeTopicData.topicTitle || "Static GK Module");
             const subjName = activeTopicData.subjectName || "Static GK";
-            const notesHTML = (currentLang === 'hi' && activeTopicData.notes_hi) ? activeTopicData.notes_hi : activeTopicData.notes;
-            
-            // Bilingual Safe Parsing
+            const notesHTML = (currentLang === 'hi' && activeTopicData.notes_hi) ? activeTopicData.notes_hi : (activeTopicData.notes || "");
             const flashcards = (currentLang === 'hi' && activeTopicData.flashcards_hi && activeTopicData.flashcards_hi.length > 0) ? activeTopicData.flashcards_hi : (activeTopicData.flashcards || []);
             const practiceQs = (currentLang === 'hi' && activeTopicData.practiceQs_hi && activeTopicData.practiceQs_hi.length > 0) ? activeTopicData.practiceQs_hi : (activeTopicData.practiceQs || []);
             const mcqs = (currentLang === 'hi' && activeTopicData.mcqs_hi && activeTopicData.mcqs_hi.length > 0) ? activeTopicData.mcqs_hi : (activeTopicData.mcqs || []);
-            
             const logoDataUrl = typeof stenogymLogoBase64 !== 'undefined' ? stenogymLogoBase64 : '';
 
-            // Security Injection 1: Zero-Width Fingerprint
-            const injectZWS = (str) => { if(!str) return ""; return str.split('').join('\u200B'); };
+            if (typeof window.trackStenoEvent === 'function') {
+                window.trackStenoEvent('gk_vector_pdf_open', { topic: topicTitle, subject: subjName, lang: currentLang });
+            }
 
-            let content = `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; padding: 24px; position: relative;">
-                <style>
-                    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                    .ca-pdf-watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 55px; color: rgba(15, 23, 42, 0.05); z-index: -1; white-space: nowrap; font-weight: 900; pointer-events: none; letter-spacing: 2px; }
-                    .ca-pdf-logo-bg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.04; z-index: -2; pointer-events: none; width: 400px; }
-                    .pdf-header-banner { background: #0f172a; border-bottom: 4px solid #4f46e5; color: white; padding: 20px 24px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
-                    .pdf-section-ribbon { background: linear-gradient(90deg, #4f46e5, #3730a3); color: white; padding: 12px 20px; border-radius: 8px; font-weight: 900; text-transform: uppercase; font-size: 14px; margin: 30px 0 16px 0; letter-spacing: 0.5px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
-                    .pdf-notes-container { background: #ffffff; border: 1px solid #e2e8f0; padding: 24px; border-radius: 12px; font-size: 11px; line-height: 1.8; color: #334155; text-align: justify; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-                    .pdf-fc-card { border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; background: #f8fafc; padding: 16px; border-radius: 10px; margin-bottom: 14px; page-break-inside: avoid; }
-                    .pdf-pinboard { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: 6px; font-size: 10px; font-style: italic; color: #92400e; margin-top: 8px; font-weight: 600; }
-                    .pdf-mcq-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; page-break-inside: avoid; }
-                    .pdf-mcq-correct { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 8px 12px; border-radius: 6px; font-weight: bold; color: #065f46; font-size: 11px; margin-top: 10px; }
-                    .pdf-footer { margin-top: 40px; padding-top: 16px; border-top: 2px solid #e2e8f0; text-align: center; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
-                    .ca-micro-canary { font-size: 1px; color: transparent; user-select: text; opacity: 0.01; height: 1px; overflow: hidden; display: block; }
-                </style>
-                
-                <div class="ca-pdf-watermark">STENOGYM • t.me/stenogym</div>
-                ${logoDataUrl ? `<img src="${logoDataUrl}" class="ca-pdf-logo-bg">` : ''}
-                
-                <div class="pdf-header-banner">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        ${logoDataUrl ? `<img src="${logoDataUrl}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 8px;">` : ''}
-                        <div>
-                            <div style="font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #ffffff;">STENOGYM</div>
-                            <div style="font-size: 10px; font-weight: 700; color: #818cf8; text-transform: uppercase; letter-spacing: 1.5px;">Premium GK Module</div>
-                        </div>
-                    </div>
-                    <div>
-                        <div style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #e2e8f0;">
-                            ${escapeHtml(subjName)}
-                        </div>
-                    </div>
-                </div>
+            const win = window.open('', '_blank');
+            if (!win) {
+                alert('Pop-up blocked! Please allow pop-ups for stenogym.com to save your crisp Vector PDF.');
+                return;
+            }
 
-                <div style="margin-bottom: 24px; text-align: center;">
-                    <h1 style="font-size: 26px; font-weight: 900; color: #0f172a; margin: 0 0 8px 0; text-transform: uppercase;">${injectZWS(escapeHtml(topicTitle))}</h1>
-                    <span style="font-size: 11px; font-weight: 900; color: #4f46e5; background: #e0e7ff; padding: 4px 12px; border-radius: 20px;">🎯 Curated for SSC CGL • IBPS PO • RRB NTPC • State PSCs</span>
-                </div>
-
-                <div class="pdf-section-ribbon">
+            const practiceUrl = `https://stenogym.com/gk.html?topic=${encodeURIComponent(currentTopicId || '')}`;
+            let bodyHtml = `
+                <div class="sec-ribbon" style="background:#4f46e5;">
                     <span>📘 Comprehensive Cheat Sheet</span>
+                    <a href="${practiceUrl}" target="_blank" class="ribbon-link">⚡ Practice Online &nearr;</a>
                 </div>
-                <div class="pdf-notes-container">${notesHTML}</div>`;
+                <div class="notes-box">${notesHTML || '<p>No cheat sheet notes linked.</p>'}</div>`;
 
             if (flashcards.length > 0) {
-                content += `<div class="pdf-section-ribbon">
-                    <span>📇 Active Recall Flashcard Bank</span>
-                    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px;">${flashcards.length} Cards</span>
-                </div>`;
+                bodyHtml += `<div class="sec-ribbon" style="background:#0284c7;"><span>📇 Active Recall Flashcards</span><span>${flashcards.length} Cards</span></div>`;
                 flashcards.forEach((fc, i) => {
-                    content += `
-                        <div class="pdf-fc-card">
-                            <div style="font-size: 10px; font-weight: 900; color: #0284c7; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">Concept Recall #${i+1}</div>
-                            <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Q: ${injectZWS(escapeHtml(fc.front))}</div>
-                            <div style="font-size: 12px; font-weight: bold; color: #059669;">A: ${escapeHtml(fc.back)}</div>
-                            ${fc.context ? `<div class="pdf-pinboard">📌 <strong>Exam Trap:</strong> ${escapeHtml(fc.context)}</div>` : ''}
-                            <!-- Security Injection 2: Micro Text Canary -->
-                            <div class="ca-micro-canary">[ORIGINAL PROPERTY OF STENOGYM - VERIFIED SG-AUTH-DIGEST]</div>
-                        </div>`;
-                });
-            }
-            
-            if (practiceQs.length > 0) {
-                content += `<div class="pdf-section-ribbon" style="background: linear-gradient(90deg, #0284c7, #0369a1);">
-                    <span>🎯 Concept Practice Questions</span>
-                    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px;">${practiceQs.length} Qs</span>
-                </div>`;
-                practiceQs.forEach((pq, i) => {
-                    // Zebra Striping background logic
-                    const bgCol = i % 2 === 0 ? '#ffffff' : '#f8fafc';
-                    content += `
-                        <div class="pdf-mcq-box" style="background: ${bgCol}; border-left: 4px solid #0ea5e9;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 10px; font-weight: 900; color: #0ea5e9; text-transform: uppercase;">Practice #${i+1}</span>
-                                <span style="font-size: 10px; font-weight: 800; color: #64748b; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${escapeHtml(pq.sourceExam || 'Concept Check')}</span>
-                            </div>
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 10px;">${injectZWS(escapeHtml(pq.question))}</div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: #334155; font-weight: 500;">
-                                <div>A. ${escapeHtml(pq.options[0])}</div>
-                                <div>B. ${escapeHtml(pq.options[1])}</div>
-                                <div>C. ${escapeHtml(pq.options[2])}</div>
-                                <div>D. ${escapeHtml(pq.options[3])}</div>
-                            </div>
-                            <div class="pdf-mcq-correct">
-                                Correct: Option ${String.fromCharCode(65 + pq.correctIndex)} &bull; ${escapeHtml(pq.options[pq.correctIndex])}
-                                ${pq.explanation ? `<div style="font-size: 10px; font-weight: normal; color: #064e3b; margin-top: 4px;"><strong>Explanation:</strong> ${escapeHtml(pq.explanation)}</div>` : ''}
-                            </div>
-                            <div class="ca-micro-canary">[ORIGINAL PROPERTY OF STENOGYM - VERIFIED SG-AUTH-DIGEST]</div>
-                        </div>`;
+                    bodyHtml += `
+                    <div class="card-unit fc-card">
+                        <div class="card-kicker" style="color:#0284c7;">Recall Card #${i + 1}</div>
+                        <div class="card-q">Q: ${escapeHtml(fc.front || '')}</div>
+                        <div class="card-a">A: ${escapeHtml(fc.back || '')}</div>
+                        ${fc.context ? `<div class="trap-box">📌 <strong>Exam Note:</strong> ${escapeHtml(fc.context)}</div>` : ''}
+                    </div>`;
                 });
             }
 
-            if (mcqs.length > 0) {
-                content += `<div class="pdf-section-ribbon" style="background: linear-gradient(90deg, #e11d48, #be123c);">
-                    <span>⚡ Previous Year & Verification Drills</span>
-                    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 12px;">${mcqs.length} Qs</span>
-                </div>`;
-                mcqs.forEach((mq, i) => {
-                    const bgCol = i % 2 === 0 ? '#ffffff' : '#fef2f2';
-                    content += `
-                        <div class="pdf-mcq-box" style="background: ${bgCol}; border-left: 4px solid #e11d48;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                                <span style="font-size: 10px; font-weight: 900; color: #e11d48; text-transform: uppercase;">PYQ Drill #${i+1}</span>
-                                <span style="font-size: 10px; font-weight: 800; color: #64748b; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${escapeHtml(mq.sourceExam)}</span>
-                            </div>
-                            <div style="font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 10px;">${injectZWS(escapeHtml(mq.question))}</div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: #334155; font-weight: 500;">
-                                <div>A. ${escapeHtml(mq.options[0])}</div>
-                                <div>B. ${escapeHtml(mq.options[1])}</div>
-                                <div>C. ${escapeHtml(mq.options[2])}</div>
-                                <div>D. ${escapeHtml(mq.options[3])}</div>
-                            </div>
-                            <div class="pdf-mcq-correct" style="background: #f0fdf4; border-color: #bbf7d0;">
-                                Correct: Option ${String.fromCharCode(65 + mq.correctIndex)} &bull; ${escapeHtml(mq.options[mq.correctIndex])}
-                                ${mq.explanation ? `<div style="font-size: 10px; font-weight: normal; color: #064e3b; margin-top: 4px;"><strong>Explanation:</strong> ${escapeHtml(mq.explanation)}</div>` : ''}
-                            </div>
-                            <div class="ca-micro-canary">[ORIGINAL PROPERTY OF STENOGYM - VERIFIED SG-AUTH-DIGEST]</div>
-                        </div>`;
+            const renderMcqBlock = (list, label, accent) => {
+                let out = '';
+                list.forEach((q, i) => {
+                    const opts = Array.isArray(q.options) ? q.options : [];
+                    const cIdx = Number(q.correctIndex) || 0;
+                    out += `
+                    <div class="card-unit mcq-card" style="border-left-color:${accent};">
+                        <div class="mcq-meta">
+                            <span style="color:${accent};font-weight:900;">${label} #${i + 1}</span>
+                            <span class="src-pill">${escapeHtml(q.sourceExam || 'Exam Verified')}</span>
+                        </div>
+                        <div class="card-q">${escapeHtml(q.question || '')}</div>
+                        <div class="opts-grid">
+                            ${opts.map((o, oi) => `<div><strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(o)}</div>`).join('')}
+                        </div>
+                        <div class="ans-box">
+                            <strong>Answer: Option ${String.fromCharCode(65 + cIdx)}</strong>${opts[cIdx] ? ` — ${escapeHtml(opts[cIdx])}` : ''}
+                            ${q.explanation ? `<div class="exp-text">${escapeHtml(q.explanation)}</div>` : ''}
+                        </div>
+                    </div>`;
                 });
-            }
-
-            content += `
-                <div class="pdf-footer">
-                    Exclusive Exam Resource prepared by STENOGYM &bull; Official Channel: t.me/stenogym &bull; Unauthorized distribution prohibited
-                </div>
-            </div>`;
-
-            const element = document.createElement('div');
-            element.innerHTML = content;
-            
-            const finalFilename = `Stenogym_${topicTitle.replace(/[^a-zA-Z0-9]/g, '_')}_Revision.pdf`;
-            
-            const opt = {
-                margin: 0.4,
-                filename: finalFilename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+                return out;
             };
-            
-            // Security Injection 3: Document Metadata
-            html2pdf().set(opt).from(element).toPdf().get('pdf').then(function (pdf) {
-                pdf.setProperties({
-                    title: finalFilename,
-                    subject: 'Verified Static GK Digest',
-                    author: 'Stenogym Content Bureau',
-                    keywords: 'SG-AUTH-DIGEST-VERIFIED, Static GK, SSC, Banking',
-                    creator: 'Stenogym Forensic Engine v2.0'
-                });
-            }).save().then(() => {
-                btn.innerHTML = origHtml; btn.disabled = false;
-            });
+
+            if (practiceQs.length > 0) {
+                bodyHtml += `<div class="sec-ribbon" style="background:#0369a1;"><span>🎯 Concept Practice Questions</span><span>${practiceQs.length} Qs</span></div>`;
+                bodyHtml += renderMcqBlock(practiceQs, 'Practice', '#0284c7');
+            }
+            if (mcqs.length > 0) {
+                bodyHtml += `<div class="sec-ribbon" style="background:#be123c;"><span>⚡ Previous Year (PYQ) Drills</span><span>${mcqs.length} Qs</span></div>`;
+                bodyHtml += renderMcqBlock(mcqs, 'PYQ Drill', '#e11d48');
+            }
+
+            bodyHtml += `
+                <div class="end-box card-unit">
+                    <div style="font-weight:900;font-size:12px;margin-bottom:5px;">Continue Free Revision With Stenogym</div>
+                    <div class="end-links">
+                        <a href="${practiceUrl}" target="_blank">🌐 Live Quiz: stenogym.com</a> &bull;
+                        <a href="https://t.me/stenogym" target="_blank">✈ t.me/stenogym</a> &bull;
+                        <a href="https://youtube.com/@stenogym" target="_blank">▶ @stenogym</a> &bull;
+                        <a href="https://www.facebook.com/stenogym" target="_blank">📘 /stenogym</a> &bull;
+                        <a href="https://www.instagram.com/stenogym" target="_blank">📷 @stenogym</a>
+                    </div>
+                </div>`;
+
+            win.document.title = `Stenogym_StaticGK_${topicTitle.replace(/[^a-zA-Z0-9]+/g, '_')}`;
+            const styleEl = win.document.createElement('style');
+            styleEl.textContent = `
+                @page { size: A4; margin: 9mm 9mm 11mm 9mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 800; color: #334155; } }
+                * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                body { font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #f1f5f9; }
+                .toolbar { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 999; font-size: 12px; }
+                .toolbar button { background: #10b981; color: #0f172a; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 13px; white-space: nowrap; }
+                .wm-wrap { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 20; opacity: 0.045; }
+                .wm-wrap img { width: 260px; height: 260px; object-fit: contain; }
+                .wrap { max-width: 820px; margin: 18px auto 34px auto; background: #fff; border: 2px solid #0f172a; padding: 22px 26px; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12); }
+                .hero { background: #0f172a; color: #fff; border-bottom: 4px solid #4f46e5; border-radius: 10px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+                .hero-title { font-size: 21px; font-weight: 900; margin: 4px 0 0 0; }
+                .hero-sub { font-size: 10px; font-weight: 800; color: #a5b4fc; text-transform: uppercase; letter-spacing: 1.4px; }
+                .sec-ribbon { color: #fff; padding: 9px 14px; border-radius: 7px; font-size: 12px; font-weight: 900; text-transform: uppercase; margin: 18px 0 12px 0; display: flex; justify-content: space-between; align-items: center; page-break-after: avoid; }
+                .ribbon-link { color: #fff; text-decoration: none; font-size: 10px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 4px; }
+                .notes-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; font-size: 11px; line-height: 1.65; color: #1e293b; }
+                .notes-box table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5px; }
+                .notes-box th, .notes-box td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+                .notes-box th { background: #eef2ff; font-weight: 800; }
+                .card-unit { page-break-inside: avoid; break-inside: avoid; }
+                .fc-card { border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; background: #f8fafc; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
+                .card-kicker { font-size: 9.5px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
+                .card-q { font-size: 11.5px; font-weight: 800; color: #0f172a; margin-bottom: 5px; line-height: 1.45; }
+                .card-a { font-size: 11px; font-weight: 700; color: #047857; }
+                .trap-box { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 6px 10px; border-radius: 4px; font-size: 10px; color: #92400e; margin-top: 6px; }
+                .mcq-card { border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; padding: 11px 14px; border-radius: 8px; margin-bottom: 10px; background: #fff; }
+                .mcq-meta { display: flex; justify-content: space-between; font-size: 9.5px; margin-bottom: 5px; }
+                .src-pill { background: #e2e8f0; color: #334155; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+                .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 10.5px; color: #334155; margin: 7px 0; }
+                .ans-box { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 7px 10px; border-radius: 6px; font-size: 10.5px; color: #065f46; }
+                .exp-text { font-size: 9.8px; color: #334155; margin-top: 4px; border-top: 1px dashed #a7f3d0; padding-top: 4px; line-height: 1.45; }
+                .end-box { margin-top: 18px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center; }
+                .end-links { font-size: 10px; font-weight: 700; }
+                .end-links a { color: #4f46e5; text-decoration: none; margin: 0 4px; }
+                .print-footer { display: none; }
+                @media print {
+                    body { background: #fff; }
+                    .toolbar { display: none !important; }
+                    .wrap { max-width: 100%; margin: 0; border: none; box-shadow: none; padding: 0; }
+                    .print-footer { display: flex !important; position: fixed; left: 0; right: 28mm; bottom: 1.5mm; font-size: 7.8pt; font-weight: 800; gap: 10px; }
+                    .print-footer a { color: #0f172a; text-decoration: none; }
+                }
+            `;
+            win.document.head.appendChild(styleEl);
+            win.document.body.innerHTML = `
+                <div class="toolbar">
+                    <span>📄 Stenogym Static GK Vector PDF — Enable <strong>Background graphics</strong> &amp; disable <strong>Headers and footers</strong></span>
+                    <button onclick="window.print()">🖨️ Save as PDF</button>
+                </div>
+                <div class="print-footer">
+                    <a href="https://stenogym.com" target="_blank">STENOGYM.COM</a>
+                    <a href="https://t.me/stenogym" target="_blank" style="color:#0284c7;">✈ t.me/stenogym</a>
+                    <a href="https://youtube.com/@stenogym" target="_blank" style="color:#dc2626;">▶ @stenogym</a>
+                </div>
+                <div class="wm-wrap" aria-hidden="true">${logoDataUrl ? `<img src="${logoDataUrl}" />` : ''}</div>
+                <div class="wrap">
+                    <div class="hero">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            ${logoDataUrl ? `<img src="${logoDataUrl}" style="width:42px;height:42px;object-fit:contain;border-radius:8px;" />` : ''}
+                            <div>
+                                <div class="hero-sub">STENOGYM &bull; ${escapeHtml(subjName)}</div>
+                                <h1 class="hero-title">${escapeHtml(topicTitle)}</h1>
+                            </div>
+                        </div>
+                        <span style="background:rgba(255,255,255,0.14);padding:5px 12px;border-radius:999px;font-size:10px;font-weight:800;">SSC &bull; IBPS &bull; RRB</span>
+                    </div>
+                    ${bodyHtml}
+                </div>
+            `;
         };
 
     </script>

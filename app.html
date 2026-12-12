@@ -15,9 +15,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { darkMode: 'class' }
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+        };
     </script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
@@ -54,7 +61,6 @@
     <script defer src="site-config.js?v=1.0"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col transition-colors duration-300 pt-20">
-    <h1 class="sr-only">SSC Steno Skill Test Simulator and Practice Room</h1>
 
     <!-- Tier 1: Global Navbar -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-indigo-950 border-b border-white/10 shadow-sm transition-all duration-300 h-20">
@@ -71,6 +77,7 @@
                 <div class="hidden lg:flex items-center gap-6">
                     <a href="index.html" class="text-slate-300 hover:text-white transition">Home</a>
                     <a href="current-affairs.html" class="text-slate-300 hover:text-white transition">Current Affairs</a>
+                    <a href="/current-affairs-archive" class="text-emerald-300 hover:text-white transition font-bold">2026 Archive</a>
                     <a href="gk.html" class="text-slate-300 hover:text-white transition">Static GK</a>
                     <a href="blog.html" class="text-slate-300 hover:text-white transition">Blog</a>
                     <a href="gear.html" class="text-amber-300 hover:text-amber-200 transition font-bold">🛒 Books &amp; Gear</a>
@@ -87,6 +94,7 @@
         <div id="mobileDrawer" class="hidden lg:hidden absolute top-20 left-0 w-full bg-indigo-900 border-b border-indigo-800 px-4 py-4 space-y-3 font-bold text-sm shadow-inner z-50">
             <a href="index.html" class="block text-slate-300 hover:text-white">🏠 Home</a>
             <a href="current-affairs.html" class="block text-slate-300 hover:text-white">🗞️ Current Affairs</a>
+            <a href="/current-affairs-archive" class="block text-emerald-300 hover:text-white">📁 2026–27 Master Archive</a>
             <a href="gk.html" class="block text-slate-300 hover:text-white">📚 Static GK</a>
             <a href="blog.html" class="block text-slate-300 hover:text-white">✍️ Blog & Guides</a>
             <a href="gear.html" class="block text-amber-300 hover:text-white font-bold">🛒 Books &amp; Gear</a>
@@ -134,7 +142,7 @@
                 <select id="wordLimitSelect" class="bg-indigo-800 dark:bg-slate-800 text-white border border-indigo-500 dark:border-slate-700 rounded-lg p-2 text-sm font-bold outline-none cursor-pointer w-full transition-colors">
                     <option value="full">📄 Full Passage</option>
                 </select>
-                <select id="wpmSelect" class="bg-indigo-800 dark:bg-slate-800 text-white border border-indigo-500 dark:border-slate-700 rounded-lg p-2 text-sm font-bold outline-none cursor-pointer w-full transition-colors">
+                <select id="wpmSelect" class="col-span-2 md:col-span-1 bg-indigo-800 dark:bg-slate-800 text-white border border-indigo-500 dark:border-slate-700 rounded-lg p-2 text-sm font-bold outline-none cursor-pointer w-full transition-colors">
                     <option value="50">⏱️ 50 WPM</option><option value="60">⏱️ 60 WPM</option><option value="70">⏱️ 70 WPM</option>
                     <option value="80" selected>⏱️ 80 WPM</option><option value="90">⏱️ 90 WPM</option><option value="100">⏱️ 100 WPM</option>
                     <option value="110">⏱️️ 110 WPM</option><option value="120">⏱️ 120 WPM</option>
@@ -145,6 +153,21 @@
 
     <!-- Main Workspace -->
     <main class="flex-grow max-w-6xl mx-auto w-full p-4 md:p-6 flex flex-col gap-6">
+
+        <!-- Compact Visible Studio Header -->
+        <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 mb-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-black uppercase tracking-wider">SSC Grade C &amp; D Simulator</span>
+                    <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">100% Free</span>
+                </div>
+                <h1 class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Preset Shorthand Dictation &amp; Skill Test Room</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+                <a href="generator.html" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-600 hover:text-white transition">🧠 Unseen AI Passage</a>
+                <a href="scanner.html" class="px-3 py-1.5 rounded-xl bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800 hover:bg-fuchsia-600 hover:text-white transition">📸 Scan Book Page</a>
+            </div>
+        </header>
         
         <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
             <div class="flex justify-between items-end mb-2">
@@ -232,6 +255,28 @@
             </div>
             <div id="transcriptOutput" class="p-6 bg-[#FCFBF7] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-lg font-serif leading-relaxed shadow-inner text-slate-800 dark:text-slate-300 transition-colors"></div>
         </div>
+
+        <!-- SSC Skill Test Reference Guide (SEO & Aspirant Value) -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">📋 SSC Stenographer Skill Test Speed &amp; Error Matrix</h2>
+                <a href="blog.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline">Read Full Steno Guides &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60">
+                    <div class="font-black text-indigo-800 dark:text-indigo-300 mb-1">Grade D · 80 WPM</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">10-minute dictation (800 words). Transcription time: 50 minutes (English) / 65 minutes (Hindi). Allowed error margin: 7% (UR), 10% (Reserved).</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/60">
+                    <div class="font-black text-emerald-800 dark:text-emerald-300 mb-1">Grade C · 100 WPM</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">10-minute dictation (1000 words). Transcription time: 40 minutes (English) / 55 minutes (Hindi). Allowed error margin: 5% (UR), 7% (Reserved).</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/60">
+                    <div class="font-black text-amber-800 dark:text-amber-300 mb-1">Full vs. Half Mistakes</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Omissions, substitutions, and extra words count as <strong>1 Full Mistake</strong>. Spelling slips, singular/plural, and capitalization errors count as <strong>0.5 Half Mistake</strong>.</p>
+                </div>
+            </div>
+        </section>
     </main>
     
     <script>
@@ -248,6 +293,7 @@
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
+        try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
 
         let activeUser = null;
         firebase.auth().onAuthStateChanged((user) => {
@@ -428,11 +474,66 @@
             fetchLiveDictations();
         }
 
+        const APP_REST_BASE = "https://firestore.googleapis.com/v1/projects/stenogym/databases/(default)/documents";
+        function parseAppFsVal(val) {
+            if (!val || typeof val !== "object") return null;
+            if (val.stringValue !== undefined) return val.stringValue;
+            if (val.booleanValue !== undefined) return val.booleanValue;
+            if (val.integerValue !== undefined) return parseInt(val.integerValue, 10);
+            if (val.doubleValue !== undefined) return parseFloat(val.doubleValue);
+            if (val.timestampValue !== undefined) return val.timestampValue;
+            if (val.arrayValue !== undefined) return Array.isArray(val.arrayValue.values) ? val.arrayValue.values.map(parseAppFsVal) : [];
+            if (val.mapValue !== undefined && val.mapValue.fields) {
+                const o = {};
+                for (const [k, v] of Object.entries(val.mapValue.fields)) o[k] = parseAppFsVal(v);
+                return o;
+            }
+            return null;
+        }
+        function formatAppRestDoc(doc) {
+            const o = {};
+            if (doc && doc.fields) {
+                for (const [k, v] of Object.entries(doc.fields)) o[k] = parseAppFsVal(v);
+            }
+            return { id: doc?.name ? doc.name.split("/").pop() : "", ...o };
+        }
+        async function fetchLessonsViaRest() {
+            try {
+                const raw = sessionStorage.getItem("sg_lessons_bank_v1");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                        return parsed.data;
+                    }
+                }
+            } catch (e) {}
+
+            let allDocs = [];
+            let pageToken = "";
+            for (let page = 0; page < 8; page++) {
+                const url = `${APP_REST_BASE}/lessons?pageSize=300${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("REST lessons fetch failed");
+                const json = await res.json();
+                if (Array.isArray(json.documents)) {
+                    allDocs.push(...json.documents.map(formatAppRestDoc));
+                }
+                if (!json.nextPageToken) break;
+                pageToken = json.nextPageToken;
+            }
+            try { sessionStorage.setItem("sg_lessons_bank_v1", JSON.stringify({ ts: Date.now(), data: allDocs })); } catch (e) {}
+            return allDocs;
+        }
+
         async function fetchLiveDictations() {
             try {
-                const snapshot = await db.collection("lessons").get();
-                LIVE_EXAM_BANK = [];
-                snapshot.forEach(doc => { LIVE_EXAM_BANK.push({ id: doc.id, ...doc.data() }); });
+                try {
+                    LIVE_EXAM_BANK = await fetchLessonsViaRest();
+                } catch (restErr) {
+                    const snapshot = await db.collection("lessons").get();
+                    LIVE_EXAM_BANK = [];
+                    snapshot.forEach(doc => { LIVE_EXAM_BANK.push({ id: doc.id, ...doc.data() }); });
+                }
                 
                 // Read incoming URL parameters so Google can index specific states
                 const urlParams = new URLSearchParams(window.location.search);
@@ -755,7 +856,9 @@
         function evaluateTypingScore() {
             const typedText = typingArea.value.trim();
             if(!typedText) { alert("Please transcribe your shorthand response notes into the input field workspace canvas first."); return; }
-            let typingDurationMs = Date.now() - transcriptionStartTime;
+            clearInterval(typingTimerInterval);
+            typingTimerInterval = null;
+            let typingDurationMs = transcriptionStartTime ? (Date.now() - transcriptionStartTime) : 1000;
             if (typingDurationMs < 1000) typingDurationMs = 1000; 
             let minutesElapsed = typingDurationMs / 60000;
             let grossWPM = Math.round((typedText.length / 5) / minutesElapsed);
@@ -870,6 +973,7 @@
             <div>
                 <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4>
                 <ul class="space-y-3 text-sm font-medium">
+                    <li><a href="/current-affairs-archive" class="text-cyan-400 font-bold hover:underline">2026–27 Master CA Archive</a></li>
                     <li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li>
                     <li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li>
                     <li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li>

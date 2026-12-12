@@ -15,9 +15,16 @@
     <link rel="canonical" href="https://stenogym.com/dashboard.html">
     <meta name="robots" content="noindex, nofollow">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { darkMode: 'class' }
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+        };
     </script>
     
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
@@ -78,11 +85,17 @@
             <a href="current-affairs.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition">
                 <span>🗞️</span> Current Affairs
             </a>
+            <a href="/current-affairs-archive" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-emerald-300 hover:text-white transition">
+                <span>📁</span> 2026 Archive
+            </a>
             <a href="gk.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition">
                 <span>📚</span> Static GK
             </a>
-            <a href="gear.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition">
-                <span>🛒</span> Gear Store
+            <a href="blog.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 hover:text-white transition">
+                <span>✍️</span> Exam Blog
+            </a>
+            <a href="gear.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-amber-300 hover:text-white transition">
+                <span>🛒</span> Books &amp; Gear
             </a>
         </nav>
         <div class="p-4 border-t border-slate-800">
@@ -352,6 +365,7 @@
             <div>
                 <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4>
                 <ul class="space-y-3 text-sm font-medium">
+                    <li><a href="/current-affairs-archive" class="text-cyan-400 font-bold hover:underline">2026–27 Master CA Archive</a></li>
                     <li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li>
                     <li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li>
                     <li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li>
@@ -375,6 +389,7 @@
             </div>
         </div>
     </footer>
+    </div>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="md:hidden glass-nav fixed bottom-0 w-full z-40 pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] transition-colors">
@@ -443,6 +458,42 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
+        try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
+        const DASH_REST_BASE = "https://firestore.googleapis.com/v1/projects/stenogym/databases/(default)/documents";
+        function parseDashFsVal(val) {
+            if (!val || typeof val !== "object") return null;
+            if (val.stringValue !== undefined) return val.stringValue;
+            if (val.booleanValue !== undefined) return val.booleanValue;
+            if (val.integerValue !== undefined) return parseInt(val.integerValue, 10);
+            if (val.doubleValue !== undefined) return parseFloat(val.doubleValue);
+            if (val.timestampValue !== undefined) return val.timestampValue;
+            if (val.arrayValue !== undefined) return Array.isArray(val.arrayValue.values) ? val.arrayValue.values.map(parseDashFsVal) : [];
+            if (val.mapValue !== undefined && val.mapValue.fields) {
+                const o = {};
+                for (const [k, v] of Object.entries(val.mapValue.fields)) o[k] = parseDashFsVal(v);
+                return o;
+            }
+            return null;
+        }
+        function formatDashRestDoc(doc) {
+            const o = {};
+            if (doc && doc.fields) {
+                for (const [k, v] of Object.entries(doc.fields)) o[k] = parseDashFsVal(v);
+            }
+            return { id: doc?.name ? doc.name.split("/").pop() : "", ...o };
+        }
+        function readDashCache(key) {
+            try {
+                const raw = sessionStorage.getItem(key);
+                if (!raw) return null;
+                const p = JSON.parse(raw);
+                if (Date.now() - p.ts > 5 * 60 * 1000) return null;
+                return p.data;
+            } catch (e) { return null; }
+        }
+        function writeDashCache(key, data) {
+            try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+        }
 
         function escapeHtml(value) {
             const div = document.createElement('div');
@@ -459,69 +510,89 @@
             const capsulesList = document.getElementById('savedCapsulesList');
             let html = "";
 
-            // 1. Render Official Database PDFs
-            currentFbCapsules.forEach(doc => {
-                const data = doc.data();
-                let title = data.date ? "Digest: " + data.date : "Compilation";
-                let subtitle = data.cadence === 'weekly' ? "Weekly Speed Drill" : "Monthly Mega Digest";
-                let pdfUrl = data.pdfEmbedUrl || 'https://t.me/stenogym'; 
-                
+            // 1. Render Latest Official Compilations (from REST API)
+            currentFbCapsules.forEach(data => {
+                let title = data.displayTitle || (data.date ? "Digest: " + data.date : "Compilation");
+                let subtitle = data.cadence === 'weekly' ? "Weekly Speed Drill" : (data.cadence === 'special' ? "Special Topic Booster" : (data.folderName || "Monthly Mega Digest"));
+                let rawPdf = data.pdfEmbedUrl_en || data.pdfEmbedUrl || data.folderPdfUrl_en || '';
+                let targetUrl = /^https?:\/\//i.test(rawPdf) ? rawPdf : `current-affairs.html?topic=${encodeURIComponent(data.id || '')}`;
+                let btnLabel = /^https?:\/\//i.test(rawPdf) ? "PDF" : "Practice";
+
                 html += `
-                <li class="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500 transition">
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400 font-black text-xs">PDF</div>
-                        <div>
-                            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">${escapeHtml(title)}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(subtitle)}</p>
+                <li class="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500 transition gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400 font-black text-xs shrink-0">${btnLabel}</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(title)}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">${escapeHtml(subtitle)}</p>
                         </div>
                     </div>
-                    <button onclick="window.open('${pdfUrl}', '_blank')" class="text-indigo-600 dark:text-indigo-400 hover:text-white border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-600 px-4 py-2 rounded-xl text-xs font-bold transition">Download</button>
+                    <a href="${escapeHtml(targetUrl)}" ${/^https?:\/\//i.test(rawPdf) ? 'target="_blank" rel="noopener noreferrer"' : ''} class="text-indigo-600 dark:text-indigo-400 hover:text-white border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-600 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">Open</a>
                 </li>`;
             });
 
-            // 2. Render Local Bookmarks (Now With Deep Link Routing)
+            // 2. Render Local Bookmarks with Exact Deep-Link Routing
             let bookmarks = JSON.parse(localStorage.getItem('stenoBookmarks') || '[]');
             if (bookmarks.length > 0) {
-                // Ensure Unique display (in case of double saves during sync)
                 const uniqueBookmarks = [...new Set(bookmarks)];
-                
-                uniqueBookmarks.slice().reverse().slice(0, 5).forEach(bId => {
+
+                uniqueBookmarks.slice().reverse().slice(0, 6).forEach(bId => {
                     let title = "Saved Content";
                     let subtitle = "General Awareness";
                     let linkUrl = "gk.html";
                     let badgeColor = "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400";
                     let icon = "🔖";
-                    
-                    // PHASE 3 MAGIC: The Dashboard now recognizes the prefix!
+
                     if (bId.startsWith('daily_news_')) {
-                        title = "News Bookmark";
-                        subtitle = "Daily Current Affairs";
-                        linkUrl = `current-affairs.html?bookmark=${bId}`;
+                        title = "Daily News Card";
+                        subtitle = "Current Affairs Desk";
+                        linkUrl = `current-affairs.html?bookmark=${encodeURIComponent(bId)}`;
                         icon = "🗞️";
                         badgeColor = "bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400";
-                    } else if (bId.startsWith('comp_')) {
+                    } else if (bId.startsWith('gk_fc_')) {
+                        const m = bId.match(/^gk_fc_(.+)_(\d+)$/);
+                        title = "Static GK Flashcard";
+                        subtitle = m ? `Card #${parseInt(m[2], 10) + 1}` : "Active Recall Deck";
+                        linkUrl = `gk.html?bookmark=${encodeURIComponent(bId)}`;
+                        icon = "📇";
+                        badgeColor = "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400";
+                    } else if (bId.startsWith('gk_prac_')) {
+                        const m = bId.match(/^gk_prac_(.+)_(\d+)$/);
+                        title = "Static GK Practice Q";
+                        subtitle = m ? `Question #${parseInt(m[2], 10) + 1}` : "Concept Mock";
+                        linkUrl = `gk.html?bookmark=${encodeURIComponent(bId)}`;
+                        icon = "🎯";
+                        badgeColor = "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400";
+                    } else if (bId.startsWith('gk_drill_')) {
+                        const m = bId.match(/^gk_drill_(.+)_(\d+)$/);
+                        title = "Static GK PYQ Drill";
+                        subtitle = m ? `PYQ #${parseInt(m[2], 10) + 1}` : "Previous Year Question";
+                        linkUrl = `gk.html?bookmark=${encodeURIComponent(bId)}`;
+                        icon = "⚡";
+                        badgeColor = "bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400";
+                    } else if (bId.startsWith('gk_')) {
+                        title = "Static GK Topic";
+                        subtitle = "Cheat Sheet Bookmark";
+                        linkUrl = `gk.html?bookmark=${encodeURIComponent(bId)}`;
+                        icon = "📚";
+                    } else {
                         title = "Compilation Bookmark";
-                        subtitle = "Speed Drill MCQs";
-                        linkUrl = `current-affairs.html?bookmark=${bId}`;
+                        subtitle = "Current Affairs Drill";
+                        linkUrl = `current-affairs.html?bookmark=${encodeURIComponent(bId)}`;
                         icon = "⚡";
                         badgeColor = "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400";
-                    } else {
-                        title = "Static GK Topic";
-                        subtitle = "Card Ref: " + bId.replace('gk_', '').substring(0,6);
-                        linkUrl = `gk.html?bookmark=${bId}`;
-                        icon = "📚";
                     }
 
                     html += `
-                    <li class="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500 transition">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl ${badgeColor} flex items-center justify-center font-black text-xl">${icon}</div>
-                            <div>
-                                <p class="text-sm font-bold text-slate-800 dark:text-slate-200">${escapeHtml(title)}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(subtitle)}</p>
+                    <li class="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-500 transition gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${badgeColor} flex items-center justify-center font-black text-xl shrink-0">${icon}</div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(title)}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">${escapeHtml(subtitle)}</p>
                             </div>
                         </div>
-                        <a href="${linkUrl}" class="text-indigo-600 dark:text-indigo-400 hover:text-white border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-600 px-4 py-2 rounded-xl text-xs font-bold transition">Review</a>
+                        <a href="${linkUrl}" class="text-indigo-600 dark:text-indigo-400 hover:text-white border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-600 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">Review</a>
                     </li>`;
                 });
             }
@@ -643,148 +714,246 @@
                 
             // Fetch Firebase PDFs silently and append them
             
-            // Live-hydrate Featured Store Products into Dashboard strips (falls back to static cards if empty)
-            db.collection("store_products").orderBy("timestamp", "desc").limit(12).get().then(storeSnap => {
-                if (storeSnap.empty) return;
-                const allProds = [];
-                storeSnap.forEach(d => allProds.push(d.data()));
-                const featured = allProds.filter(p => p.featured);
-                const pool = featured.length > 0 ? featured : allProds;
+            // 1. Live-hydrate Featured Store Products via Fast REST API + 5m Cache
+            (async function hydrateDashGearRest() {
+                try {
+                    let allProds = readDashCache("sg_dash_gear_v1");
+                    if (!allProds) {
+                        const res = await fetch(`${DASH_REST_BASE}/store_products?pageSize=20`);
+                        if (!res.ok) return;
+                        const j = await res.json();
+                        allProds = (Array.isArray(j.documents) ? j.documents : []).map(formatDashRestDoc).filter(p => p && p.name);
+                        writeDashCache("sg_dash_gear_v1", allProds);
+                    }
+                    if (!allProds.length) return;
+                    const featured = allProds.filter(p => p.featured);
+                    const pool = featured.length > 0 ? featured : allProds;
 
-                const stenoProds = pool.filter(p => (p.examTag || '').toLowerCase() === 'steno' || /(writing|pencil|notebook|keyboard|audio)/i.test(p.category || '')).slice(0, 4);
-                const gkProds = pool.filter(p => /(mock|book)/i.test(p.category || '') || ['ssc', 'banking', 'railways', 'all'].includes((p.examTag || '').toLowerCase())).slice(0, 4);
+                    const stenoProds = pool.filter(p => (p.examTag || '').toLowerCase() === 'steno' || /(writing|pencil|notebook|keyboard|audio)/i.test(p.category || '')).slice(0, 4);
+                    const gkProds = pool.filter(p => /(mock|book)/i.test(p.category || '') || ['ssc', 'banking', 'railways', 'all'].includes((p.examTag || '').toLowerCase())).slice(0, 4);
 
-                const buildDashCard = (p) => {
-                    const safeUrl = (p.link && /^https?:\/\//i.test(p.link)) ? p.link : 'gear.html';
-                    const isMock = /mock/i.test(p.category || '');
-                    const badgeTxt = p.badge || (isMock ? 'Mock Pass' : 'Top Pick');
-                    return `<a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="min-w-[230px] max-w-[260px] flex-1 bg-white dark:bg-slate-900 border ${isMock ? 'border-amber-200 dark:border-amber-800/60' : 'border-indigo-100 dark:border-indigo-900/50'} rounded-3xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group snap-start flex flex-col justify-between">
-                        <div>
-                            <span class="inline-block mb-2 ${isMock ? 'bg-amber-500 text-slate-950' : 'bg-rose-500 text-white'} text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">${escapeHtml(badgeTxt)}</span>
-                            <h3 class="font-bold text-slate-800 dark:text-slate-200 text-sm mb-1 line-clamp-2">${escapeHtml(p.name || 'Recommended Resource')}</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3 line-clamp-2">${escapeHtml(p.note || p.category || 'Vetted by Stenogym')}</p>
-                        </div>
-                        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">${isMock ? 'View Pass & Offer' : 'Check Latest Price'} <span>&rarr;</span></div>
-                    </a>`;
+                    const buildDashCard = (p) => {
+                        const safeUrl = (p.link && /^https?:\/\//i.test(p.link)) ? p.link : 'gear.html';
+                        const isMock = /mock/i.test(p.category || '');
+                        const badgeTxt = p.badge || (isMock ? 'Mock Pass' : 'Top Pick');
+                        return `<a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="min-w-[230px] max-w-[260px] flex-1 bg-white dark:bg-slate-900 border ${isMock ? 'border-amber-200 dark:border-amber-800/60' : 'border-indigo-100 dark:border-indigo-900/50'} rounded-3xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group snap-start flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block mb-2 ${isMock ? 'bg-amber-500 text-slate-950' : 'bg-rose-500 text-white'} text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">${escapeHtml(badgeTxt)}</span>
+                                <h3 class="font-bold text-slate-800 dark:text-slate-200 text-sm mb-1 line-clamp-2">${escapeHtml(p.name || 'Recommended Resource')}</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3 line-clamp-2">${escapeHtml(p.note || p.category || 'Vetted by Stenogym')}</p>
+                            </div>
+                            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">${isMock ? 'View Pass & Offer' : 'Check Latest Price'} <span>&rarr;</span></div>
+                        </a>`;
+                    };
+
+                    const stenoEl = document.getElementById('dashStenoGearStrip');
+                    const gkEl = document.getElementById('dashGkGearStrip');
+                    if (stenoEl && stenoProds.length > 0) stenoEl.innerHTML = stenoProds.map(buildDashCard).join('');
+                    if (gkEl && gkProds.length > 0) gkEl.innerHTML = gkProds.map(buildDashCard).join('');
+                } catch (e) {}
+            })();
+
+            // 2. Load Latest 2 Official CA Compilations via Fast REST API + 5m Cache
+            (async function hydrateDashCapsulesRest() {
+                try {
+                    let summaries = readDashCache("sg_dash_drills_v1");
+                    if (!summaries) {
+                        const res = await fetch(`${DASH_REST_BASE}:runQuery`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                structuredQuery: {
+                                    select: { fields: [{ fieldPath: "date" }, { fieldPath: "cadence" }, { fieldPath: "displayTitle" }, { fieldPath: "folderName" }, { fieldPath: "pdfEmbedUrl" }, { fieldPath: "pdfEmbedUrl_en" }, { fieldPath: "folderPdfUrl_en" }, { fieldPath: "timestamp" }] },
+                                    from: [{ collectionId: "ca_drills" }],
+                                    where: { fieldFilter: { field: { fieldPath: "docType" }, op: "EQUAL", value: { stringValue: "summary" } } }
+                                }
+                            })
+                        });
+                        if (res.ok) {
+                            const rows = await res.json();
+                            summaries = (Array.isArray(rows) ? rows : [])
+                                .filter(r => r.document)
+                                .map(r => formatDashRestDoc(r.document))
+                                .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0))
+                                .slice(0, 2);
+                            writeDashCache("sg_dash_drills_v1", summaries);
+                        }
+                    }
+                    currentFbCapsules = Array.isArray(summaries) ? summaries : [];
+                    renderSavedCapsules();
+                } catch (e) {
+                    renderSavedCapsules();
+                }
+            })();
+
+            // ==========================================
+            // PHASE 3: FIXED HYBRID MCQ HISTORY MERGER (Static GK + Current Affairs)
+            // ==========================================
+            (async function loadHybridMcqHistory() {
+                const historyContainer = document.getElementById('gkHistoryBody');
+                const mergedMap = new Map();
+
+                const SCORE_STYLES = {
+                    emerald: {
+                        badge: "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800",
+                        bar: "bg-emerald-500"
+                    },
+                    amber: {
+                        badge: "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800",
+                        bar: "bg-amber-500"
+                    },
+                    rose: {
+                        badge: "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800",
+                        bar: "bg-rose-500"
+                    }
                 };
 
-                const stenoEl = document.getElementById('dashStenoGearStrip');
-                const gkEl = document.getElementById('dashGkGearStrip');
-                if (stenoEl && stenoProds.length > 0) stenoEl.innerHTML = stenoProds.map(buildDashCard).join('');
-                if (gkEl && gkProds.length > 0) gkEl.innerHTML = gkProds.map(buildDashCard).join('');
-            }).catch(() => {});
+                const getTs = (val) => {
+                    if (!val) return Date.now();
+                    if (typeof val === 'number') return val;
+                    if (typeof val.toDate === 'function') return val.toDate().getTime();
+                    const parsed = Date.parse(val);
+                    return isNaN(parsed) ? Date.now() : parsed;
+                };
 
-            db.collection("ca_drills").orderBy("date", "desc").limit(2).onSnapshot(snap => {
-                currentFbCapsules = [];
-                if (!snap.empty) {
-                    snap.forEach(doc => currentFbCapsules.push(doc));
-                }
-                renderSavedCapsules(); 
-            });
+                const cleanIdTitle = (raw) => String(raw || "Topic Drill").replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).trim();
 
-            // ==========================================
-            // PHASE 3: HYBRID MCQ HISTORY MERGER
-            // ==========================================
-            db.collection("users").doc(user.uid).collection("gk_history")
-                .orderBy("timestamp", "desc").limit(10).onSnapshot(snap => {
-                    const historyContainer = document.getElementById('gkHistoryBody');
-                    let combinedHistory = [];
+                // 1. Fetch Cloud Static GK scores (quiz_scores + legacy gk_history)
+                try {
+                    const [scoresRes, legacyRes] = await Promise.allSettled([
+                        db.collection("users").doc(user.uid).collection("quiz_scores").get(),
+                        db.collection("users").doc(user.uid).collection("gk_history").get()
+                    ]);
 
-                    // 1. Get Static GK from Firebase
-                    if (!snap.empty) {
-                        snap.forEach(doc => {
-                            const data = doc.data();
-                            const ts = data.timestamp ? (typeof data.timestamp.toDate === 'function' ? data.timestamp.toDate().getTime() : Date.now()) : Date.now();
-                            combinedHistory.push({
-                                title: data.quizTitle || data.topic || "GK PYQ Drill",
-                                score: Number(data.score) || (data.isCorrect ? 1 : 0),
-                                total: Number(data.totalQuestions) || 1,
-                                timestamp: ts,
+                    if (scoresRes.status === "fulfilled" && !scoresRes.value.empty) {
+                        scoresRes.value.forEach(doc => {
+                            const d = doc.data() || {};
+                            const att = Number(d.attempted) || 0;
+                            if (att <= 0) return;
+                            const isDrill = doc.id.startsWith("gk_drill_") || d.mode === "drill";
+                            const rawTopic = doc.id.replace(/^gk_(prac|drill)_/, "");
+                            const title = d.topicTitle || cleanIdTitle(rawTopic);
+                            mergedMap.set(doc.id, {
+                                title: `${title} (${isDrill ? "PYQ" : "Practice"})`,
+                                score: Number(d.correct) || 0,
+                                total: att,
+                                timestamp: getTs(d.lastUpdated),
                                 type: 'gk'
                             });
                         });
                     }
 
-                    // Total MCQs Calculation
-                    db.collection("users").doc(user.uid).collection("gk_history").get().then(fullSnap => {
-                        let fbTotal = 0;
-                        fullSnap.forEach(doc => { fbTotal += (Number(doc.data().totalQuestions) || 1); });
-                        
-                        // 2. Get Current Affairs from localStorage (Daily + Compilations)
-                        let localTotal = 0;
-                        for (let i = 0; i < localStorage.length; i++) {
-                            const key = localStorage.key(i);
-                            if (key && key.startsWith('quiz_prog_')) {
-                                try {
-                                    const saved = JSON.parse(localStorage.getItem(key));
-                                    if(saved && saved.attempted > 0) {
-                                        localTotal += saved.attempted;
-                                        
-                                        if (key === 'quiz_prog_daily') {
-                                            combinedHistory.push({
-                                                title: "Daily News Practice",
-                                                score: saved.correct || 0,
-                                                total: saved.attempted || 1,
-                                                timestamp: saved.lastUpdated || Date.now(),
-                                                type: 'ca'
-                                            });
-                                        } else {
-                                            const compId = key.replace('quiz_prog_', '');
-                                            combinedHistory.push({
-                                                title: "News Drill: " + compId,
-                                                score: saved.correct || 0,
-                                                total: saved.attempted || 1,
-                                                timestamp: saved.lastUpdated || (Date.now() - 1000), 
-                                                type: 'ca'
-                                            });
-                                        }
-                                    }
-                                } catch(e){}
+                    if (legacyRes.status === "fulfilled" && !legacyRes.value.empty) {
+                        legacyRes.value.forEach(doc => {
+                            const d = doc.data() || {};
+                            const total = Number(d.totalQuestions) || 1;
+                            mergedMap.set(`legacy_${doc.id}`, {
+                                title: d.quizTitle || d.topic || "GK PYQ Drill",
+                                score: Number(d.score) || (d.isCorrect ? 1 : 0),
+                                total,
+                                timestamp: getTs(d.timestamp),
+                                type: 'gk'
+                            });
+                        });
+                    }
+                } catch (e) {}
+
+                // 2. Scan LocalStorage for both Static GK (gk_prac_prog_*, gk_drill_prog_*) & Current Affairs (quiz_prog_*)
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key) continue;
+                    try {
+                        if (key.startsWith('gk_prac_prog_') || key.startsWith('gk_drill_prog_')) {
+                            const saved = JSON.parse(localStorage.getItem(key) || '{}');
+                            const att = Number(saved.attempted) || 0;
+                            if (att <= 0) continue;
+                            const isDrill = key.startsWith('gk_drill_prog_');
+                            const topicId = key.replace(/^gk_(prac|drill)_prog_/, '');
+                            const dedupeKey = `gk_${isDrill ? 'drill' : 'prac'}_${topicId}`;
+                            const existing = mergedMap.get(dedupeKey);
+                            const ts = saved.lastUpdated || Date.now();
+                            if (!existing || att >= existing.total) {
+                                mergedMap.set(dedupeKey, {
+                                    title: `${saved.topicTitle || cleanIdTitle(topicId)} (${isDrill ? "PYQ" : "Practice"})`,
+                                    score: Number(saved.correct) || 0,
+                                    total: att,
+                                    timestamp: ts,
+                                    type: 'gk'
+                                });
+                            }
+                        } else if (key.startsWith('quiz_prog_')) {
+                            const saved = JSON.parse(localStorage.getItem(key) || '{}');
+                            const att = Number(saved.attempted) || 0;
+                            if (att <= 0) continue;
+                            if (key === 'quiz_prog_daily') {
+                                mergedMap.set(key, {
+                                    title: "Daily News Practice",
+                                    score: Number(saved.correct) || 0,
+                                    total: att,
+                                    timestamp: saved.lastUpdated || Date.now(),
+                                    type: 'ca'
+                                });
+                            } else if (key.startsWith('quiz_prog_daily_')) {
+                                const dt = key.replace('quiz_prog_daily_', '');
+                                mergedMap.set(key, {
+                                    title: `Daily Rapid Quiz (${dt})`,
+                                    score: Number(saved.correct) || 0,
+                                    total: att,
+                                    timestamp: saved.lastUpdated || Date.now(),
+                                    type: 'ca'
+                                });
+                            } else {
+                                const compId = key.replace('quiz_prog_', '');
+                                mergedMap.set(key, {
+                                    title: "News Drill: " + cleanIdTitle(compId),
+                                    score: Number(saved.correct) || 0,
+                                    total: att,
+                                    timestamp: saved.lastUpdated || (Date.now() - 1000),
+                                    type: 'ca'
+                                });
                             }
                         }
+                    } catch (e) {}
+                }
 
-                        // Remove Pulse and Show True Total
-                        const totalMcqsEl = document.getElementById('cardTotalMcqs');
-                        totalMcqsEl.classList.remove('animate-pulse', 'text-slate-300', 'dark:text-slate-700');
-                        totalMcqsEl.className = "text-3xl font-black text-slate-900 dark:text-white mt-1 transition-colors";
-                        totalMcqsEl.textContent = fbTotal + localTotal;
+                const combinedHistory = Array.from(mergedMap.values()).sort((a, b) => b.timestamp - a.timestamp);
+                const grandTotalMcqs = combinedHistory.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
 
-                        // 3. Merge, Sort, and Render
-                        combinedHistory.sort((a, b) => b.timestamp - a.timestamp);
-                        const top5 = combinedHistory.slice(0, 5);
+                const totalMcqsEl = document.getElementById('cardTotalMcqs');
+                if (totalMcqsEl) {
+                    totalMcqsEl.classList.remove('animate-pulse', 'text-slate-300', 'dark:text-slate-700');
+                    totalMcqsEl.className = "text-3xl font-black text-slate-900 dark:text-white mt-1 transition-colors";
+                    totalMcqsEl.textContent = grandTotalMcqs;
+                }
 
-                        if (top5.length === 0) {
-                            historyContainer.innerHTML = `<li class="text-center py-6 text-slate-500 dark:text-slate-400 font-medium text-sm border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">No quizzes attempted yet. Head to Static GK or Current Affairs to start your drills!</li>`;
-                        } else {
-                            let historyHtml = "";
-                            top5.forEach(item => {
-                                const percent = (item.score / item.total) * 100;
-                                let colorClass = "emerald";
-                                if(percent < 70) colorClass = "amber";
-                                if(percent < 50) colorClass = "rose";
-                                
-                                const typeBadge = item.type === 'gk' 
-                                    ? `<span class="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider mr-2 border border-indigo-200 dark:border-indigo-800">Static GK</span>`
-                                    : `<span class="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider mr-2 border border-sky-200 dark:border-sky-800">News</span>`;
+                const top6 = combinedHistory.slice(0, 6);
+                if (top6.length === 0) {
+                    historyContainer.innerHTML = `<li class="text-center py-6 text-slate-500 dark:text-slate-400 font-medium text-sm border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">No quizzes attempted yet. Head to Static GK or Current Affairs to start your drills!</li>`;
+                } else {
+                    historyContainer.innerHTML = top6.map(item => {
+                        const percent = Math.max(0, Math.min(100, Math.round((item.score / Math.max(1, item.total)) * 100)));
+                        const tier = percent < 50 ? "rose" : (percent < 70 ? "amber" : "emerald");
+                        const st = SCORE_STYLES[tier];
+                        const typeBadge = item.type === 'gk'
+                            ? `<span class="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider mr-2 border border-indigo-200 dark:border-indigo-800 shrink-0">Static GK</span>`
+                            : `<span class="bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider mr-2 border border-sky-200 dark:border-sky-800 shrink-0">News</span>`;
 
-                                historyHtml += `
-                                <li>
-                                    <div class="flex justify-between items-center text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
-                                        <div class="flex items-center truncate max-w-[70%]">
-                                            ${typeBadge}
-                                            <span class="truncate">${escapeHtml(item.title)}</span>
-                                        </div>
-                                        <span class="text-${colorClass}-600 dark:text-${colorClass}-400 bg-${colorClass}-50 dark:bg-${colorClass}-900/20 px-2 py-0.5 rounded">${item.score}/${item.total}</span>
-                                    </div>
-                                    <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5">
-                                        <div class="bg-${colorClass}-500 h-2.5 rounded-full" style="width: ${percent}%"></div>
-                                    </div>
-                                </li>`;
-                            });
-                            historyContainer.innerHTML = historyHtml;
-                        }
-                    });
-                });
+                        return `
+                        <li>
+                            <div class="flex justify-between items-center text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 gap-2">
+                                <div class="flex items-center truncate max-w-[72%]">
+                                    ${typeBadge}
+                                    <span class="truncate">${escapeHtml(item.title)}</span>
+                                </div>
+                                <span class="${st.badge} px-2 py-0.5 rounded text-xs font-black shrink-0">${item.score}/${item.total} (${percent}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                                <div class="${st.bar} h-2.5 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        </li>`;
+                    }).join('');
+                }
+            })();
         });
 
         const logoutFunc = () => firebase.auth().signOut().then(() => window.location.href = "index.html");
@@ -795,7 +964,8 @@
 <!-- STENOGYM FLOATING ASSISTIVE WIDGET         -->
 <!-- ========================================== -->
 <style>
-    #stenoFabContainer { position: fixed; z-index: 9999; touch-action: none; user-select: none; }
+    #stenoFabContainer { position: fixed; z-index: 9999; touch-action: none; user-select: none; bottom: 26px; right: 20px; }
+    @media (max-width: 767px) { #stenoFabContainer { bottom: 84px !important; right: 16px !important; } }
     #stenoFabMain { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); cursor: grab; position: relative; z-index: 2; transition: transform 0.2s ease; }
     #stenoFabMain:active { cursor: grabbing; transform: scale(0.95); }
     
@@ -828,7 +998,7 @@
     }
 </style>
 
-<div id="stenoFabContainer" style="bottom: 30px; right: 20px;">
+<div id="stenoFabContainer">
     <!-- Hidden Menu -->
     <div id="stenoFabMenu">
         <!-- Telegram -->

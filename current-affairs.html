@@ -30,8 +30,17 @@
         }
     </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class' };</script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+        };
+    </script>
 
     <!-- Firebase Compat SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
@@ -41,7 +50,32 @@
     <!-- HEAVY ASSETS DEFERRED FOR MOBILE PERFORMANCE -->
     <script defer src="logo.js?v=2.1"></script>
 
+    <!-- BASELINE STRUCTURED DATA (Enhanced dynamically per deck by current-affairs.js) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "Daily Current Affairs 2026-2027 Live Desk | Stenogym",
+          "description": "100% Free Bilingual Daily Current Affairs flashcards, 2-minute audio briefs, Rapid Quizzes, Weekly Drills, 12-Category Monthly folders, and Special Boosters for SSC, IBPS & RRB.",
+          "url": "https://stenogym.com/current-affairs.html",
+          "inLanguage": ["en-IN", "hi-IN"],
+          "isPartOf": { "@type": "WebSite", "name": "Stenogym", "url": "https://stenogym.com/" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stenogym.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Current Affairs Desk", "item": "https://stenogym.com/current-affairs.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
         .perspective-1000 { perspective: 1000px; }
         .transform-style-3d { transform-style: preserve-3d; }
         .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -104,7 +138,7 @@
         .fab-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
         .fab-share { background-color: #25D366; }
 
-        /* CLS-Safe AdSense Containers (Zero Shift When Active, Compact When Empty) */
+        /* CLS-Safe AdSense Containers */
         .ad-slot-wrapper { width: 100%; overflow: hidden; text-align: center; }
         .ad-slot-wrapper[data-ad-active="true"] { min-height: 100px; margin: 16px 0; padding: 8px 0; border-radius: 1rem; background: rgba(148,163,184,0.06); }
     </style>
@@ -130,9 +164,9 @@
                 <span class="text-yellow-400">✏️</span> STENOGYM
             </a>
 
-            <div class="hidden lg:flex items-center gap-6 font-semibold text-sm">
+            <div class="hidden lg:flex items-center gap-5 font-semibold text-sm">
                 <div class="flex items-center gap-2">
-                    <button id="themeToggleBtn" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition shadow-inner focus:outline-none">
+                    <button id="themeToggleBtn" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 hover:text-white transition shadow-inner focus:outline-none">
                         <span id="themeIcon">🌙</span>
                     </button>
                     <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-inner text-xs font-bold">
@@ -142,7 +176,8 @@
                 </div>
 
                 <a href="index.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Home" data-hi="होम">Home</a>
-                <a href="current-affairs.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a>
+                <a href="current-affairs.html" class="text-cyan-300 hover:text-white transition font-black translation-el" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a>
+                <a href="/current-affairs-archive" class="text-emerald-300 hover:text-white transition font-bold translation-el" data-en="2026 Archive" data-hi="2026 आर्काइव">2026 Archive</a>
                 <a href="gk.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a>
 
                 <div class="relative group h-full flex items-center">
@@ -171,16 +206,17 @@
                     <button id="btnLangEnMob" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-indigo-600 text-white transition shadow-sm">EN</button>
                     <button id="btnLangHiMob" onclick="setLanguage('hi')" class="px-2 py-1 rounded-md text-slate-400 hover:text-white transition">HI</button>
                 </div>
-                <button id="mobileThemeToggleBtn" class="text-lg text-white opacity-85 focus:outline-none p-1">🌙</button>
-                <button id="mobileMenuBtn" class="text-white text-2xl focus:outline-none p-1.5">☰</button>
+                <button id="mobileThemeToggleBtn" aria-label="Toggle Dark Mode" class="text-lg text-amber-300 opacity-90 focus:outline-none p-1">🌙</button>
+                <button id="mobileMenuBtn" aria-label="Open Menu" class="text-white text-2xl focus:outline-none p-1.5">☰</button>
             </div>
         </div>
 
         <div id="mobileMenu" class="hidden lg:hidden bg-indigo-900 dark:bg-slate-900 border-b border-indigo-800 shadow-lg absolute w-full left-0 top-16">
             <div class="flex flex-col px-6 py-4 space-y-4 font-semibold text-sm">
                 <a href="index.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🏠 Home" data-hi="🏠 होम">🏠 Home</a>
-                <a href="current-affairs.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🗞️ Current Affairs" data-hi="🗞️ करंट अफेयर्स">🗞️ Current Affairs</a>
-                <a href="gk.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="📚 Static GK" data-hi="📚 स्टेटिक GK">📚 Static GK</a>
+                <a href="current-affairs.html" class="block text-cyan-300 font-black translation-el" data-en="🗞️ Current Affairs" data-hi="🗞️ करंट अफेयर्स">🗞️ Current Affairs</a>
+                <a href="/current-affairs-archive" class="block text-emerald-300 hover:text-white font-bold translation-el" data-en="📚 2026–27 Master Archive" data-hi="📚 2026–27 मास्टर आर्काइव">📚 2026–27 Master Archive</a>
+                <a href="gk.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="📖 Static GK" data-hi="📖 स्टेटिक GK">📖 Static GK</a>
 
                 <div>
                     <button id="mobileStenoToggle" class="flex justify-between w-full text-slate-300 hover:text-white font-bold transition">
@@ -206,17 +242,24 @@
         </div>
     </nav>
 
-    <!-- SLIM MOBILE HEADER + RESPONSIVE CATEGORY FILTER (DROPDOWN ON MOBILE, PILLS ON DESKTOP) -->
+    <!-- SLIM MOBILE HEADER + RESPONSIVE CATEGORY FILTER -->
     <header class="bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-6">
-            <div class="text-center max-w-3xl mx-auto">
-                <h1 class="text-xl md:text-3xl font-black text-white tracking-tight translation-el" data-en="The Daily News Desk" data-hi="दैनिक समाचार डेस्क">The Daily News Desk</h1>
-                <p class="hidden md:block text-slate-400 text-xs md:text-sm mt-1.5 translation-el" data-en="High-Yield Current Affairs curated for the 2026-2027 SSC, RRB &amp; Banking cycle." data-hi="2026-2027 SSC, RRB और बैंकिंग चक्र के लिए तैयार किए गए उच्च उपज वाले करेंट अफेयर्स।">High-Yield Current Affairs curated for the 2026-2027 SSC, RRB &amp; Banking cycle.</p>
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 max-w-5xl mx-auto">
+                <div class="text-center md:text-left">
+                    <h1 class="text-xl md:text-3xl font-black text-white tracking-tight translation-el" data-en="The Daily News Desk" data-hi="दैनिक समाचार डेस्क">The Daily News Desk</h1>
+                    <p class="hidden md:block text-slate-400 text-xs md:text-sm mt-1 translation-el" data-en="High-Yield Current Affairs curated for the 2026-2027 SSC, RRB &amp; Banking cycle." data-hi="2026-2027 SSC, RRB और बैंकिंग चक्र के लिए तैयार किए गए उच्च उपज वाले करेंट अफेयर्स।">High-Yield Current Affairs curated for the 2026-2027 SSC, RRB &amp; Banking cycle.</p>
+                </div>
+                <div class="flex justify-center md:justify-end">
+                    <a href="/current-affairs-archive" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-black transition whitespace-nowrap">
+                        <span>📚</span>
+                        <span class="translation-el" data-en="Browse 2026–27 Master Archive &rarr;" data-hi="2026–27 मास्टर आर्काइव देखें &rarr;">Browse 2026–27 Master Archive &rarr;</span>
+                    </a>
+                </div>
             </div>
 
-            <!-- Auto-hidden on Weekly / Monthly / Special shelf views where category filtering isn't needed -->
+            <!-- Auto-hidden on Weekly / Monthly / Special shelf views -->
             <div id="headerCategorySection" class="mt-2.5 md:mt-4">
-                <!-- MOBILE COMPACT DROPDOWN -->
                 <div class="md:hidden max-w-sm mx-auto">
                     <div class="relative">
                         <select id="mobileCategorySelect" aria-label="Filter News Category" class="w-full appearance-none bg-slate-800 border border-slate-700 text-white font-bold text-xs rounded-xl pl-3.5 pr-9 py-2.5 outline-none focus:border-indigo-500 shadow-sm">
@@ -232,7 +275,6 @@
                     </div>
                 </div>
 
-                <!-- DESKTOP PILLS BAR -->
                 <div class="hidden md:flex flex-wrap items-center justify-center gap-2 py-1 w-full" id="categoryPillContainer">
                     <button class="cat-pill active bg-indigo-600 text-white px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap shadow-md transition translation-el" data-cat="all" data-en="🌟 All News" data-hi="🌟 सभी समाचार">🌟 All News</button>
                     <button class="cat-pill bg-slate-800 text-slate-300 hover:bg-emerald-600 hover:text-white px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap transition translation-el" data-cat="Banking & Economy" data-en="🏦 Banking &amp; Economy" data-hi="🏦 बैंकिंग और अर्थव्यवस्था">🏦 Banking &amp; Economy</button>
@@ -246,12 +288,11 @@
         </div>
     </header>
 
-    <!-- ZEN-MODE SECONDARY NAVBAR (4-COLUMN ALWAYS-VISIBLE MOBILE GRID) -->
+    <!-- ZEN-MODE SECONDARY NAVBAR -->
     <div id="secondaryNavBar" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 sticky top-16 lg:top-20 z-40 shadow-sm border-b border-slate-200 dark:border-slate-700 transition-all duration-300 transform">
         <div class="max-w-7xl mx-auto px-3 md:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4">
 
             <div class="flex items-center gap-4 w-full lg:w-auto">
-                <!-- ALWAYS-VISIBLE 4-COLUMN GRID ON MOBILE, INLINE ON DESKTOP -->
                 <div class="grid grid-cols-4 lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 font-black w-full lg:w-auto">
                     <button id="tabDaily" title="View Daily News Feed" class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3.5 py-1.5 sm:py-2 bg-indigo-600 text-white rounded-lg shadow-sm transition text-[10px] sm:text-xs">
                         <span class="text-sm sm:text-xs leading-none">📅</span>
@@ -282,15 +323,12 @@
                 </div>
             </div>
 
-            <!-- DAILY TOOLBAR: NOTES | RAPID QUIZ + DATE PICKER + AUDIO + DAILY PDF -->
             <div id="dateControlBar" class="flex flex-wrap items-center justify-between lg:justify-end gap-2 w-full lg:w-auto">
-                <!-- DAILY NOTES / RAPID QUIZ SWITCHER (REPLACES CONFUSING FLIP ALL) -->
                 <div id="dailyModeToggleWrap" class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-black">
                     <button id="btnDailyModeNotes" onclick="setDailyMode('notes')" class="px-2.5 sm:px-3 py-1.5 bg-indigo-600 text-white rounded-lg shadow-xs transition translation-el" data-en="📖 Notes" data-hi="📖 नोट्स">📖 Notes</button>
                     <button id="btnDailyModeQuiz" onclick="setDailyMode('quiz')" class="px-2.5 sm:px-3 py-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition translation-el" data-en="⚡ Rapid Quiz" data-hi="⚡ रैपिड क्विज़">⚡ Rapid Quiz</button>
                 </div>
 
-                <!-- DATE SELECTOR -->
                 <div class="flex flex-col items-center">
                     <span id="displayDateBadge" class="hidden sm:block text-[9px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mb-0.5"></span>
                     <div class="flex items-center bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-900/60 rounded-xl px-1.5 py-1 shadow-xs" title="Select Date">
@@ -300,7 +338,6 @@
                     </div>
                 </div>
 
-                <!-- AUDIO + DAILY PDF -->
                 <div class="flex items-center gap-1.5">
                     <button id="btnAudioBrief" onclick="toggleAudioBrief()" title="Listen to 2-Minute Audio Brief" class="flex items-center gap-1 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[11px] font-black px-2.5 py-2 rounded-xl transition">
                         <span id="audioIcon">🎧</span> <span id="audioLabel" class="hidden sm:inline translation-el" data-en="2m Brief" data-hi="2 मिनट">2m Brief</span>
@@ -315,17 +352,19 @@
 
     <main class="flex-grow max-w-4xl mx-auto w-full px-3.5 md:px-6 py-4 md:py-7">
 
-        <!-- E-E-A-T EDITORIAL TRUST STRIP (2026 SEO & ADSENSE QUALITY SIGNAL) -->
+        <!-- E-E-A-T EDITORIAL TRUST STRIP -->
         <div class="mb-4 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shadow-xs">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-black">✅ <span class="translation-el" data-en="Stenogym Editorial Desk" data-hi="स्टेनोजिम संपादकीय डेस्क">Stenogym Editorial Desk</span></span>
                 <span class="text-slate-300 dark:text-slate-600">&bull;</span>
                 <span class="translation-el" data-en="Sources: PIB, RBI &amp; Official Ministry Releases" data-hi="स्रोत: PIB, RBI और आधिकारिक विज्ञप्तियाँ">Sources: PIB, RBI &amp; Official Ministry Releases</span>
             </div>
-            <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="text-[#0088cc] dark:text-sky-400 font-black hover:underline whitespace-nowrap">✈ Free Daily PDFs on Telegram &rarr;</a>
+            <div class="flex items-center gap-3">
+                <a href="/current-affairs-archive" class="text-indigo-600 dark:text-indigo-400 font-black hover:underline whitespace-nowrap">📚 Full 2026 Archive</a>
+                <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="text-[#0088cc] dark:text-sky-400 font-black hover:underline whitespace-nowrap">✈ Free Daily PDFs &rarr;</a>
+            </div>
         </div>
 
-        <!-- CLS-SAFE ADSENSE SLOT 1 (Activate by pasting <ins class="adsbygoogle"> & setting data-ad-active="true") -->
         <div id="adSlotCaTop" class="ad-slot-wrapper" data-ad-slot="ca-top" data-ad-active="false" aria-label="Advertisement"></div>
 
         <!-- SKELETON LOADER -->
@@ -337,7 +376,7 @@
             </div>
         </div>
 
-        <!-- DAILY RAPID QUIZ STATUS BAR (VISIBLE ONLY WHEN DAILY MODE == QUIZ) -->
+        <!-- DAILY RAPID QUIZ STATUS BAR -->
         <div id="dailyQuizStatusBar" class="hidden mb-4 bg-white dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 rounded-2xl px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-2">
             <div>
                 <span class="text-xs font-black text-indigo-700 dark:text-indigo-400 uppercase tracking-wider translation-el" data-en="⚡ Daily Rapid Quiz Mode" data-hi="⚡ दैनिक रैपिड क्विज़ मोड">⚡ Daily Rapid Quiz Mode</span>
@@ -351,10 +390,10 @@
             </div>
         </div>
 
-        <!-- 1. DAILY FEED VIEW (SUPPORTS BOTH NOTES + RAPID QUIZ) -->
+        <!-- 1. DAILY FEED VIEW -->
         <div id="dailyFeedView" class="space-y-5 hidden"></div>
 
-        <!-- 2. WEEKLY SPEED DRILLS VIEW (SLIM MOBILE BANNER) -->
+        <!-- 2. WEEKLY SPEED DRILLS VIEW -->
         <div id="weeklyDrillView" class="hidden space-y-5">
             <div class="bg-gradient-to-r from-indigo-900 to-slate-900 border border-indigo-800 rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-sm text-white flex flex-row md:flex-col items-center md:text-center gap-3 md:gap-2">
                 <div class="text-2xl md:text-4xl flex-shrink-0">⚡</div>
@@ -366,7 +405,7 @@
             <div id="weeklyShelfGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5"></div>
         </div>
 
-        <!-- 3. MONTHLY ARCHIVE VIEW (SLIM MOBILE BANNER + 2-LEVEL FOLDERS) -->
+        <!-- 3. MONTHLY ARCHIVE VIEW -->
         <div id="monthlyPdfView" class="hidden space-y-5">
             <div class="bg-gradient-to-r from-emerald-900 to-teal-950 border border-emerald-800 rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-sm text-white flex flex-row md:flex-col items-center md:text-center gap-3 md:gap-2">
                 <div class="text-2xl md:text-4xl flex-shrink-0">📥</div>
@@ -376,12 +415,10 @@
                 </div>
             </div>
 
-            <!-- LEVEL 1: MONTH FOLDERS -->
             <div id="monthlyFoldersOverview" class="space-y-6">
                 <div id="monthlyShelfGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5"></div>
             </div>
 
-            <!-- LEVEL 2: INSIDE AN OPEN MONTH FOLDER -->
             <div id="monthlyFolderDetailView" class="hidden space-y-5">
                 <div class="glass-card border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -393,7 +430,6 @@
                             <p id="monthlyFolderStats" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">0 Categories • 0 MCQs</p>
                         </div>
                     </div>
-                    <!-- AUTO-HIDDEN UNLESS FOLDER PDF LINK IS ATTACHED -->
                     <button id="btnDownloadFullMonthPdf" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
                         📥 Full Month Mega PDF
                     </button>
@@ -402,7 +438,7 @@
             </div>
         </div>
 
-        <!-- 4. SPECIAL TOPICS VIEW (SLIM MOBILE BANNER + GROUPED SHELVES) -->
+        <!-- 4. SPECIAL TOPICS VIEW -->
         <div id="specialTopicView" class="hidden space-y-5">
             <div class="bg-gradient-to-r from-violet-900 via-fuchsia-950 to-slate-900 border border-violet-800 rounded-2xl md:rounded-3xl p-3.5 md:p-6 shadow-sm text-white flex flex-row md:flex-col items-center md:text-center gap-3 md:gap-2">
                 <div class="text-2xl md:text-4xl flex-shrink-0">🎯</div>
@@ -416,7 +452,7 @@
             <div id="specialShelfGrid" class="space-y-7"></div>
         </div>
 
-        <!-- 5. COMPILATION WORKSPACE (FLIP & LEARN / RAPID QUIZ / QUIZ-ONLY) -->
+        <!-- 5. COMPILATION WORKSPACE -->
         <div id="compilationWorkspace" class="hidden space-y-5">
             <div id="compilationHeader" class="glass-card border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 md:p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3 sticky top-16 lg:top-20 z-30 transition-all duration-300 transform">
                 <button onclick="closeCompilation()" class="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold text-xs md:text-sm flex items-center gap-1 transition translation-el self-start md:self-auto" data-en="&larr; Back to Shelf" data-hi="&larr; वापस">
@@ -439,7 +475,6 @@
                     <button id="btnRetakeCompQuiz" onclick="retakeCompilationQuiz()" class="hidden bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 hover:bg-amber-200 text-xs font-black px-3 py-1.5 rounded-lg transition border border-amber-200 dark:border-amber-700 items-center gap-1">
                         🔄 Retake
                     </button>
-                    <!-- AUTO-HIDDEN WHENEVER NO PDF LINK IS ATTACHED -->
                     <button id="btnDownloadCompilation" class="hidden bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 text-xs font-black px-3.5 py-2 rounded-xl transition items-center gap-1.5">
                         📥 Download PDF
                     </button>
@@ -456,7 +491,6 @@
 
             <div id="compilationCardsContainer" class="space-y-5"></div>
 
-            <!-- DIRECT PAGE-NUMBER PAGINATION -->
             <div id="compilationPagination" class="hidden mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 flex flex-col items-center gap-2.5">
                 <div class="flex flex-wrap items-center justify-center gap-1.5 w-full">
                     <button onclick="changeCompPage(-1)" id="btnCompPrev" class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 font-black text-xs px-3.5 py-2 rounded-xl shadow-xs transition disabled:cursor-not-allowed">&larr; Prev</button>
@@ -470,17 +504,16 @@
         <!-- DYNAMIC EMPTY / SCHEDULED / ERROR STATE -->
         <div id="emptyFeedState" class="hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 md:p-12 text-center max-w-md mx-auto shadow-sm transition-all duration-300 mt-6"></div>
 
-        <!-- CLS-SAFE ADSENSE SLOT 2 -->
         <div id="adSlotCaBottom" class="ad-slot-wrapper mt-6" data-ad-slot="ca-bottom" data-ad-active="false" aria-label="Advertisement"></div>
 
-        <!-- CONTINUE REVISING & ECOSYSTEM BRIDGE (HIGHER SESSION DEPTH + CRAWLABLE SEO COPY) -->
+        <!-- CONTINUE REVISING & ECOSYSTEM BRIDGE -->
         <section class="mt-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3">
                 <div>
                     <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white translation-el" data-en="🚀 Continue Your Exam Revision (100% Free)" data-hi="🚀 अपनी परीक्षा तैयारी जारी रखें (100% मुफ़्त)">🚀 Continue Your Exam Revision (100% Free)</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">All online Current Affairs decks, Static GK vaults, and Steno Room tools stay free forever.</p>
                 </div>
-                <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="bg-[#0088cc] hover:bg-[#0077b5] text-white text-xs font-black px-4 py-2 rounded-xl shadow-xs transition text-center whitespace-nowrap">✈ Join Telegram (Free Daily PDFs)</a>
+                <a href="/current-affairs-archive" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-xs transition text-center whitespace-nowrap">📚 2026–27 Master Archive &rarr;</a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -502,10 +535,10 @@
                 </a>
             </div>
 
-            <!-- LIVE GUEST-VISIBLE FEATURED BOOKS & MOCK PASSES (POPULATED FROM FIRESTORE) -->
+            <!-- LIVE GUEST-VISIBLE FEATURED BOOKS & MOCK PASSES (AUTO-LOADED VIA REST ON INIT!) -->
             <div id="caLiveGearSection" class="pt-4 border-t border-slate-100 dark:border-slate-700 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-xs md:text-sm font-black text-slate-800 dark:text-white">⭐ Top Recommended Exam Books &amp; Mock Test Passes (Guest Access)</h3>
+                    <h3 class="text-xs md:text-sm font-black text-slate-800 dark:text-white">⭐ Top Recommended Exam Books &amp; Mock Test Passes</h3>
                     <a href="gear.html" class="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">Browse All &rarr;</a>
                 </div>
                 <div id="caLiveGearGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -576,7 +609,7 @@
                 </div>
             </div>
             <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">The Platform</h4><ul class="space-y-3 text-sm font-medium"><li><a href="app.html" class="hover:text-cyan-400 transition">Steno Room</a></li><li><a href="generator.html" class="hover:text-cyan-400 transition">AI Dictation Studio</a></li><li><a href="scanner.html" class="hover:text-cyan-400 transition">Live Document Scanner</a></li><li><a href="login.html" class="hover:text-cyan-400 transition">Student Login</a></li></ul></div>
-            <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4><ul class="space-y-3 text-sm font-medium"><li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li><li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li><li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li><li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span>Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li></ul></div>
+            <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4><ul class="space-y-3 text-sm font-medium"><li><a href="/current-affairs-archive" class="text-cyan-400 font-bold hover:underline">2026–27 Master CA Archive</a></li><li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li><li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li><li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li><li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span>Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li></ul></div>
             <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Company &amp; Legal</h4><ul class="space-y-3 text-sm font-medium"><li><a href="about.html" class="hover:text-cyan-400 transition">About Us</a></li><li><a href="contact.html" class="hover:text-cyan-400 transition">Contact Support</a></li><li><a href="privacy.html" class="hover:text-cyan-400 transition">Privacy Policy</a></li><li><a href="terms.html" class="hover:text-cyan-400 transition">Terms of Service</a></li></ul></div>
         </div>
         <div class="max-w-7xl mx-auto px-6 mt-12 pt-6 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
@@ -599,7 +632,7 @@
         <div id="stenoFabMain"><span class="wiggle-pencil">✏️</span></div>
     </div>
 
-    <!-- DEDICATED CURRENT AFFAIRS ENGINE -->
-    <script src="current-affairs.js?v=5.1"></script>
+    <!-- DEDICATED CURRENT AFFAIRS ENGINE (v5.2) -->
+    <script src="current-affairs.js?v=5.2"></script>
 </body>
 </html>

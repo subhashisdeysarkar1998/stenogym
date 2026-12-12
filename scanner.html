@@ -15,11 +15,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { darkMode: 'class' }
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
+        };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Tesseract.js v5 is lazy-loaded on demand when a user uploads or scans an image -->
     
     <!-- Modern Firebase v10 Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
@@ -94,7 +101,6 @@
     <script defer src="site-config.js?v=1.0"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col transition-colors duration-300 pt-20">
-    <h1 class="sr-only">Print-to-Audio Steno Scanner</h1>
 
     <!-- Tier 1: Global Navbar -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-indigo-950 border-b border-white/10 shadow-sm transition-all duration-300 h-20">
@@ -117,6 +123,7 @@
                 <div class="hidden lg:flex items-center gap-6">
                     <a href="index.html" class="text-slate-300 hover:text-white transition">Home</a>
                     <a href="current-affairs.html" class="text-slate-300 hover:text-white transition">Current Affairs</a>
+                    <a href="/current-affairs-archive" class="text-emerald-300 hover:text-white transition font-bold">2026 Archive</a>
                     <a href="gk.html" class="text-slate-300 hover:text-white transition">Static GK</a>
                     <a href="blog.html" class="text-slate-300 hover:text-white transition">Blog</a>
                     <a href="gear.html" class="text-amber-300 hover:text-amber-200 transition font-bold">🛒 Books &amp; Gear</a>
@@ -133,6 +140,7 @@
         <div id="mobileDrawer" class="hidden lg:hidden absolute top-20 left-0 w-full bg-indigo-900 border-b border-indigo-800 px-4 py-4 space-y-3 font-bold text-sm shadow-inner z-50">
             <a href="index.html" class="block text-slate-300 hover:text-white">🏠 Home</a>
             <a href="current-affairs.html" class="block text-slate-300 hover:text-white">🗞️ Current Affairs</a>
+            <a href="/current-affairs-archive" class="block text-emerald-300 hover:text-white">📁 2026–27 Master Archive</a>
             <a href="gk.html" class="block text-slate-300 hover:text-white">📚 Static GK</a>
             <a href="blog.html" class="block text-slate-300 hover:text-white">✍️ Blog & Guides</a>
             <a href="gear.html" class="block text-amber-300 hover:text-white font-bold">🛒 Books &amp; Gear</a>
@@ -210,9 +218,12 @@
     <main class="flex-grow max-w-5xl mx-auto w-full p-4 flex flex-col gap-6 mt-4">
         
         <div id="scanStudioBox" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm transition-colors duration-300">
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                <span class="text-fuchsia-600 dark:text-fuchsia-400">📷</span> Scan & Dictate Studio
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+                    <span class="text-fuchsia-600 dark:text-fuchsia-400">📷</span> Print-to-Audio OCR Dictation Studio
+                </h1>
+                <span class="px-2.5 py-1 rounded-full bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300 text-[10px] font-black uppercase tracking-wider">100% On-Device OCR</span>
+            </div>
             <p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Upload a photo of any printed English shorthand magazine, newspaper, or cropped paragraph. Use the preview controls below to ensure the text is upright before scanning!</p>
             
             <div class="flex flex-col md:flex-row gap-4 mb-6">
@@ -356,13 +367,31 @@
                 <div id="transcriptOutput" class="p-6 bg-[#FCFBF7] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-lg font-serif leading-relaxed shadow-inner text-slate-800 dark:text-slate-300 transition-colors"></div>
             </div>
         </div>
+
+        <!-- 3-Step Print-to-Audio How-To Guide (Matches HowTo Schema) -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">📖 How to Convert Any Book or Editorial Into Shorthand Audio</h2>
+                <a href="app.html" class="text-xs font-black text-fuchsia-600 dark:text-fuchsia-400 hover:underline">Try Preset Library &rarr;</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/30 border border-fuchsia-100 dark:border-fuchsia-900/60">
+                    <div class="font-black text-fuchsia-800 dark:text-fuchsia-300 mb-1">1. Capture or Upload Page</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Snap a clear, well-lit photo of a printed Kailash Chandra magazine, newspaper editorial, or court judgment. Use Rotate 90° if sideways.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60">
+                    <div class="font-black text-indigo-800 dark:text-indigo-300 mb-1">2. Verify Extracted Text</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Our private browser OCR strips line numbers and stray symbols automatically. Review and tweak any words before locking in your track.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/60">
+                    <div class="font-black text-emerald-800 dark:text-emerald-300 mb-1">3. Dictate &amp; Grade Mistakes</div>
+                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">Choose 50–120 WPM and your preferred accent, write your shorthand notes, transcribe on the canvas, and get instant SSC mistake grading.</p>
+                </div>
+            </div>
+        </section>
     </main>
     
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
+    <script>
         const firebaseConfig = {
             apiKey: "AIzaSyCilbp4K3EXNZbG2a4R-CeZQk7ijtqQh10",
             authDomain: "stenogym.firebaseapp.com",
@@ -376,6 +405,23 @@
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
+        try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
+
+        // Lazy-load Tesseract.js v5 only when needed (cuts initial page weight dramatically)
+        let tesseractLoadPromise = null;
+        function ensureTesseractLoaded() {
+            if (typeof window.Tesseract !== "undefined") return Promise.resolve(window.Tesseract);
+            if (tesseractLoadPromise) return tesseractLoadPromise;
+            tesseractLoadPromise = new Promise((resolve, reject) => {
+                const s = document.createElement("script");
+                s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+                s.async = true;
+                s.onload = () => (typeof window.Tesseract !== "undefined" ? resolve(window.Tesseract) : reject(new Error("OCR library unavailable")));
+                s.onerror = () => { tesseractLoadPromise = null; reject(new Error("Failed to download OCR engine. Check your internet connection.")); };
+                document.head.appendChild(s);
+            });
+            return tesseractLoadPromise;
+        }
 
         let activeUser = null;
         let dailyScanCount = 0;
@@ -530,6 +576,7 @@
         window.speechSynthesis.onvoiceschanged = loadVoices;
 
         ocrInput.addEventListener('change', (e) => {
+            ensureTesseractLoaded().catch(() => {});
             const file = e.target.files[0]; 
             if(!file) return;
 
@@ -601,11 +648,21 @@
             ctx.restore();
         }
 
-        btnStartScan.addEventListener('click', () => {
-            ocrStatusMsg.textContent = "Reading document text... Please wait.";
+        btnStartScan.addEventListener('click', async () => {
+            ocrStatusMsg.textContent = "Loading OCR engine & reading text... Please wait.";
             ocrStatusMsg.className = "text-xs font-bold text-orange-500 animate-pulse";
             btnStartScan.disabled = true;
 
+            try {
+                await ensureTesseractLoaded();
+            } catch (loadErr) {
+                ocrStatusMsg.textContent = loadErr.message || "Could not load OCR engine.";
+                ocrStatusMsg.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+                btnStartScan.disabled = false;
+                return;
+            }
+
+            ocrStatusMsg.textContent = "Reading document text... Please wait.";
             Tesseract.recognize(previewCanvas.toDataURL('image/jpeg'), 'eng').then(async ({ data: { text } }) => {
                 
                 let clean = text
@@ -1247,7 +1304,7 @@
                 </div>
             </div>
             <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">The Platform</h4><ul class="space-y-3 text-sm font-medium"><li><a href="app.html" class="hover:text-cyan-400 transition">Steno Room</a></li><li><a href="generator.html" class="hover:text-cyan-400 transition">AI Dictation Studio</a></li><li><a href="scanner.html" class="hover:text-cyan-400 transition">Live Document Scanner</a></li><li><a href="login.html" class="hover:text-cyan-400 transition">Student Login</a></li></ul></div>
-            <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4><ul class="space-y-3 text-sm font-medium"><li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li><li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li><li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li><li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span>Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li></ul></div>
+            <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Resources</h4><ul class="space-y-3 text-sm font-medium"><li><a href="/current-affairs-archive" class="text-cyan-400 font-bold hover:underline">2026–27 Master CA Archive</a></li><li><a href="blog.html" class="hover:text-cyan-400 transition">The Stenogym Blog</a></li><li><a href="current-affairs.html" class="hover:text-cyan-400 transition">Current Affairs</a></li><li><a href="gk.html" class="hover:text-cyan-400 transition">Static GK</a></li><li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span>Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li></ul></div>
             <div><h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5">Company & Legal</h4><ul class="space-y-3 text-sm font-medium"><li><a href="about.html" class="hover:text-cyan-400 transition">About Us</a></li><li><a href="contact.html" class="hover:text-cyan-400 transition">Contact Support</a></li><li><a href="privacy.html" class="hover:text-cyan-400 transition">Privacy Policy</a></li><li><a href="terms.html" class="hover:text-cyan-400 transition">Terms of Service</a></li></ul></div>
         </div>
         <div class="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">

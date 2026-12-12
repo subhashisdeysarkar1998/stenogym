@@ -1,4 +1,4 @@
-// STENOGYM CURRENT AFFAIRS DESK ENGINE (v5.1 — Haptics/Audio, Calendar Sort, Print Footer & Live Gear) — SEO, Vector PDF, ₹21 Bundle & GA4 Ready)
+// STENOGYM CURRENT AFFAIRS DESK ENGINE (v5.2 — Fixed Initial Gear/Sound Hydration, 5m Session Cache, Accurate Daily Quiz Tracking, 1-Click Coupon Copy)
 // ==========================================
 
 // ==========================================
@@ -75,10 +75,29 @@ if (!isMobileDevice) {
 }
 
 // ==========================================
-// 3. FIREBASE INIT (LONG POLLING + REST)
+// 3. FIREBASE INIT (LONG POLLING + REST + 5m CACHE)
 // ==========================================
 const FIREBASE_PROJECT_ID = "stenogym";
 const FIRESTORE_REST_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+const CA_SESSION_TTL = 5 * 60 * 1000;
+
+function readSessionCache(key) {
+    try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.ts > CA_SESSION_TTL) return null;
+        return parsed.data;
+    } catch (e) {
+        return null;
+    }
+}
+
+function writeSessionCache(key, data) {
+    try {
+        sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+    } catch (e) {}
+}
 
 const firebaseConfig = {
     apiKey: "AIzaSyCilbp4K3EXNZbG2a4R-CeZQk7ijtqQh10",
@@ -91,7 +110,6 @@ if (!firebase.apps.length) {
 }
 
 const db = firebase.firestore();
-// Force HTTP Long Polling so Edge/ISP clients never get stuck offline during bookmark sync
 try {
     db.settings({ experimentalForceLongPolling: true });
 } catch (e) {}
@@ -128,7 +146,6 @@ firebase.auth().onAuthStateChanged((user) => {
         const wm = document.getElementById("forensicWatermark");
         if (wm) wm.innerHTML = Array(30).fill(`<span>${escapeHtml(user.email)}</span>`).join("");
 
-        // Multi-device bookmark cloud sync
         const localBookmarks = JSON.parse(localStorage.getItem("stenoBookmarks") || "[]");
         const userRef = db.collection("users").doc(user.uid);
 
@@ -156,8 +173,6 @@ firebase.auth().onAuthStateChanged((user) => {
         if (wm) wm.innerHTML = "";
     }
 });
-
-// Web text selection & right-click stay open for student convenience; watermarking lives inside PDFs.
 
 window.addEventListener("keydown", (e) => {
     if (["input", "textarea", "select"].includes(document.activeElement?.tagName?.toLowerCase())) return;
@@ -191,7 +206,6 @@ window.triggerTelegramDownload = function (e, type = "daily", urlEn = null, urlH
     if (e) e.preventDefault();
     const targetUrl = currentLang === "hi" ? urlHi || urlEn : urlEn || urlHi;
 
-    // Paid ₹21 bundle checkout links open directly without showing Telegram gate
     if (type === "compilation" && isDirectCheckoutUrl(targetUrl)) {
         if (typeof window.trackStenoEvent === "function") {
             window.trackStenoEvent("bundle_21_click", { deck_title: deckTitle || currentCompId || "bundle", checkout_url: targetUrl });
@@ -470,14 +484,12 @@ window.toggleQuizSound = function () {
 };
 
 function playQuizFeedback(isCorrect) {
-    // 1. Subtle Android haptic vibration (always light, non-intrusive)
     try {
         if (navigator.vibrate) {
             navigator.vibrate(isCorrect ? [18, 30, 18] : [38]);
         }
     } catch (e) {}
 
-    // 2. Crisp Web Audio chime (respects Mute toggle)
     if (!quizSoundEnabled) return;
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -493,8 +505,8 @@ function playQuizFeedback(isCorrect) {
 
         if (isCorrect) {
             osc.type = "sine";
-            osc.frequency.setValueAtTime(523.25, now); // C5
-            osc.frequency.setValueAtTime(659.25, now + 0.085); // E5
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.085);
             gain.gain.setValueAtTime(0.085, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
             osc.start(now);
@@ -534,7 +546,6 @@ window.shareQuizScore = async function (mode) {
     } catch (e) {}
 };
 
-// Strict Calendar Chronological Parser (prevents edited old months/weeks from jumping to top!)
 const MONTH_NAME_MAP = {
     jan: 1, january: 1,
     feb: 2, february: 2,
@@ -552,12 +563,10 @@ const MONTH_NAME_MAP = {
 
 function parseCalendarSortScore(rawText) {
     const s = String(rawText || "").toLowerCase();
-    // 1. Exact ISO date YYYY-MM-DD
     const iso = s.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
     if (iso) {
         return parseInt(iso[1], 10) * 10000 + parseInt(iso[2], 10) * 100 + parseInt(iso[3], 10);
     }
-    // 2. Year + latest Month mentioned (e.g., "May–June 2026" -> 20260600, "Nov Week 3 2026" -> 20261103)
     const yearMatches = s.match(/\b(20\d{2})\b/g);
     const year = yearMatches ? Math.max(...yearMatches.map((y) => parseInt(y, 10))) : 0;
 
@@ -569,7 +578,6 @@ function parseCalendarSortScore(rawText) {
         }
     });
 
-    // Optional week or day number (e.g. "Week 3" -> 3, "16-22 Nov" -> 22)
     let subDay = 0;
     const wk = s.match(/week\s*[-#]?\s*([1-5])/i);
     if (wk) subDay = parseInt(wk[1], 10);
@@ -587,15 +595,39 @@ function parseCalendarSortScore(rawText) {
     return 0;
 }
 
+function extractGearCoupon(p) {
+    const m = `${p.badge || ""} ${p.note || ""}`.match(/(?:code|coupon)\s*[:\-]?\s*([A-Z0-9]{4,16})\b/i);
+    return m ? m[1].toUpperCase() : "";
+}
+
+window.copyCaGearCode = async function (e, code) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(code);
+    } catch (err) {}
+    if (typeof window.showStenoToast === "function") {
+        window.showStenoToast(`Copied "${code}" — paste at checkout!`);
+    } else {
+        alert(`Copied "${code}"!`);
+    }
+};
+
 async function hydrateCaFeaturedGear() {
     const grid = document.getElementById("caLiveGearGrid");
     if (!grid) return;
     try {
-        const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`);
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!Array.isArray(json.documents) || json.documents.length === 0) return;
-        const items = json.documents.map((doc) => formatRestDocument(doc)).filter((p) => p && p.name);
+        let items = readSessionCache("sg_ca_gear_v1");
+        if (!items) {
+            const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`);
+            if (!res.ok) return;
+            const json = await res.json();
+            if (!Array.isArray(json.documents) || json.documents.length === 0) return;
+            items = json.documents.map((doc) => formatRestDocument(doc)).filter((p) => p && p.name);
+            writeSessionCache("sg_ca_gear_v1", items);
+        }
         const featured = items.filter((p) => p.featured);
         const picks = (featured.length >= 2 ? featured : items).slice(0, 3);
         if (picks.length === 0) return;
@@ -604,11 +636,12 @@ async function hydrateCaFeaturedGear() {
             .map((p) => {
                 const isMock = /mock/i.test(p.category || "");
                 const safeUrl = /^https?:\/\//i.test(p.link || "") ? p.link : "gear.html";
-                return `<a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="p-3.5 rounded-2xl ${
+                const code = extractGearCoupon(p);
+                return `<div class="p-3.5 rounded-2xl ${
                     isMock
                         ? "bg-amber-50/70 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
                         : "bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700"
-                } border hover:border-indigo-400 transition flex flex-col justify-between gap-2">
+                } border hover:border-indigo-400 transition flex flex-col justify-between gap-2.5">
                     <div>
                         <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${
                             isMock ? "bg-amber-500 text-slate-950" : "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
@@ -616,13 +649,15 @@ async function hydrateCaFeaturedGear() {
                         <div class="font-black text-slate-900 dark:text-white line-clamp-2">${escapeHtml(p.name)}</div>
                         ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.note)}</p>` : ""}
                     </div>
-                    <div class="text-[11px] font-black text-indigo-600 dark:text-indigo-400">${isMock ? "View Pass & Offer" : "Check Latest Price"} &rarr;</div>
-                </a>`;
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${code ? `<button type="button" onclick="copyCaGearCode(event, '${escapeJsStr(code)}')" class="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-dashed border-teal-400 text-teal-800 dark:text-teal-200 text-[10px] font-black hover:bg-teal-100 transition">📋 ${escapeHtml(code)}</button>` : ""}
+                        <a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline">${isMock ? "View Pass & Offer" : "Check Latest Price"} &rarr;</a>
+                    </div>
+                </div>`;
             })
             .join("");
     } catch (e) {}
 }
-
 
 // ==========================================
 // 7. STUDY STREAK, DATE & AUDIO BRIEF
@@ -630,13 +665,14 @@ async function hydrateCaFeaturedGear() {
 let selectedDateStr = urlParams.get("date") || getISTDateString();
 let allArticlesCache = [];
 let activeCategoryFilter = "all";
-let dailyMode = "notes"; // 'notes' | 'quiz'
+let dailyMode = "notes";
 let readArticlesSet = new Set();
 
 const dateInput = document.getElementById("selectedDateInput");
 if (dateInput) dateInput.value = selectedDateStr;
 
-window.updateLocalStudyTracker = function (isDailyMcq = false) {
+// Fixed: tracks both correct AND attempted counts accurately for dashboard.html
+window.updateLocalStudyTracker = function (isDailyMcq = false, isCorrect = false) {
     const todayIST = getISTDateObj();
     const todayStr = getISTDateString(todayIST);
     const lastStudyDate = localStorage.getItem("lastStudyDate");
@@ -656,7 +692,8 @@ window.updateLocalStudyTracker = function (isDailyMcq = false) {
 
     if (isDailyMcq) {
         const dailyProg = JSON.parse(localStorage.getItem("quiz_prog_daily") || '{"correct":0,"attempted":0,"answers":{},"lastUpdated":0}');
-        dailyProg.attempted++;
+        dailyProg.attempted = (Number(dailyProg.attempted) || 0) + 1;
+        if (isCorrect) dailyProg.correct = (Number(dailyProg.correct) || 0) + 1;
         dailyProg.lastUpdated = Date.now();
         localStorage.setItem("quiz_prog_daily", JSON.stringify(dailyProg));
     }
@@ -826,7 +863,6 @@ function setCadence(activeTab, viewElement, cadenceVal, updateHistory = true) {
     const pw = document.getElementById("progressWidget");
     if (pw) pw.style.display = isDaily ? "" : "none";
 
-    // Auto-hide category filters on Weekly / Monthly / Special shelf views
     setHeaderCategoryVisibility(isDaily);
     sessionStorage.setItem("lastActiveTab", cadenceVal);
 
@@ -993,7 +1029,6 @@ async function loadNewsForDate(dateStr) {
         const snapshot = await fetchDailyNews(dateStr);
         const rawArticles = !snapshot.empty && snapshot.docs ? snapshot.docs.map((d) => d.data()) : [];
 
-        // Enforce 6:00 AM IST Schedule Lock
         const nowMs = Date.now();
         const scheduledFutureArticles = rawArticles.filter((item) => {
             if (!item.publishAt) return false;
@@ -1159,7 +1194,6 @@ function renderDailyRapidQuiz() {
 
     feedContainer.innerHTML = html;
 
-    // Restore saved answers for this date
     filtered.forEach((card, idx) => {
         const docId = card.id ? `daily_news_${card.id}` : `daily_news_temp-${idx}`;
         const pastAns = saved.answers?.[docId];
@@ -1175,10 +1209,11 @@ window.handleDailyRapidAnswer = function (e, docId, uiIdx, selIdx, corIdx, encod
     const btns = document.querySelectorAll(`.daily-q-opt-${uiIdx}`);
     if (!btns.length || btns[0].disabled) return;
 
+    const isRight = selIdx === corIdx;
     const saved = JSON.parse(localStorage.getItem(getDailyQuizStorageKey()) || '{"correct":0,"attempted":0,"answers":{}}');
     if (saved.answers[docId] === undefined) {
         saved.attempted++;
-        if (selIdx === corIdx) saved.correct++;
+        if (isRight) saved.correct++;
         saved.answers[docId] = selIdx;
         saved.lastUpdated = Date.now();
         localStorage.setItem(getDailyQuizStorageKey(), JSON.stringify(saved));
@@ -1186,8 +1221,8 @@ window.handleDailyRapidAnswer = function (e, docId, uiIdx, selIdx, corIdx, encod
 
     const scoreBadge = document.getElementById("dailyQuizScoreBadge");
     if (scoreBadge) scoreBadge.textContent = `Score: ${saved.correct}/${saved.attempted}`;
-    playQuizFeedback(selIdx === corIdx);
-    updateLocalStudyTracker(true);
+    playQuizFeedback(isRight);
+    updateLocalStudyTracker(true, isRight);
     restoreDailyRapidAnswerUI(uiIdx, selIdx, corIdx, encodedExp);
     if (typeof window.trackStenoEvent === "function" && saved.attempted === allArticlesCache.length) {
         window.trackStenoEvent("quiz_completed", { quiz_type: "daily_rapid", date: selectedDateStr, score: saved.correct, total: saved.attempted });
@@ -1392,9 +1427,10 @@ window.handleOptionSelect = function (e, docId, uiIdx, selIdx, corIdx, encodedEx
     const incorrectText = currentLang === "hi" ? "❌ गलत" : "❌ Incorrect";
     const expCorrectPrefix = currentLang === "hi" ? "शानदार!" : "Excellent!";
     const expIncorrectPrefix = currentLang === "hi" ? "गलत।" : "Incorrect.";
+    const isRight = selIdx === corIdx;
 
-    playQuizFeedback(selIdx === corIdx);
-    if (selIdx === corIdx) {
+    playQuizFeedback(isRight);
+    if (isRight) {
         buttons[selIdx].classList.remove("opacity-50");
         buttons[selIdx].classList.replace("border-slate-100", "border-emerald-500");
         buttons[selIdx].classList.replace("dark:border-slate-600", "dark:border-emerald-500");
@@ -1419,7 +1455,7 @@ window.handleOptionSelect = function (e, docId, uiIdx, selIdx, corIdx, encodedEx
         feedbackText.innerHTML = `<strong class="text-rose-700 dark:text-rose-400 block mb-1">${expIncorrectPrefix}</strong> ${formatUIText(decodeURIComponent(encodedExp))}`;
     }
 
-    updateLocalStudyTracker(true);
+    updateLocalStudyTracker(true, isRight);
     const btnTryAgain = document.getElementById(`btnTryAgain-${uiIdx}`);
     if (btnTryAgain) {
         btnTryAgain.classList.remove("hidden");
@@ -1448,7 +1484,7 @@ window.resetQuiz = function (uiIdx) {
 };
 
 // ==========================================
-// 12. CRISP VECTOR DAILY PDF STUDIO (ZERO RAM CRASH + 4-PLATFORM LINKS)
+// 12. CRISP VECTOR DAILY PDF STUDIO
 // ==========================================
 window.generateDailyPDF = function () {
     if (allArticlesCache.length === 0) return alert("No news available to generate PDF.");
@@ -1683,7 +1719,7 @@ window.generateDailyPDF = function () {
 };
 
 // ==========================================
-// 13. COMPILATIONS SHELF (AUTO-HIDE EMPTY PDF BUTTONS)
+// 13. COMPILATIONS SHELF (REST + 5m CACHE)
 // ==========================================
 let allDrillsSummaryCache = null;
 let compilationsData = {};
@@ -1696,6 +1732,13 @@ let currentCompId = null;
 
 async function fetchAllDrillsSummary(forceRefresh = false) {
     if (allDrillsSummaryCache && !forceRefresh) return allDrillsSummaryCache;
+    if (!forceRefresh) {
+        const cached = readSessionCache("sg_ca_drills_summary_v1");
+        if (Array.isArray(cached) && cached.length > 0) {
+            allDrillsSummaryCache = cached;
+            return cached;
+        }
+    }
     const url = `${FIRESTORE_REST_BASE}:runQuery`;
     const payload = {
         structuredQuery: {
@@ -1758,6 +1801,7 @@ async function fetchAllDrillsSummary(forceRefresh = false) {
         });
     }
     allDrillsSummaryCache = editions;
+    writeSessionCache("sg_ca_drills_summary_v1", editions);
     return editions;
 }
 
@@ -2204,7 +2248,6 @@ async function loadAndRenderBundle(compId, bkmkParam = null) {
 
         workingCompilationCards = d.cards.map((c, i) => ({ id: `${compId}_${i}`, ...c }));
 
-        // Show header category filter only if the deck actually spans multiple categories
         const uniqueCats = new Set(workingCompilationCards.map((c) => c.category).filter(Boolean));
         setHeaderCategoryVisibility(uniqueCats.size > 1);
 
@@ -2255,7 +2298,6 @@ async function loadAndRenderBundle(compId, bkmkParam = null) {
             quizOnlyBadge.classList.remove("flex");
         }
 
-        // AUTO-HIDE PDF BUTTON IN WORKSPACE HEADER WHEN NO LINK IS ATTACHED
         const dlBtn = document.getElementById("btnDownloadCompilation");
         if (dlBtn) {
             if (pdfEn || pdfHi) {
@@ -2629,7 +2671,7 @@ window.handleCompFlipAnswer = function (e, cardId, uiIdx, selIdx, corIdx, encode
         feedbackText.innerHTML = `<strong class="text-rose-700 dark:text-rose-400 block mb-1">${expIncorrectPrefix}</strong> ${formatUIText(decodeURIComponent(encodedExp))}`;
     }
 
-    updateLocalStudyTracker(false);
+    updateLocalStudyTracker(false, false);
     const btnTryAgain = document.getElementById(`btnTryAgainComp-${uiIdx}`);
     if (btnTryAgain) {
         btnTryAgain.classList.remove("hidden");
@@ -2669,7 +2711,7 @@ window.handleCompQuizAnswer = function (e, cardId, uiIdx, selIdx, corIdx, encode
 
     document.getElementById("compilationScoreBadge").textContent = `Score: ${saved.correct}/${saved.attempted}`;
     playQuizFeedback(selIdx === corIdx);
-    updateLocalStudyTracker(false);
+    updateLocalStudyTracker(false, false);
     restoreCompQuizAnswerUI(uiIdx, selIdx, corIdx, encodedExp);
     if (typeof window.trackStenoEvent === "function" && saved.attempted > 0 && (saved.attempted % 10 === 0 || saved.attempted === workingCompilationCards.length)) {
         window.trackStenoEvent("quiz_completed", { quiz_type: "compilation", comp_id: currentCompId, score: saved.correct, total: saved.attempted });
@@ -2837,7 +2879,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // 4. Initial Language UI State
+    // 4. Initial Language UI State + Sound Sync + Featured Gear Hydration (FIXED!)
     const btnsEn = [document.getElementById("btnLangEn"), document.getElementById("btnLangEnMob")];
     const btnsHi = [document.getElementById("btnLangHi"), document.getElementById("btnLangHiMob")];
     if (currentLang === "hi") {
@@ -2855,6 +2897,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
     applyStaticTranslations();
+    syncQuizSoundButtons();
+    hydrateCaFeaturedGear();
 
     // 5. Smart Deep-Link & REST Bookmark Router
     const bkmkParam = urlParams.get("bookmark");
@@ -2915,4 +2959,3 @@ document.addEventListener("DOMContentLoaded", async () => {
         setCadence(tabDaily, dailyFeedView, "daily", false);
     }
 });
-    
