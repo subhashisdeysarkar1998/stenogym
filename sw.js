@@ -1,5 +1,5 @@
 // Stenogym Lightweight PWA Service Worker (Network-First, Zero Stale Data)
-const CACHE_NAME = "stenogym-shell-v1";
+const CACHE_NAME = "stenogym-shell-v2";
 const SHELL_ASSETS = [
     "/",
     "/index.html",
@@ -29,10 +29,16 @@ self.addEventListener("fetch", (event) => {
     if (req.method !== "GET") return;
     const url = new URL(req.url);
 
-    // Never intercept Firestore, Firebase Auth, AdSense, Analytics, or Admin endpoints
+    // Never intercept Firestore, Firebase Auth, AdSense, Analytics, Admin, or SSR SEO routes
     if (
         url.origin !== self.location.origin ||
         url.pathname.startsWith("/api/") ||
+        url.pathname.startsWith("/.netlify/") ||
+        url.pathname.startsWith("/topics/") ||
+        url.pathname.startsWith("/daily/") ||
+        url.pathname.startsWith("/blog/") ||
+        url.pathname === "/current-affairs-archive" ||
+        url.pathname === "/sitemap.xml" ||
         url.pathname.includes("admin")
     ) {
         return;

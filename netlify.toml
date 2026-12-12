@@ -2,12 +2,22 @@
   publish = "."
   functions = "netlify/functions"
 
-# 100% Automatic Dynamic Sitemap & Crawlable SEO Topic / Daily Routes
-# force = true on /sitemap.xml ensures dynamic sitemap always wins even if an old static sitemap.xml remains
+# 100% Automatic Dynamic Sitemap & Crawlable SEO Hub / Topic / Daily / Blog Routes
 [[redirects]]
   from = "/sitemap.xml"
   to = "/.netlify/functions/sitemap"
   status = 200
+  force = true
+
+[[redirects]]
+  from = "/current-affairs-archive"
+  to = "/.netlify/functions/ca-hub"
+  status = 200
+
+[[redirects]]
+  from = "/current-affairs-2026"
+  to = "/current-affairs-archive"
+  status = 301
   force = true
 
 [[redirects]]
@@ -18,6 +28,11 @@
 [[redirects]]
   from = "/daily/*"
   to = "/.netlify/functions/seo-topic"
+  status = 200
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/.netlify/functions/seo-blog"
   status = 200
 
 # Security & Core Web Vitals Caching Headers

@@ -1,7 +1,6 @@
 // netlify/functions/sitemap.mjs
 // 100% Automatic Dynamic Sitemap for stenogym.com
-// Combines Core Hub Pages + Every Monthly/Special/Weekly /topics/:slug + Recent 14 /daily/YYYY-MM-DD pages
-// Cached across all Netlify edge nodes via durable cache (6h fresh + 12h SWR)
+// Includes: Core Pages + /current-affairs-archive (1.0) + All /topics/:slug + 60 Days /daily/YYYY-MM-DD + All /blog/:id
 
 const PROJECT_ID = "stenogym";
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -35,50 +34,76 @@ export default async (req) => {
     }
 
     const today = getISTDateString(0);
+    const cutoff60 = getISTDateString(-60);
+    const sevenDaysAgo = getISTDateString(-7);
+
     const nodes = [
         urlNode(`${SITE_URL}/`, today, "daily", "1.0"),
-        urlNode(`${SITE_URL}/current-affairs.html`, today, "daily", "1.0"),
+        urlNode(`${SITE_URL}/current-affairs-archive`, today, "daily", "1.0"),
+        urlNode(`${SITE_URL}/current-affairs.html`, today, "daily", "0.95"),
         urlNode(`${SITE_URL}/gk.html`, today, "weekly", "0.9"),
         urlNode(`${SITE_URL}/app.html`, today, "weekly", "0.9"),
         urlNode(`${SITE_URL}/generator.html`, today, "weekly", "0.9"),
         urlNode(`${SITE_URL}/scanner.html`, today, "weekly", "0.9"),
-        urlNode(`${SITE_URL}/blog.html`, today, "weekly", "0.8"),
-        urlNode(`${SITE_URL}/gear.html`, today, "weekly", "0.8"),
+        urlNode(`${SITE_URL}/blog.html`, today, "weekly", "0.85"),
+        urlNode(`${SITE_URL}/gear.html`, today, "weekly", "0.85"),
         urlNode(`${SITE_URL}/about.html`, today, "monthly", "0.6"),
         urlNode(`${SITE_URL}/contact.html`, today, "monthly", "0.6"),
         urlNode(`${SITE_URL}/privacy.html`, today, "monthly", "0.5"),
         urlNode(`${SITE_URL}/terms.html`, today, "monthly", "0.5")
     ];
 
-    // 1. Fetch all published Monthly / Special / Weekly decks from ca_drills (metadata only — super fast!)
-    try {
-        const res = await fetch(`${FIRESTORE_BASE}:runQuery`, {
+    // Fetch ca_drills, last 60 days daily_news, and blogs in parallel
+    const [drillsRes, dailyRes, blogsRes] = await Promise.allSettled([
+        fetch(`${FIRESTORE_BASE}:runQuery`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 structuredQuery: {
-                    select: {
-                        fields: [
-                            { fieldPath: "cadence" },
-                            { fieldPath: "timestamp" }
-                        ]
-                    },
+                    select: { fields: [{ fieldPath: "cadence" }, { fieldPath: "timestamp" }] },
                     from: [{ collectionId: "ca_drills" }],
+                    where: { fieldFilter: { field: { fieldPath: "docType" }, op: "EQUAL", value: { stringValue: "summary" } } }
+                }
+            })
+        }),
+        fetch(`${FIRESTORE_BASE}:runQuery`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                structuredQuery: {
+                    select: { fields: [{ fieldPath: "date" }] },
+                    from: [{ collectionId: "daily_news" }],
                     where: {
-                        fieldFilter: {
-                            field: { fieldPath: "docType" },
-                            op: "EQUAL",
-                            value: { stringValue: "summary" }
+                        compositeFilter: {
+                            op: "AND",
+                            filters: [
+                                { fieldFilter: { field: { fieldPath: "date" }, op: "GREATER_THAN_OR_EQUAL", value: { stringValue: cutoff60 } } },
+                                { fieldFilter: { field: { fieldPath: "date" }, op: "LESS_THAN_OR_EQUAL", value: { stringValue: today } } }
+                            ]
                         }
                     }
                 }
             })
-        });
-        if (res.ok) {
-            const rows = await res.json();
+        }),
+        fetch(`${FIRESTORE_BASE}:runQuery`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                structuredQuery: {
+                    select: { fields: [{ fieldPath: "createdAt" }] },
+                    from: [{ collectionId: "blogs" }]
+                }
+            })
+        })
+    ]);
+
+    // 1. All Weekly / Monthly / Special /topics/:slug URLs
+    try {
+        if (drillsRes.status === "fulfilled" && drillsRes.value.ok) {
+            const rows = await drillsRes.value.json();
             if (Array.isArray(rows)) {
                 for (const row of rows) {
-                    if (!row.document || !row.document.name) continue;
+                    if (!row.document?.name) continue;
                     const docId = row.document.name.split("/").pop();
                     if (!docId) continue;
                     const f = row.document.fields || {};
@@ -91,30 +116,10 @@ export default async (req) => {
         }
     } catch (e) {}
 
-    // 2. Fetch distinct published dates from daily_news over the last 14 days
+    // 2. Last 60 Days /daily/YYYY-MM-DD URLs
     try {
-        const cutoff = getISTDateString(-14);
-        const dRes = await fetch(`${FIRESTORE_BASE}:runQuery`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                structuredQuery: {
-                    select: { fields: [{ fieldPath: "date" }] },
-                    from: [{ collectionId: "daily_news" }],
-                    where: {
-                        compositeFilter: {
-                            op: "AND",
-                            filters: [
-                                { fieldFilter: { field: { fieldPath: "date" }, op: "GREATER_THAN_OR_EQUAL", value: { stringValue: cutoff } } },
-                                { fieldFilter: { field: { fieldPath: "date" }, op: "LESS_THAN_OR_EQUAL", value: { stringValue: today } } }
-                            ]
-                        }
-                    }
-                }
-            })
-        });
-        if (dRes.ok) {
-            const drows = await dRes.json();
+        if (dailyRes.status === "fulfilled" && dailyRes.value.ok) {
+            const drows = await dailyRes.value.json();
             const dates = new Set();
             if (Array.isArray(drows)) {
                 for (const r of drows) {
@@ -122,9 +127,27 @@ export default async (req) => {
                     if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) dates.add(dt);
                 }
             }
-            const sortedDates = Array.from(dates).sort().reverse().slice(0, 14);
+            const sortedDates = Array.from(dates).sort().reverse().slice(0, 60);
             for (const dt of sortedDates) {
-                nodes.push(urlNode(`${SITE_URL}/daily/${dt}`, dt, "daily", "0.7"));
+                const prio = dt >= sevenDaysAgo ? "0.8" : "0.65";
+                nodes.push(urlNode(`${SITE_URL}/daily/${dt}`, dt, "daily", prio));
+            }
+        }
+    } catch (e) {}
+
+    // 3. All Published /blog/:id Articles
+    try {
+        if (blogsRes.status === "fulfilled" && blogsRes.value.ok) {
+            const brows = await blogsRes.value.json();
+            if (Array.isArray(brows)) {
+                for (const r of brows) {
+                    if (!r.document?.name) continue;
+                    const blogId = r.document.name.split("/").pop();
+                    if (!blogId) continue;
+                    const f = r.document.fields || {};
+                    const ts = f.createdAt?.timestampValue ? String(f.createdAt.timestampValue).slice(0, 10) : today;
+                    nodes.push(urlNode(`${SITE_URL}/blog/${encodeURIComponent(blogId)}`, ts, "monthly", "0.8"));
+                }
             }
         }
     } catch (e) {}

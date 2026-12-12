@@ -1,11 +1,25 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stenogym Blog | Reading Article</title>
-    <meta name="description" content="Read a Stenogym shorthand learning article with SSC stenography practice guidance.">
-    
+    <title>Stenogym Blog | Reading Guide</title>
+    <meta name="description" content="Read an exam-verified SSC stenography, General Awareness, or Banking preparation guide from the Stenogym Editorial Desk.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+
+    <!-- Open Graph & Twitter Placeholders (Updated Dynamically) -->
+    <meta property="og:site_name" content="Stenogym">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Stenogym Exam Guide">
+    <meta property="og:description" content="Read an exam-verified preparation guide from the Stenogym Editorial Desk.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Preconnect for Fast REST & Image Loading -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://m.media-amazon.com" crossorigin>
+
     <script>
         // SEO Canonical Injection
         (function() {
@@ -15,13 +29,13 @@
                 if (id) {
                     var link = document.createElement('link');
                     link.rel = 'canonical';
-                    link.href = 'https://stenogym.com/article.html?id=' + id;
+                    link.href = 'https://stenogym.com/article.html?id=' + encodeURIComponent(id);
                     document.head.appendChild(link);
                 }
-            } catch(e) { console.error("SEO head injection error", e); }
+            } catch(e) {}
         })();
-        
-        // Prevent light/dark theme flash
+
+        // Anti-Flash Dark Mode Patch
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -30,74 +44,129 @@
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
     <script>
-        tailwind.config = { darkMode: 'class' }
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-HH10S2KS46');
     </script>
-    <style>
-        .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.2); }
-        
-        /* Light Mode Typography */
-        .article-content p { margin-bottom: 1.75rem; line-height: 1.85; color: #334155; font-size: 1.125rem; transition: color 0.3s; }
-        .article-content h2 { font-size: 2rem; font-weight: 900; color: #0f172a; margin-top: 3rem; margin-bottom: 1.25rem; letter-spacing: -0.025em; transition: color 0.3s; }
-        .article-content h3 { font-size: 1.5rem; font-weight: 800; color: #1e293b; margin-top: 2.25rem; margin-bottom: 1rem; transition: color 0.3s; }
-        .article-content ul { list-style-type: disc; padding-left: 1.75rem; margin-bottom: 1.75rem; color: #334155; transition: color 0.3s; }
-        .article-content li { margin-bottom: 0.75rem; line-height: 1.75; font-size: 1.125rem; }
-        .article-content strong { color: #0f172a; font-weight: 800; transition: color 0.3s; }
-        .article-content blockquote { border-left: 4px solid #10b981; font-style: italic; color: #475569; margin-bottom: 1.75rem; background: #f0fdf4; padding: 1.25rem; border-radius: 0.75rem; font-size: 1.125rem; transition: all 0.3s; }
-        
-        /* Dark Mode Typography */
-        .dark .article-content p { color: #cbd5e1; }
-        .dark .article-content h2 { color: #f8fafc; }
-        .dark .article-content h3 { color: #f1f5f9; }
-        .dark .article-content ul, .dark .article-content li { color: #cbd5e1; }
-        .dark .article-content strong { color: #ffffff; }
-        .dark .article-content blockquote { border-color: #059669; color: #94a3b8; background: #0f172a; }
-    .active-nav {
-        color: #67e8f9 !important;
-        font-weight: 900 !important;
-    }
-</style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
 
-  gtag('config', 'G-HH10S2KS46');
-</script>
-
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1e1b4b">
     <script defer src="site-config.js?v=1.0"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        .hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+        .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.16); }
+        .dark .hover-lift:hover { box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.45); }
+        .active-nav { color: #67e8f9 !important; font-weight: 900 !important; }
+        .cover-dot-grid {
+            background-image: radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* Reader Font Scaling */
+        .article-content { --reader-size: 1.0625rem; }
+        .article-content.font-sm { --reader-size: 0.95rem; }
+        .article-content.font-md { --reader-size: 1.0625rem; }
+        .article-content.font-lg { --reader-size: 1.2rem; }
+
+        /* Editorial Typography — Light Mode */
+        .article-content p { margin-bottom: 1.45rem; line-height: 1.85; color: #334155; font-size: var(--reader-size); }
+        .article-content h2 { font-size: 1.65rem; font-weight: 900; color: #0f172a; margin-top: 2.4rem; margin-bottom: 1rem; letter-spacing: -0.02em; line-height: 1.3; scroll-margin-top: 104px; padding-bottom: 0.45rem; border-bottom: 2px solid #e2e8f0; }
+        .article-content h3 { font-size: 1.28rem; font-weight: 800; color: #1e293b; margin-top: 1.85rem; margin-bottom: 0.75rem; line-height: 1.35; scroll-margin-top: 104px; }
+        .article-content h4 { font-size: 1.1rem; font-weight: 800; color: #334155; margin-top: 1.4rem; margin-bottom: 0.5rem; }
+        .article-content ul { list-style-type: disc; padding-left: 1.65rem; margin-bottom: 1.45rem; color: #334155; }
+        .article-content ol { list-style-type: decimal; padding-left: 1.65rem; margin-bottom: 1.45rem; color: #334155; }
+        .article-content li { margin-bottom: 0.6rem; line-height: 1.75; font-size: var(--reader-size); }
+        .article-content strong, .article-content b { color: #0f172a; font-weight: 800; }
+        .article-content a { color: #4f46e5; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; transition: color 0.15s; }
+        .article-content a:hover { color: #3730a3; }
+        .article-content blockquote { border-left: 4px solid #10b981; color: #1e293b; margin: 1.5rem 0; background: #ecfdf5; padding: 1rem 1.25rem; border-radius: 0 0.85rem 0.85rem 0; font-size: var(--reader-size); line-height: 1.7; }
+        .article-content hr { border: 0; border-top: 1px solid #e2e8f0; margin: 2rem 0; }
+        .article-content code { background: #f1f5f9; color: #4338ca; padding: 0.15rem 0.4rem; border-radius: 0.35rem; font-size: 0.9em; font-weight: 700; }
+        .article-content pre { background: #0f172a; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 0.85rem; overflow-x: auto; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .article-content pre code { background: transparent; color: inherit; padding: 0; }
+        .article-content img { border-radius: 1rem; max-width: 100%; height: auto; margin: 1.5rem auto; display: block; box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.15); }
+
+        /* Responsive Styled Tables (Now Preserved Safely!) */
+        .article-content .table-wrap { width: 100%; overflow-x: auto; margin: 1.5rem 0; border-radius: 0.9rem; border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+        .article-content table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left; }
+        .article-content thead th, .article-content tr:first-child th { background: #1e1b4b; color: #ffffff; font-weight: 800; padding: 0.8rem 1rem; white-space: nowrap; }
+        .article-content td, .article-content tbody th { padding: 0.75rem 1rem; border-top: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+        .article-content tbody tr:nth-child(even) { background: #f8fafc; }
+
+        /* Editorial Typography — Dark Mode */
+        .dark .article-content p, .dark .article-content ul, .dark .article-content ol, .dark .article-content li { color: #cbd5e1; }
+        .dark .article-content h2 { color: #f8fafc; border-bottom-color: #1e293b; }
+        .dark .article-content h3 { color: #f1f5f9; }
+        .dark .article-content h4 { color: #e2e8f0; }
+        .dark .article-content strong, .dark .article-content b { color: #ffffff; }
+        .dark .article-content a { color: #818cf8; }
+        .dark .article-content a:hover { color: #a5b4fc; }
+        .dark .article-content blockquote { border-color: #10b981; color: #d1fae5; background: rgba(6, 78, 59, 0.35); }
+        .dark .article-content hr { border-top-color: #1e293b; }
+        .dark .article-content code { background: #1e293b; color: #a5b4fc; }
+        .dark .article-content .table-wrap { border-color: #334155; }
+        .dark .article-content thead th, .dark .article-content tr:first-child th { background: #312e81; color: #f8fafc; }
+        .dark .article-content td, .dark .article-content tbody th { border-top-color: #1e293b; color: #cbd5e1; }
+        .dark .article-content tbody tr:nth-child(even) { background: rgba(30, 41, 59, 0.55); }
+
+        /* Active TOC link */
+        .toc-link.active { color: #4f46e5; font-weight: 800; border-left-color: #4f46e5; background: rgba(79, 70, 229, 0.08); }
+        .dark .toc-link.active { color: #818cf8; border-left-color: #818cf8; background: rgba(99, 102, 241, 0.15); }
+        details summary::-webkit-details-marker { display: none; }
+        details[open] .toc-chev { transform: rotate(180deg); }
+
+        /* CLS-Safe AdSense Containers */
+        .ad-slot-wrapper { width: 100%; overflow: hidden; text-align: center; }
+        .ad-slot-wrapper[data-ad-active="true"] { min-height: 100px; margin: 16px 0; padding: 8px 0; border-radius: 1rem; background: rgba(148,163,184,0.06); }
+
+        /* Floating Assistive FAB */
+        #stenoFabContainer { position: fixed; z-index: 9999; touch-action: none; user-select: none; }
+        #stenoFabMain { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; display: flex; justify-content: center; align-items: center; font-size: 22px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); cursor: grab; position: relative; z-index: 2; transition: transform 0.2s ease; }
+        #stenoFabMain:active { cursor: grabbing; transform: scale(0.95); }
+        #stenoFabMain::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: rgba(79, 70, 229, 0.3); z-index: -1; animation: fabPulse 2s infinite ease-in-out; }
+        @keyframes fabPulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
+        .wiggle-pencil { display: inline-block; animation: writeWiggle 4s infinite ease-in-out; transform-origin: bottom left; }
+        @keyframes writeWiggle { 0%, 85%, 100% { transform: rotate(0deg); } 88% { transform: rotate(-25deg); } 91% { transform: rotate(15deg); } 94% { transform: rotate(-10deg); } 97% { transform: rotate(5deg); } }
+        #stenoFabMenu { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%) scale(0.5); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; gap: 10px; background: white; padding: 10px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); border: 1px solid #f1f5f9; }
+        #stenoFabMenu.active { transform: translateX(-50%) scale(1); opacity: 1; pointer-events: auto; }
+        .fab-item { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; transition: transform 0.2s, filter 0.2s; text-decoration: none; }
+        .fab-item:hover { transform: scale(1.1); filter: brightness(1.1); }
+        .fab-tg { background-color: #0088cc; }
+        .fab-yt { background-color: #FF0000; }
+        .fab-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .fab-share { background-color: #25D366; }
+    </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col pt-20 transition-colors duration-300">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col pt-16 lg:pt-20 transition-colors duration-300">
 
     <!-- MASTER NAVIGATION BAR -->
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-indigo-950 dark:bg-slate-950 border-b border-white/10 dark:border-slate-800 shadow-sm transition-all duration-300 h-20">
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-indigo-950 dark:bg-slate-950 border-b border-white/10 dark:border-slate-800 shadow-sm transition-all duration-300 h-16 lg:h-20">
         <div class="max-w-7xl mx-auto px-4 md:px-6 h-full flex justify-between items-center text-white">
-            <a href="index.html" class="flex items-center gap-2 font-black tracking-wider text-xl md:text-2xl uppercase shadow-sm">
+            <a href="index.html" class="flex items-center gap-2 font-black tracking-wider text-lg md:text-2xl uppercase shadow-sm">
                 <span class="text-yellow-400">✏️</span> STENOGYM
             </a>
-            
+
             <div class="hidden lg:flex items-center gap-6 font-semibold text-sm">
-                
                 <div class="flex items-center gap-2">
-                    <button id="themeToggleBtn" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition shadow-inner focus:outline-none">
+                    <button id="themeToggleBtn" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition shadow-inner focus:outline-none">
                         <span id="themeIcon">🌙</span>
                     </button>
                     <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-inner text-xs font-bold">
-                        <button id="btnLangEn" onclick="setLanguage('en')" class="px-2 md:px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition shadow-sm">EN</button>
-                        <button id="btnLangHi" onclick="setLanguage('hi')" class="px-2 md:px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">हिन्दी</button>
+                        <button id="btnLangEn" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition shadow-sm">EN</button>
+                        <button id="btnLangHi" onclick="setLanguage('hi')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">हिन्दी</button>
                     </div>
                 </div>
 
                 <a href="index.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Home" data-hi="होम">Home</a>
                 <a href="current-affairs.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a>
                 <a href="gk.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a>
-                
+
                 <div class="relative group h-full flex items-center">
                     <button class="flex items-center gap-1 text-slate-300 hover:text-white transition py-2 font-bold">
                         <span class="translation-el" data-en="Steno Room" data-hi="स्टेनो रूम">Steno Room</span>
@@ -112,30 +181,29 @@
                     </div>
                 </div>
 
-                <a href="blog.html" class="text-slate-300 hover:text-white transition font-bold translation-el" data-en="Blog" data-hi="ब्लॉग">Blog</a>
+                <a href="blog.html" class="text-cyan-300 hover:text-white transition font-black translation-el" data-en="Blog" data-hi="ब्लॉग">Blog</a>
                 <a href="gear.html" class="text-amber-300 hover:text-amber-200 transition font-bold translation-el" data-en="🛒 Books &amp; Gear" data-hi="🛒 पुस्तकें और गियर">🛒 Books &amp; Gear</a>
                 <a href="dashboard.html" id="navDashboard" class="hidden text-indigo-300 hover:text-white transition font-bold translation-el" data-en="Dashboard" data-hi="डैशबोर्ड">Dashboard</a>
                 <a href="login.html" id="desktopLoginBtn" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-white transition font-bold translation-el" data-en="Login" data-hi="लॉगिन">Login</a>
                 <button id="btnLogout" class="hidden text-rose-400 hover:text-rose-300 border border-slate-700 px-3 py-1.5 rounded-lg transition font-bold translation-el" data-en="Logout" data-hi="लॉग आउट">Logout</button>
             </div>
-            
-            <div class="flex items-center gap-3 lg:hidden">
-                <!-- Mobile Bilingual Toggle -->
+
+            <div class="flex items-center gap-2.5 lg:hidden">
                 <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-inner text-xs font-bold">
                     <button id="btnLangEnMob" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-indigo-600 text-white transition shadow-sm">EN</button>
                     <button id="btnLangHiMob" onclick="setLanguage('hi')" class="px-2 py-1 rounded-md text-slate-400 hover:text-white transition">HI</button>
                 </div>
-                <button id="mobileThemeToggleBtn" class="text-xl text-white opacity-80 focus:outline-none">🌙</button>
-                <button id="mobileMenuBtn" class="text-white text-2xl focus:outline-none p-2">☰</button>
+                <button id="mobileThemeToggleBtn" aria-label="Toggle Dark Mode" class="text-lg text-white opacity-85 focus:outline-none p-1">🌙</button>
+                <button id="mobileMenuBtn" aria-label="Open Menu" class="text-white text-2xl focus:outline-none p-1.5">☰</button>
             </div>
         </div>
-        
-        <div id="mobileMenu" class="hidden lg:hidden bg-indigo-900 dark:bg-slate-900 border-b border-indigo-800 shadow-lg absolute w-full left-0 top-20">
+
+        <div id="mobileMenu" class="hidden lg:hidden bg-indigo-900 dark:bg-slate-900 border-b border-indigo-800 shadow-lg absolute w-full left-0 top-16">
             <div class="flex flex-col px-6 py-4 space-y-4 font-semibold text-sm">
                 <a href="index.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🏠 Home" data-hi="🏠 होम">🏠 Home</a>
                 <a href="current-affairs.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="🗞️ Current Affairs" data-hi="🗞️ करंट अफेयर्स">🗞️ Current Affairs</a>
                 <a href="gk.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="📚 Static GK" data-hi="📚 स्टेटिक GK">📚 Static GK</a>
-                
+
                 <div>
                     <button id="mobileStenoToggle" class="flex justify-between w-full text-slate-300 hover:text-white font-bold transition">
                         <span class="translation-el" data-en="⌨️ Steno Room" data-hi="⌨️ स्टेनो रूम">⌨️ Steno Room</span>
@@ -148,9 +216,9 @@
                     </div>
                 </div>
 
-                <a href="blog.html" class="block text-slate-300 hover:text-white font-bold translation-el" data-en="✍️ Blog & Guides" data-hi="✍️ ब्लॉग और गाइड">✍️ Blog & Guides</a>
+                <a href="blog.html" class="block text-cyan-300 hover:text-white font-black translation-el" data-en="✍️ Blog &amp; Guides" data-hi="✍️ ब्लॉग और गाइड">✍️ Blog &amp; Guides</a>
                 <a href="gear.html" class="block text-amber-300 hover:text-white font-bold translation-el" data-en="🛒 Books &amp; Gear" data-hi="🛒 पुस्तकें और गियर">🛒 Books &amp; Gear</a>
-                
+
                 <div class="pt-2 border-t border-indigo-800">
                     <a href="dashboard.html" id="navDashboardMob" class="hidden block text-indigo-300 font-bold mb-2 translation-el" data-en="Dashboard" data-hi="डैशबोर्ड">Dashboard</a>
                     <a href="login.html" id="mobileLoginBtn" class="block text-white font-bold translation-el" data-en="Student Login &rarr;" data-hi="छात्र लॉगिन &rarr;">Student Login &rarr;</a>
@@ -160,295 +228,424 @@
         </div>
     </nav>
 
-    <main class="flex-grow max-w-7xl mx-auto px-4 md:px-6 py-12 w-full flex flex-col lg:flex-row gap-12">
-        
-        <!-- Main Content Area -->
+    <!-- 3PX TOP READING PROGRESS BAR -->
+    <div class="fixed top-16 lg:top-20 left-0 right-0 h-[3px] bg-slate-200/70 dark:bg-slate-800 z-40">
+        <div id="readProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-400 transition-[width] duration-100" style="width: 0%;"></div>
+    </div>
+
+    <!-- MAIN READER WORKSPACE -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-9 w-full flex flex-col lg:flex-row gap-8">
+
+        <!-- Main Reading Column -->
         <div class="w-full lg:w-2/3 flex flex-col">
-            
-            <a href="blog.html" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm mb-6 flex items-center gap-2 hover:-translate-x-1 transition-transform w-max group">
-                <span class="group-hover:scale-110 transition-transform">&larr;</span> 
-                <span id="backToHubText" data-en="Back to Exam Hub" data-hi="ब्लॉग हब पर वापस जाएँ">Back to Exam Hub</span>
-            </a>
 
-            <div id="loadingMsg" class="text-center py-20 font-bold text-slate-400 animate-pulse text-xl" data-en="Loading article..." data-hi="लेख लोड हो रहा है...">Loading article...</div>
-
-            <!-- Article Reader -->
-            <article id="articleContainer" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors duration-300">
-                <div id="artImageContainer" class="hidden w-full h-64 md:h-[400px] relative overflow-hidden bg-slate-900">
-                    <img id="artFeaturedImage" src="" alt="Article Banner" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-900/20 to-transparent"></div>
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs font-bold text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <a href="index.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition translation-el" data-en="Home" data-hi="होम">Home</a>
+                    <span>›</span>
+                    <a href="blog.html" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition translation-el" data-en="Blog" data-hi="ब्लॉग">Blog</a>
+                    <span>›</span>
+                    <span id="crumbCategory" class="text-indigo-600 dark:text-indigo-400 font-black">Guide</span>
                 </div>
+                <a href="blog.html" class="text-indigo-600 dark:text-indigo-400 hover:underline font-black translation-el" data-en="&larr; All Guides" data-hi="&larr; सभी गाइड">&larr; All Guides</a>
+            </nav>
 
-                <div class="p-6 md:p-12">
-                    <div class="mb-8 border-b border-slate-100 dark:border-slate-800 pb-6">
-                        <div class="flex items-center gap-3 mb-4">
-                            <span id="artCategory" class="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider">Category</span>
-                            <span id="artMeta" class="text-sm font-bold text-slate-400 dark:text-slate-500">⏱️ X Min Read • Date</span>
+            <!-- Zero-CLS Skeleton Loader -->
+            <div id="articleSkeleton" class="animate-pulse bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="h-56 md:h-72 bg-slate-200 dark:bg-slate-800"></div>
+                <div class="p-6 md:p-10 space-y-4">
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/3"></div>
+                    <div class="h-9 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full mt-6"></div>
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-11/12"></div>
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/5"></div>
+                </div>
+            </div>
+
+            <!-- Error / Not Found State -->
+            <div id="articleError" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3 shadow-sm"></div>
+
+            <!-- Distraction-Free Article Card -->
+            <article id="articleContainer" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors duration-300">
+
+                <!-- Full-Bleed Image OR Rich Editorial Gradient Header -->
+                <div id="artCoverWrap" class="relative w-full h-52 sm:h-64 md:h-80 overflow-hidden bg-slate-900"></div>
+
+                <div class="p-5 sm:p-8 md:p-10">
+                    <!-- Meta, Title & Reader Toolbar -->
+                    <div class="mb-6 border-b border-slate-100 dark:border-slate-800 pb-6">
+                        <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                            <span id="artCategory" class="bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-black text-[11px] px-3 py-1 rounded-full uppercase tracking-wider">Guide</span>
+                            <span id="artMeta" class="text-xs font-bold text-slate-400 dark:text-slate-500">⏱️ 1 Min Read</span>
                         </div>
-                        <h1 id="artTitle" class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">Article Title Goes Here</h1>
+
+                        <h1 id="artTitle" class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight tracking-tight mb-5"></h1>
+
+                        <!-- Reader Controls + 1-Click Share Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-black">✍️</span>
+                                <div>
+                                    <div class="font-black text-slate-900 dark:text-white leading-tight translation-el" data-en="Stenogym Editorial Desk" data-hi="स्टेनोजिम संपादकीय डेस्क">Stenogym Editorial Desk</div>
+                                    <div class="text-[11px] text-slate-400 translation-el" data-en="Exam-Verified Guide" data-hi="परीक्षा-सत्यापित गाइड">Exam-Verified Guide</div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <!-- Font Size Switcher -->
+                                <div class="inline-flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-0.5 text-[11px] font-black" role="group" aria-label="Text size">
+                                    <button onclick="setReaderFont('sm')" id="btnFontSm" class="px-2.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">A-</button>
+                                    <button onclick="setReaderFont('md')" id="btnFontMd" class="px-2.5 py-1 rounded-lg bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-xs transition">A</button>
+                                    <button onclick="setReaderFont('lg')" id="btnFontLg" class="px-2.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">A+</button>
+                                </div>
+
+                                <!-- 1-Click Share Buttons -->
+                                <button onclick="shareArticle('whatsapp')" title="Share on WhatsApp" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-black transition">WhatsApp</button>
+                                <button onclick="shareArticle('telegram')" title="Share on Telegram" class="px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-900/30 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] font-black transition">Telegram</button>
+                                <button onclick="shareArticle('copy', this)" title="Copy Article Link" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-black transition">🔗 <span class="translation-el" data-en="Copy" data-hi="कॉपी">Copy</span></button>
+                            </div>
+                        </div>
                     </div>
-                    <div id="artBody" class="article-content"></div>
-                    <div class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl">
+
+                    <!-- Mobile Collapsible Table of Contents (Auto-Hidden if <2 Headings) -->
+                    <details id="mobileTocBox" class="hidden lg:hidden mb-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4">
+                        <summary class="flex items-center justify-between cursor-pointer text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400 list-none">
+                            <span class="translation-el" data-en="📑 In This Guide (Jump to Section)" data-hi="📑 इस गाइड में (सेक्शन पर जाएं)">📑 In This Guide (Jump to Section)</span>
+                            <span class="toc-chev transition-transform duration-200">▼</span>
+                        </summary>
+                        <ul id="mobileTocList" class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs font-semibold"></ul>
+                    </details>
+
+                    <!-- CLS-Safe AdSense Slot 1 -->
+                    <div id="adSlotArticleTop" class="ad-slot-wrapper" data-ad-slot="article-top" data-ad-active="false" aria-label="Advertisement"></div>
+
+                    <!-- Article HTML Body -->
+                    <div id="artBody" class="article-content font-md"></div>
+
+                    <!-- CLS-Safe AdSense Slot 2 -->
+                    <div id="adSlotArticleBottom" class="ad-slot-wrapper" data-ad-slot="article-bottom" data-ad-active="false" aria-label="Advertisement"></div>
+
+                    <!-- Editorial Desk + Telegram Sign-off -->
+                    <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 md:p-5 rounded-2xl">
                         <div>
-                            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">✍️ Stenogym Editorial Desk</div>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Exam-verified guides for SSC Stenographer, SSC CGL, IBPS PO/Clerk &amp; RRB NTPC. <a href="about.html" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Read our editorial policy &rarr;</a></p>
+                            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 translation-el" data-en="✍️ Stenogym Editorial Desk" data-hi="✍️ स्टेनोजिम संपादकीय डेस्क">✍️ Stenogym Editorial Desk</div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 translation-el" data-en="Exam-verified guides for SSC Stenographer, SSC CGL, IBPS PO/Clerk &amp; RRB NTPC. &lt;a href='about.html' class='text-indigo-600 dark:text-indigo-400 font-bold hover:underline'&gt;Editorial Policy &rarr;&lt;/a&gt;" data-hi="SSC स्टेनोग्राफर, SSC CGL, IBPS और RRB के लिए सत्यापित गाइड। &lt;a href='about.html' class='text-indigo-600 dark:text-indigo-400 font-bold hover:underline'&gt;संपादकीय नीति &rarr;&lt;/a&gt;">Exam-verified guides for SSC Stenographer, SSC CGL, IBPS PO/Clerk &amp; RRB NTPC. <a href="about.html" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Editorial Policy &rarr;</a></p>
                         </div>
-                        <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="bg-[#0088cc] hover:bg-[#0077b5] text-white text-xs font-black px-4 py-2 rounded-xl whitespace-nowrap transition shadow-sm">✈ Join Free Telegram</a>
+                        <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="bg-[#0088cc] hover:bg-[#0077b5] text-white text-xs font-black px-4 py-2.5 rounded-xl whitespace-nowrap transition shadow-sm translation-el" data-en="✈ Join Free Telegram" data-hi="✈ मुफ़्त टेलीग्राम से जुड़ें">✈ Join Free Telegram</a>
                     </div>
                 </div>
             </article>
 
-            <!-- Bottom Promos (Vibrant Gradients) -->
-            <div id="bottomPromos" class="hidden mt-16 pt-10 border-t border-slate-200 dark:border-slate-800">
-                <h3 class="text-xl font-black text-slate-800 dark:text-white mb-6" data-en="Supercharge Your Prep" data-hi="अपनी तैयारी को सुपरचार्ज करें">Supercharge Your Prep</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <a href="current-affairs.html" class="bg-gradient-to-br from-blue-600 to-purple-700 p-6 rounded-2xl shadow-lg shadow-purple-500/20 hover-lift group overflow-hidden relative">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">🗞️</div>
-                        <div class="text-3xl mb-3 group-hover:scale-110 transition-transform origin-left relative z-10">🗞️</div>
-                        <h4 class="font-black text-white text-xl mb-2 relative z-10" data-en="Daily Current Affairs" data-hi="दैनिक करंट अफेयर्स">Daily Current Affairs</h4>
-                        <p class="text-sm text-blue-100 mb-4 relative z-10" data-en="4-Layer News & Bilingual Quizzes." data-hi="4-स्तरीय समाचार और द्विभाषी क्विज़।">4-Layer News & Bilingual Quizzes.</p>
-                        <span class="text-yellow-300 text-sm font-bold relative z-10" data-en="Start Reading &rarr;" data-hi="पढ़ना शुरू करें &rarr;">Start Reading &rarr;</span>
+            <!-- Recommended Exam Resources Strip (Live REST Store Picks) -->
+            <section id="postArticleGear" class="hidden mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 md:p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">Vetted Exam Picks</span>
+                        <h3 class="text-base md:text-lg font-black text-slate-900 dark:text-white translation-el" data-en="🛒 Recommended Books &amp; Mock Passes" data-hi="🛒 अनुशंसित पुस्तकें और मॉक टेस्ट पास">🛒 Recommended Books &amp; Mock Passes</h3>
+                    </div>
+                    <a href="gear.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap translation-el" data-en="Full Store &rarr;" data-hi="पूरा स्टोर &rarr;">Full Store &rarr;</a>
+                </div>
+                <div id="postArticleGearGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- Smart Keep Reading (Same Category First, Rich Full-Bleed Cards) -->
+            <section id="keepReadingSection" class="hidden mt-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg md:text-xl font-black text-slate-900 dark:text-white translation-el" data-en="Keep Reading" data-hi="अन्य गाइड पढ़ें">Keep Reading</h3>
+                    <a href="blog.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline translation-el" data-en="View All Guides &rarr;" data-hi="सभी गाइड देखें &rarr;">View All Guides &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="relatedGrid"></div>
+            </section>
+
+            <!-- 3-Column Free Practice Bento Strip -->
+            <section id="freePracticeBento" class="hidden mt-8 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white rounded-3xl p-5 md:p-6 border border-indigo-500/30 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-sm md:text-base font-black tracking-tight translation-el" data-en="✨ Practice Free on Stenogym" data-hi="✨ स्टेनोजिम पर मुफ़्त अभ्यास करें">✨ Practice Free on Stenogym</h3>
+                    <span class="text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">100% Free Forever</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <a href="app.html" class="p-4 rounded-2xl bg-gradient-to-br from-blue-600/30 to-indigo-800/40 border border-white/15 hover:border-cyan-300/60 transition block group">
+                        <div class="text-xl mb-2">🎧</div>
+                        <div class="font-black text-white text-sm mb-1 group-hover:text-cyan-300 transition translation-el" data-en="80–120 WPM Dictations" data-hi="80–120 WPM डिक्टेशन">80–120 WPM Dictations</div>
+                        <p class="text-[11px] text-indigo-200 leading-relaxed translation-el" data-en="Live shorthand audio + error grading." data-hi="लाइव ऑडियो और त्रुटि मूल्यांकन।">Live shorthand audio + error grading.</p>
                     </a>
-                    <a href="gk.html" class="bg-gradient-to-br from-emerald-600 to-teal-700 p-6 rounded-2xl shadow-lg shadow-teal-500/20 hover-lift group overflow-hidden relative">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">📚</div>
-                        <div class="text-3xl mb-3 group-hover:scale-110 transition-transform origin-left relative z-10">📚</div>
-                        <h4 class="font-black text-white text-xl mb-2 relative z-10" data-en="Static GK Vault" data-hi="स्टेटिक GK वॉल्ट">Static GK Vault</h4>
-                        <p class="text-sm text-emerald-100 mb-4 relative z-10" data-en="Cheat Sheets, Flashcards & Drills." data-hi="चीट शीट्स, फ्लैशकार्ड और अभ्यास।">Cheat Sheets, Flashcards & Drills.</p>
-                        <span class="text-yellow-300 text-sm font-bold relative z-10" data-en="Start Revision &rarr;" data-hi="रिवीजन शुरू करें &rarr;">Start Revision &rarr;</span>
+                    <a href="current-affairs.html" class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600/30 to-purple-800/40 border border-white/15 hover:border-cyan-300/60 transition block group">
+                        <div class="text-xl mb-2">🗞️</div>
+                        <div class="font-black text-white text-sm mb-1 group-hover:text-cyan-300 transition translation-el" data-en="Daily CA &amp; Quiz" data-hi="दैनिक CA और क्विज़">Daily CA &amp; Quiz</div>
+                        <p class="text-[11px] text-indigo-200 leading-relaxed translation-el" data-en="PIB/RBI notes &amp; bilingual MCQs." data-hi="सत्यापित नोट्स और द्विभाषी क्विज़।">PIB/RBI notes &amp; bilingual MCQs.</p>
+                    </a>
+                    <a href="gk.html" class="p-4 rounded-2xl bg-gradient-to-br from-emerald-600/30 to-teal-800/40 border border-white/15 hover:border-cyan-300/60 transition block group">
+                        <div class="text-xl mb-2">📚</div>
+                        <div class="font-black text-white text-sm mb-1 group-hover:text-cyan-300 transition translation-el" data-en="Static GK Vault" data-hi="स्टेटिक GK वॉल्ट">Static GK Vault</div>
+                        <p class="text-[11px] text-indigo-200 leading-relaxed translation-el" data-en="High-yield cheat sheets &amp; flashcards." data-hi="चीट शीट्स और फ्लैशकार्ड।">High-yield cheat sheets &amp; flashcards.</p>
                     </a>
                 </div>
-            </div>
-
-            <!-- Keep Reading (Cinematic Overlays injected via JS) -->
-            <div id="keepReadingSection" class="hidden mt-12 pt-10 border-t border-slate-200 dark:border-slate-800">
-                <h3 id="keepReadingTitle" class="text-2xl font-black text-slate-800 dark:text-white mb-6" data-en="Keep Reading" data-hi="अन्य लेख पढ़ें">Keep Reading</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="relatedGrid"></div>
-            </div>
+            </section>
 
         </div>
 
-        <!-- Premium Tools Sidebar -->
+        <!-- Calm Sticky Sidebar (TOC + Bento Toolkit + Telegram) -->
         <aside class="w-full lg:w-1/3">
-            <div class="sticky top-28 flex flex-col gap-6">
-                
-                <!-- Glowing Gradient Sidebar Heading -->
-                <div class="border-b border-slate-200 dark:border-slate-800 pb-2 mb-2">
-                    <h3 class="flex items-center gap-2 font-black uppercase tracking-widest text-sm bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent" data-en="✨ Free Steno &amp; Exam Tools" data-hi="✨ मुफ़्त स्टेनो और परीक्षा टूल्स">✨ Free Steno &amp; Exam Tools</h3>
-                </div>
-                
-                <a href="app.html" class="relative rounded-2xl shadow-xl shadow-indigo-500/20 overflow-hidden hover-lift block group bg-gradient-to-br from-blue-600 to-indigo-800 border border-indigo-500/30">
-                    <span class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[10px] font-black px-3 py-1 rounded-bl-xl rounded-tr-xl shadow-md z-10" data-en="🔥 POPULAR" data-hi="🔥 लोकप्रिय">🔥 POPULAR</span>
-                    <div class="p-6 relative overflow-hidden text-white z-0">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">⌨️</div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="font-black tracking-wider text-sm" data-en="⏱️ STENOROOM" data-hi="⏱️ स्टेनो रूम">⏱️ STENOROOM</span>
-                            <span class="bg-white/20 px-2 py-1 rounded text-[10px] font-bold">FREE</span>
-                        </div>
-                        <h4 class="font-bold text-xl mb-2 drop-shadow-sm" data-en="Live Exam Simulation" data-hi="लाइव परीक्षा सिमुलेशन">Live Exam Simulation</h4>
-                        <p class="text-sm text-blue-100 mb-5 leading-relaxed" data-en="Take unlimited dictations with our dual-timer system and get instant evaluations." data-hi="हमारे डुअल-टाइमर सिस्टम के साथ असीमित डिक्टेशन लें और तुरंत मूल्यांकन प्राप्त करें।">Take unlimited dictations with our dual-timer system and get instant evaluations.</p>
-                        <span class="text-yellow-300 font-bold text-sm group-hover:translate-x-1 transition-transform inline-block" data-en="Start Typing &rarr;" data-hi="टाइपिंग शुरू करें &rarr;">Start Typing &rarr;</span>
-                    </div>
-                </a>
-                
-                <a href="generator.html" class="relative rounded-2xl shadow-xl shadow-emerald-500/20 overflow-hidden hover-lift block group bg-gradient-to-br from-emerald-600 to-teal-800 border border-emerald-500/30">
-                    <span class="absolute -top-1 -right-1 bg-white text-emerald-800 text-[10px] font-black px-3 py-1 rounded-bl-xl rounded-tr-xl shadow-md z-10" data-en="🔓 UNLOCK SPEED" data-hi="🔓 अनलॉक स्पीड">🔓 UNLOCK SPEED</span>
-                    <div class="p-6 relative overflow-hidden text-white z-0">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">🧠</div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="font-black tracking-wider text-sm" data-en="🤖 AI STUDIO" data-hi="🤖 AI स्टूडियो">🤖 AI STUDIO</span>
-                            <span class="bg-white/20 px-2 py-1 rounded text-[10px] font-bold">100% FREE</span>
-                        </div>
-                        <h4 class="font-bold text-xl mb-2 drop-shadow-sm" data-en="Generate Infinite Dictations" data-hi="अनंत डिक्टेशन उत्पन्न करें">Generate Infinite Dictations</h4>
-                        <p class="text-sm text-emerald-100 mb-5 leading-relaxed" data-en="Never practice the same audio twice. Let AI write fresh legal & parliamentary dictations." data-hi="एक ही ऑडियो का दो बार अभ्यास न करें। AI को नए डिक्टेशन लिखने दें।">Never practice the same audio twice. Let AI write fresh legal & parliamentary dictations.</p>
-                        <span class="text-yellow-300 font-bold text-sm group-hover:translate-x-1 transition-transform inline-block" data-en="Try it Free &rarr;" data-hi="मुफ्त में आज़माएं &rarr;">Try it Free &rarr;</span>
-                    </div>
-                </a>
+            <div class="lg:sticky lg:top-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5">
 
-                <a href="scanner.html" class="relative rounded-2xl shadow-xl shadow-fuchsia-500/20 overflow-hidden hover-lift block group bg-gradient-to-br from-fuchsia-600 to-purple-800 border border-fuchsia-500/30">
-                    <div class="p-6 relative overflow-hidden text-white z-0">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">📄</div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="font-black tracking-wider text-sm" data-en="📷 SCANNER ROOM" data-hi="📷 स्कैनर रूम">📷 SCANNER ROOM</span>
-                            <span class="bg-white/20 px-2 py-1 rounded text-[10px] font-bold">100% FREE</span>
-                        </div>
-                        <h4 class="font-bold text-xl mb-2 drop-shadow-sm" data-en="Turn Paper into Audio" data-hi="कागज को ऑडियो में बदलें">Turn Paper into Audio</h4>
-                        <p class="text-sm text-fuchsia-100 mb-5 leading-relaxed" data-en="Snap a photo of any printed magazine or newspaper, and our engine will dictate it." data-hi="किसी भी पत्रिका या समाचार पत्र की तस्वीर लें, और हमारा इंजन उसे डिक्टेट करेगा।">Snap a photo of any printed magazine or newspaper, and our engine will dictate it.</p>
-                        <span class="text-yellow-300 font-bold text-sm group-hover:translate-x-1 transition-transform inline-block" data-en="Scan a Page &rarr;" data-hi="पृष्ठ स्कैन करें &rarr;">Scan a Page &rarr;</span>
+                <!-- Desktop Sticky Table of Contents (Auto-Hidden if <2 Headings) -->
+                <div id="desktopTocCard" class="hidden md:col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800 translation-el" data-en="📑 Table of Contents" data-hi="📑 विषय सूची">📑 Table of Contents</h3>
+                    <ul id="desktopTocList" class="space-y-1 text-xs"></ul>
+                </div>
+
+                <!-- Compact Free Toolkit Bento -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 translation-el" data-en="⚡ Free Exam Toolkit" data-hi="⚡ मुफ़्त परीक्षा टूलकिट">⚡ Free Exam Toolkit</h3>
+                        <span class="text-[10px] font-black bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">FREE</span>
                     </div>
-                </a>
-                <a href="gear.html" class="relative rounded-2xl shadow-xl shadow-amber-500/20 overflow-hidden hover-lift block group bg-gradient-to-br from-amber-600 to-orange-700 border border-amber-500/30">
-                    <div class="p-6 relative overflow-hidden text-white z-0">
-                        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 group-hover:scale-110 transition-transform duration-500">📚</div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="font-black tracking-wider text-sm">🛒 EXAM STORE</span>
-                            <span class="bg-white/20 px-2 py-1 rounded text-[10px] font-bold">CURATED</span>
-                        </div>
-                        <h4 class="font-bold text-xl mb-2 drop-shadow-sm">Best Exam Books &amp; Mock Passes</h4>
-                        <p class="text-sm text-amber-100 mb-5 leading-relaxed">Top SSC/Banking PYQ books, Pitman shorthand essentials, and mock test passes handpicked for serious aspirants.</p>
-                        <span class="text-yellow-200 font-bold text-sm group-hover:translate-x-1 transition-transform inline-block">Explore Books &amp; Gear &rarr;</span>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <a href="current-affairs.html" class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 hover:border-indigo-400 transition">
+                            <div class="text-base mb-1">🗞️</div>
+                            <div class="font-black text-slate-900 dark:text-white translation-el" data-en="Daily CA" data-hi="दैनिक CA">Daily CA</div>
+                        </a>
+                        <a href="gk.html" class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 hover:border-emerald-400 transition">
+                            <div class="text-base mb-1">📚</div>
+                            <div class="font-black text-slate-900 dark:text-white translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</div>
+                        </a>
+                        <a href="app.html" class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 hover:border-blue-400 transition">
+                            <div class="text-base mb-1">🎧</div>
+                            <div class="font-black text-slate-900 dark:text-white translation-el" data-en="Steno Room" data-hi="स्टेनो रूम">Steno Room</div>
+                        </a>
+                        <a href="generator.html" class="p-3 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/40 border border-fuchsia-100 dark:border-fuchsia-900/60 hover:border-fuchsia-400 transition">
+                            <div class="text-base mb-1">🧠</div>
+                            <div class="font-black text-slate-900 dark:text-white translation-el" data-en="AI Studio" data-hi="AI स्टूडियो">AI Studio</div>
+                        </a>
                     </div>
-                </a>
+                </div>
+
+                <!-- High-Contrast Telegram Card -->
+                <div class="rounded-2xl bg-gradient-to-br from-[#0088cc] via-[#0284c7] to-indigo-700 text-white p-5 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 text-7xl opacity-15 pointer-events-none select-none">✈</div>
+                    <div class="relative z-10">
+                        <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2 translation-el" data-en="Daily Revision PDFs" data-hi="दैनिक रिवीजन PDF">Daily Revision PDFs</span>
+                        <h3 class="text-base font-black leading-snug mb-1.5 translation-el" data-en="Join Official Stenogym Telegram" data-hi="स्टेनोजिम टेलीग्राम से जुड़ें">Join Official Stenogym Telegram</h3>
+                        <p class="text-xs text-sky-100 leading-relaxed mb-4 translation-el" data-en="Free printable Current Affairs digests, shorthand outlines, and SSC/Banking exam alerts." data-hi="मुफ़्त करंट अफेयर्स PDF, शॉर्टहैंड आउटलाइन और परीक्षा अलर्ट पाएं।">Free printable Current Affairs digests, shorthand outlines, and SSC/Banking exam alerts.</p>
+                        <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full bg-white hover:bg-sky-50 text-[#0077b5] font-black text-xs py-2.5 px-4 rounded-xl shadow-sm transition translation-el" data-en="✈ Join t.me/stenogym &rarr;" data-hi="✈ टेलीग्राम से जुड़ें &rarr;">✈ Join t.me/stenogym &rarr;</a>
+                    </div>
+                </div>
+
             </div>
         </aside>
 
     </main>
 
     <!-- Full 4-Column Bilingual Footer -->
-    <footer class="bg-slate-900 text-slate-300 pt-16 pb-8 border-t-4 border-indigo-600 font-sans mt-auto relative z-10">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+    <footer class="bg-slate-900 text-slate-300 pt-14 pb-8 border-t-4 border-indigo-600 font-sans mt-auto relative z-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             <div class="space-y-4">
                 <a href="index.html" class="flex items-center gap-2 font-black tracking-wider text-2xl text-white">
                     <span class="text-yellow-400">✏️</span> STENOGYM
                 </a>
-                <p class="text-sm text-slate-400 leading-relaxed" data-en="India's premier AI-powered exam ecosystem. Master shorthand, conquer Static GK & Daily Current Affairs, and secure your final selection." data-hi="भारत का प्रमुख AI-संचालित परीक्षा इकोसिस्टम। आशुलिपि में महारत हासिल करें, स्टेटिक GK और दैनिक करंट अफेयर्स पर विजय प्राप्त करें, और अपना अंतिम चयन सुनिश्चित करें।">
-                    India's premier AI-powered exam ecosystem. Master shorthand, conquer Static GK & Daily Current Affairs, and secure your final selection.
+                <p class="text-sm text-slate-400 leading-relaxed translation-el" data-en="India's premier AI-powered exam ecosystem. Master shorthand, conquer Static GK &amp; Daily Current Affairs, and secure your final selection." data-hi="भारत का प्रमुख AI-संचालित परीक्षा इकोसिस्टम। आशुलिपि में महारत हासिल करें, स्टेटिक GK और दैनिक करंट अफेयर्स पर विजय प्राप्त करें, और अपना अंतिम चयन सुनिश्चित करें।">
+                    India's premier AI-powered exam ecosystem. Master shorthand, conquer Static GK &amp; Daily Current Affairs, and secure your final selection.
                 </p>
-                <!-- ACTUAL COLOR BRAND ICONS -->
                 <div class="flex gap-4 pt-2">
-                    <!-- Instagram -->
-                    <a href="https://www.instagram.com/stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full flex items-center justify-center text-white transition shadow-sm hover:scale-110" style="background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a> 
-                    <!-- YouTube -->
-                    <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#FF0000] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
-                    <!-- Telegram -->
-                    <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
-                    <!-- Contact -->
+                    <a href="https://www.instagram.com/stenogym" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 rounded-full flex items-center justify-center text-white transition shadow-sm hover:scale-110" style="background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                    <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-8 h-8 rounded-full bg-[#FF0000] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
+                    <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="w-8 h-8 rounded-full bg-[#0088cc] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
                     <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Follow Stenogym on Facebook" class="w-8 h-8 rounded-full bg-[#1877F2] flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
-                    <a href="contact.html" class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" /><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" /></svg></a>
+                    <a href="contact.html" aria-label="Contact" class="w-8 h-8 rounded-full bg-yellow-500 flex items-center justify-center text-white transition shadow-sm hover:scale-110"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" /><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z" /></svg></a>
                 </div>
             </div>
 
             <div>
-                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5" data-en="The Platform" data-hi="प्लेटफ़ॉर्म">The Platform</h4>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5 translation-el" data-en="The Platform" data-hi="प्लेटफ़ॉर्म">The Platform</h4>
                 <ul class="space-y-3 text-sm font-medium">
-                    <li><a href="app.html" class="hover:text-cyan-400 transition" data-en="Steno Room" data-hi="स्टेनो रूम">Steno Room</a></li>
-                    <li><a href="generator.html" class="hover:text-cyan-400 transition" data-en="AI Dictation Studio" data-hi="AI डिक्टेशन स्टूडियो">AI Dictation Studio</a></li>
-                    <li><a href="scanner.html" class="hover:text-cyan-400 transition" data-en="Live Document Scanner" data-hi="लाइव डॉक्यूमेंट स्कैनर">Live Document Scanner</a></li>
-                    <li><a href="login.html" class="hover:text-cyan-400 transition" data-en="Student Login" data-hi="छात्र लॉगिन">Student Login</a></li>
+                    <li><a href="app.html" class="hover:text-cyan-400 transition translation-el" data-en="Steno Room" data-hi="स्टेनो रूम">Steno Room</a></li>
+                    <li><a href="generator.html" class="hover:text-cyan-400 transition translation-el" data-en="AI Dictation Studio" data-hi="AI डिक्टेशन स्टूडियो">AI Dictation Studio</a></li>
+                    <li><a href="scanner.html" class="hover:text-cyan-400 transition translation-el" data-en="Live Document Scanner" data-hi="लाइव डॉक्यूमेंट स्कैनर">Live Document Scanner</a></li>
+                    <li><a href="login.html" class="hover:text-cyan-400 transition translation-el" data-en="Student Login" data-hi="छात्र लॉगिन">Student Login</a></li>
                 </ul>
             </div>
 
             <div>
-                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5" data-en="Resources" data-hi="संसाधन">Resources</h4>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5 translation-el" data-en="Resources" data-hi="संसाधन">Resources</h4>
                 <ul class="space-y-3 text-sm font-medium">
-                    <li><a href="blog.html" class="hover:text-cyan-400 transition" data-en="The Stenogym Blog" data-hi="स्टेनोजिम ब्लॉग">The Stenogym Blog</a></li>
-                    <li><a href="current-affairs.html" class="hover:text-cyan-400 transition" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a></li>
-                    <li><a href="gk.html" class="hover:text-cyan-400 transition" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a></li>
-                    <li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span data-en="Recommended Gear" data-hi="अनुशंसित उपकरण">Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li>
+                    <li><a href="blog.html" class="hover:text-cyan-400 transition translation-el" data-en="The Stenogym Blog" data-hi="स्टेनोजिम ब्लॉग">The Stenogym Blog</a></li>
+                    <li><a href="current-affairs.html" class="hover:text-cyan-400 transition translation-el" data-en="Current Affairs" data-hi="करंट अफेयर्स">Current Affairs</a></li>
+                    <li><a href="gk.html" class="hover:text-cyan-400 transition translation-el" data-en="Static GK" data-hi="स्टेटिक GK">Static GK</a></li>
+                    <li><a href="gear.html" class="hover:text-cyan-400 transition flex items-center gap-2"><span class="translation-el" data-en="Recommended Gear" data-hi="अनुशंसित उपकरण">Recommended Gear</span> <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-sm font-bold tracking-wide">NEW</span></a></li>
                 </ul>
             </div>
 
             <div>
-                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5" data-en="Company & Legal" data-hi="कंपनी और कानूनी">Company & Legal</h4>
+                <h4 class="text-white font-bold tracking-wider uppercase text-sm mb-5 translation-el" data-en="Company &amp; Legal" data-hi="कंपनी और कानूनी">Company &amp; Legal</h4>
                 <ul class="space-y-3 text-sm font-medium">
-                    <li><a href="about.html" class="hover:text-cyan-400 transition" data-en="About Us" data-hi="हमारे बारे में">About Us</a></li>
-                    <li><a href="contact.html" class="hover:text-cyan-400 transition" data-en="Contact Support" data-hi="संपर्क समर्थन">Contact Support</a></li>
-                    <li><a href="privacy.html" class="hover:text-cyan-400 transition" data-en="Privacy Policy" data-hi="गोपनीयता नीति">Privacy Policy</a></li>
-                    <li><a href="terms.html" class="hover:text-cyan-400 transition" data-en="Terms of Service" data-hi="सेवा की शर्तें">Terms of Service</a></li>
+                    <li><a href="about.html" class="hover:text-cyan-400 transition translation-el" data-en="About Us" data-hi="हमारे बारे में">About Us</a></li>
+                    <li><a href="contact.html" class="hover:text-cyan-400 transition translation-el" data-en="Contact Support" data-hi="संपर्क समर्थन">Contact Support</a></li>
+                    <li><a href="privacy.html" class="hover:text-cyan-400 transition translation-el" data-en="Privacy Policy" data-hi="गोपनीयता नीति">Privacy Policy</a></li>
+                    <li><a href="terms.html" class="hover:text-cyan-400 transition translation-el" data-en="Terms of Service" data-hi="सेवा की शर्तें">Terms of Service</a></li>
                 </ul>
             </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
+        <div class="max-w-7xl mx-auto px-6 mt-12 pt-6 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
             <div>&copy; 2026 Stenogym. All rights reserved.</div>
             <div class="text-center md:text-right max-w-xl leading-relaxed">
-                <span class="text-slate-400" data-en="Disclaimer:" data-hi="अस्वीकरण:">Disclaimer:</span> 
-                <span data-en="We are reader-supported. Affiliate links incur zero extra cost to you." data-hi="हम पाठक-समर्थित हैं। सहबद्ध लिंक पर आपको कोई अतिरिक्त लागत नहीं लगती है।">We are reader-supported. Affiliate links incur zero extra cost to you.</span>
+                <span class="text-slate-400 translation-el" data-en="Disclaimer:" data-hi="अस्वीकरण:">Disclaimer:</span>
+                <span class="translation-el" data-en="We are reader-supported. Affiliate links incur zero extra cost to you." data-hi="हम पाठक-समर्थित हैं। सहबद्ध लिंक पर आपको कोई अतिरिक्त लागत नहीं लगती है।">We are reader-supported. Affiliate links incur zero extra cost to you.</span>
             </div>
         </div>
     </footer>
 
-    <!-- Firebase v10 Modular Integration -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    <!-- STENOGYM FLOATING ASSISTIVE WIDGET -->
+    <div id="stenoFabContainer" style="bottom: 24px; right: 18px;">
+        <div id="stenoFabMenu">
+            <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
+            <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="fab-item fab-yt" title="YouTube"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
+            <a href="https://www.instagram.com/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item fab-ig" title="Instagram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+            <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item" style="background-color:#1877F2;" title="Facebook Page" aria-label="Follow Stenogym on Facebook"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
+            <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
+        </div>
+        <div id="stenoFabMain"><span class="wiggle-pencil">✏️</span></div>
+    </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCilbp4K3EXNZbG2a4R-CeZQk7ijtqQh10",
-            authDomain: "stenogym.firebaseapp.com",
-            projectId: "stenogym",
-            storageBucket: "stenogym.firebasestorage.app",
-            messagingSenderId: "227346319026",
-            appId: "1:227346319026:web:bd37156b931923532eabab"
+    <!-- FAST REST ARTICLE READER ENGINE -->
+    <script>
+        const FIRESTORE_REST_BASE = "https://firestore.googleapis.com/v1/projects/stenogym/databases/(default)/documents";
+        const BLOGS_CACHE_KEY = "steno_blogs_cache_v2";
+        const GEAR_CACHE_KEY = "steno_gear_cache_v2";
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const postId = urlParams.get('id');
+        let currentLang = urlParams.get('lang') === 'hi' ? 'hi' : (urlParams.get('lang') === 'en' ? 'en' : (localStorage.getItem('preferredLang') || 'en'));
+        let currentPost = null;
+        let allRelatedPool = [];
+        let gearPool = [];
+        let tocObserver = null;
+
+        // 1. DARK MODE ENGINE
+        const htmlTag = document.documentElement;
+        const themeBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const mobileThemeBtn = document.getElementById('mobileThemeToggleBtn');
+
+        function syncThemeIcons() {
+            const isDark = htmlTag.classList.contains('dark');
+            if (themeIcon) themeIcon.textContent = isDark ? '☀️' : '🌙';
+            if (mobileThemeBtn) mobileThemeBtn.textContent = isDark ? '☀️' : '🌙';
+        }
+        syncThemeIcons();
+
+        function toggleTheme() {
+            htmlTag.classList.toggle('dark');
+            localStorage.setItem('theme', htmlTag.classList.contains('dark') ? 'dark' : 'light');
+            syncThemeIcons();
+        }
+        themeBtn?.addEventListener('click', toggleTheme);
+        mobileThemeBtn?.addEventListener('click', toggleTheme);
+
+        // 2. MOBILE MENU & ACCORDION
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+            document.getElementById('mobileMenu')?.classList.toggle('hidden');
+        });
+        document.getElementById('mobileStenoToggle')?.addEventListener('click', () => {
+            const menu = document.getElementById('mobileStenoMenu');
+            menu?.classList.toggle('hidden');
+            menu?.classList.toggle('flex');
+            const chev = document.getElementById('stenoChevron');
+            if (chev && menu) chev.textContent = menu.classList.contains('hidden') ? '▼' : '▲';
+        });
+
+        // 3. READING PROGRESS BAR
+        window.addEventListener('scroll', () => {
+            const bar = document.getElementById('readProgressBar');
+            if (!bar) return;
+            const docEl = document.documentElement;
+            const total = docEl.scrollHeight - docEl.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct + '%';
+        }, { passive: true });
+
+        // 4. READER FONT SIZE CONTROL
+        window.setReaderFont = function(size) {
+            const body = document.getElementById('artBody');
+            if (!body) return;
+            const valid = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
+            body.classList.remove('font-sm', 'font-md', 'font-lg');
+            body.classList.add('font-' + valid);
+            localStorage.setItem('stenoReaderFont', valid);
+
+            ['sm', 'md', 'lg'].forEach(s => {
+                const btn = document.getElementById('btnFont' + s.charAt(0).toUpperCase() + s.slice(1));
+                if (!btn) return;
+                if (s === valid) {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-xs transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+                }
+            });
+        };
+        setReaderFont(localStorage.getItem('stenoReaderFont') || 'md');
+
+        // 5. SHARE ACTIONS
+        window.shareArticle = async function(channel, btnEl) {
+            const url = window.location.href;
+            const title = document.title;
+            if (channel === 'whatsapp') {
+                window.open(`https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`, '_blank', 'noopener,noreferrer');
+            } else if (channel === 'telegram') {
+                window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`, '_blank', 'noopener,noreferrer');
+            } else {
+                try {
+                    if (navigator.clipboard) await navigator.clipboard.writeText(url);
+                    if (btnEl) {
+                        const orig = btnEl.innerHTML;
+                        btnEl.innerHTML = '✅ ' + (currentLang === 'hi' ? 'कॉपी!' : 'Copied!');
+                        setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+                    }
+                } catch (e) {
+                    prompt('Copy article link:', url);
+                }
+            }
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        let currentPost = null;
-        const urlParams = new URLSearchParams(window.location.search);
-        let currentLang = urlParams.get('lang') === 'hi' ? 'hi' : 'en';
-
-        // UI Toggles
-        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-            document.getElementById('mobileMenu').classList.toggle('hidden');
-        });
-        
-        // Steno Room Mobile Accordion Toggle
-        const stenoToggle = document.getElementById('mobileStenoToggle');
-        if(stenoToggle) {
-            stenoToggle.addEventListener('click', () => {
-                const menu = document.getElementById('mobileStenoMenu');
-                menu.classList.toggle('hidden'); menu.classList.toggle('flex');
-                document.getElementById('stenoChevron').textContent = menu.classList.contains('hidden') ? '▼' : '▲';
-            });
-        }
-
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const mobileThemeToggleBtn = document.getElementById('mobileThemeToggleBtn');
-        const themeIcon = document.getElementById('themeIcon');
-        
-        function updateThemeIcon() {
-            if (themeIcon) themeIcon.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
-            if (mobileThemeToggleBtn) mobileThemeToggleBtn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
-        }
-        updateThemeIcon();
-
-        themeToggleBtn.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-            updateThemeIcon();
-        });
-        mobileThemeToggleBtn.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-            updateThemeIcon();
-        });
-
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                document.getElementById('desktopLoginBtn')?.classList.add('hidden');
-                document.getElementById('mobileLoginBtn')?.classList.add('hidden');
-                document.getElementById('navDashboard')?.classList.remove('hidden');
-                document.getElementById('navDashboardMob')?.classList.remove('hidden');
-                document.getElementById('btnLogout')?.classList.remove('hidden');
-                document.getElementById('mobileLogoutBtn')?.classList.remove('hidden');
-                
-                // Attach logout handlers
-                const logoutAction = () => signOut(auth).then(() => window.location.reload());
-                document.getElementById('btnLogout').onclick = logoutAction;
-                document.getElementById('mobileLogoutBtn').onclick = logoutAction;
-            } else {
-                document.getElementById('desktopLoginBtn')?.classList.remove('hidden');
-                document.getElementById('mobileLoginBtn')?.classList.remove('hidden');
-                document.getElementById('navDashboard')?.classList.add('hidden');
-                document.getElementById('navDashboardMob')?.classList.add('hidden');
-                document.getElementById('btnLogout')?.classList.add('hidden');
-                document.getElementById('mobileLogoutBtn')?.classList.add('hidden');
+        // 6. PARSERS, SANITIZERS (SAFE TABLES INCLUDED!) & PALETTE
+        function formatRestDocument(doc) {
+            function parseValue(val) {
+                if (!val || typeof val !== 'object') return null;
+                if (val.stringValue !== undefined) return val.stringValue;
+                if (val.booleanValue !== undefined) return val.booleanValue;
+                if (val.integerValue !== undefined) return parseInt(val.integerValue, 10);
+                if (val.doubleValue !== undefined) return parseFloat(val.doubleValue);
+                if (val.timestampValue !== undefined) return val.timestampValue;
+                if (val.arrayValue !== undefined) return val.arrayValue.values ? val.arrayValue.values.map(parseValue) : [];
+                if (val.mapValue !== undefined && val.mapValue.fields) {
+                    const mapObj = {};
+                    for (const [k, v] of Object.entries(val.mapValue.fields)) mapObj[k] = parseValue(v);
+                    return mapObj;
+                }
+                return null;
             }
-        });
-
-        function escapeHtml(value) {
-            const div = document.createElement('div');
-            div.textContent = value ?? '';
-            return div.innerHTML;
+            const data = {};
+            if (doc && doc.fields) {
+                for (const [key, val] of Object.entries(doc.fields)) data[key] = parseValue(val);
+            }
+            return { id: doc?.name ? doc.name.split('/').pop() : '', ...data };
         }
 
-        function sanitizeUrl(value) {
+        function escapeHtml(v) {
+            const d = document.createElement('div');
+            d.textContent = v ?? '';
+            return d.innerHTML;
+        }
+
+        function escapeJsStr(v) {
+            return String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function sanitizeUrl(v) {
             try {
-                const url = new URL(value, window.location.href);
-                return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : '';
+                const u = new URL(v, window.location.href);
+                return ['http:', 'https:', 'mailto:'].includes(u.protocol) ? u.href : '';
             } catch {
                 return '';
             }
@@ -457,93 +654,234 @@
         function sanitizeArticleHtml(html) {
             const template = document.createElement('template');
             template.innerHTML = html || '';
-            const allowedTags = new Set(['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'a', 'img']);
-            const allowedAttrs = new Set(['href', 'target', 'rel', 'src', 'alt', 'title']);
+            const allowedTags = new Set([
+                'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'mark', 'sup', 'sub', 'hr',
+                'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'a', 'img',
+                'pre', 'code', 'span', 'div', 'figure', 'figcaption',
+                'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col'
+            ]);
+            const allowedAttrs = new Set(['href', 'target', 'rel', 'src', 'alt', 'title', 'colspan', 'rowspan', 'scope']);
 
-            template.content.querySelectorAll('*').forEach((el) => {
+            // Strip script/style/iframe completely before walking
+            template.content.querySelectorAll('script, style, iframe, object, embed, form').forEach(el => el.remove());
+
+            template.content.querySelectorAll('*').forEach(el => {
                 const tag = el.tagName.toLowerCase();
                 if (!allowedTags.has(tag)) {
                     el.replaceWith(document.createTextNode(el.textContent || ''));
                     return;
                 }
-                [...el.attributes].forEach((attr) => {
+                [...el.attributes].forEach(attr => {
                     const name = attr.name.toLowerCase();
                     if (name.startsWith('on') || !allowedAttrs.has(name)) {
                         el.removeAttribute(attr.name);
                         return;
                     }
                     if (name === 'href' || name === 'src') {
-                        const cleanUrl = sanitizeUrl(attr.value);
-                        if (cleanUrl) el.setAttribute(name, cleanUrl);
+                        const clean = sanitizeUrl(attr.value);
+                        if (clean) el.setAttribute(name, clean);
                         else el.removeAttribute(attr.name);
                     }
                 });
-                if (tag === 'a') el.setAttribute('rel', 'noopener noreferrer');
+                if (tag === 'a') {
+                    el.setAttribute('rel', 'noopener noreferrer');
+                    const href = el.getAttribute('href') || '';
+                    if (href.startsWith('http') && !href.includes('stenogym.com')) {
+                        el.setAttribute('target', '_blank');
+                    }
+                }
+                if (tag === 'img') {
+                    el.setAttribute('loading', 'lazy');
+                    el.setAttribute('decoding', 'async');
+                }
             });
+
+            // Wrap every table in a responsive horizontal-scroll wrapper
+            template.content.querySelectorAll('table').forEach(tbl => {
+                if (tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+                const wrap = document.createElement('div');
+                wrap.className = 'table-wrap';
+                tbl.parentNode.insertBefore(wrap, tbl);
+                wrap.appendChild(tbl);
+            });
+
             return template.innerHTML;
         }
 
-        window.setLanguage = function(lang) {
-            currentLang = lang;
-            
-            // Grab both Desktop and Mobile buttons
+        function getCategoryVisual(catName) {
+            const lc = (catName || '').toLowerCase();
+            if (lc.includes('speed') || lc.includes('steno') || lc.includes('shorthand')) {
+                return { grad: 'from-indigo-700 via-blue-700 to-cyan-600', icon: '⚡', tag: 'SPEED & STENO' };
+            }
+            if (lc.includes('exam') || lc.includes('ssc') || lc.includes('strategy') || lc.includes('prep')) {
+                return { grad: 'from-emerald-700 via-teal-700 to-cyan-600', icon: '🎯', tag: 'EXAM STRATEGY' };
+            }
+            if (lc.includes('fundamental') || lc.includes('pitman') || lc.includes('basic') || lc.includes('grammar')) {
+                return { grad: 'from-violet-700 via-purple-700 to-fuchsia-600', icon: '✏️', tag: 'FUNDAMENTALS' };
+            }
+            if (lc.includes('bank') || lc.includes('ibps') || lc.includes('rbi') || lc.includes('econ')) {
+                return { grad: 'from-amber-600 via-orange-600 to-rose-600', icon: '🏦', tag: 'BANKING & GK' };
+            }
+            return { grad: 'from-slate-800 via-indigo-900 to-blue-800', icon: '📘', tag: 'STUDY GUIDE' };
+        }
+
+        function stripHtml(str) {
+            const d = document.createElement('div');
+            d.innerHTML = str || '';
+            return (d.textContent || d.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function formatDateStr(ts) {
+            if (!ts) return currentLang === 'hi' ? 'हाल ही में' : 'Recently';
+            const ms = Date.parse(ts);
+            if (isNaN(ms)) return currentLang === 'hi' ? 'हाल ही में' : 'Recently';
+            return new Date(ms).toLocaleDateString(currentLang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // 7. LANGUAGE ENGINE
+        function syncLangUI() {
             const btnsEn = [document.getElementById('btnLangEn'), document.getElementById('btnLangEnMob')];
             const btnsHi = [document.getElementById('btnLangHi'), document.getElementById('btnLangHiMob')];
-
-            // Toggle active classes safely
-            if (lang === 'en') {
-                btnsEn.forEach(btn => { if(btn) { btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.remove('text-slate-400', 'hover:text-white'); }});
-                btnsHi.forEach(btn => { if(btn) { btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.add('text-slate-400', 'hover:text-white'); }});
+            if (currentLang === 'en') {
+                btnsEn.forEach(btn => { if (btn) { btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.remove('text-slate-400', 'hover:text-white'); }});
+                btnsHi.forEach(btn => { if (btn) { btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.add('text-slate-400', 'hover:text-white'); }});
             } else {
-                btnsHi.forEach(btn => { if(btn) { btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.remove('text-slate-400', 'hover:text-white'); }});
-                btnsEn.forEach(btn => { if(btn) { btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.add('text-slate-400', 'hover:text-white'); }});
+                btnsHi.forEach(btn => { if (btn) { btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.remove('text-slate-400', 'hover:text-white'); }});
+                btnsEn.forEach(btn => { if (btn) { btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm'); btn.classList.add('text-slate-400', 'hover:text-white'); }});
             }
-            
-            // Translate all elements with data-en/data-hi attributes
+
             document.querySelectorAll('.translation-el').forEach(el => {
-                if(lang === 'hi' && el.hasAttribute('data-hi')) { el.innerHTML = el.getAttribute('data-hi'); } 
-                else if(el.hasAttribute('data-en')) { el.innerHTML = el.getAttribute('data-en'); }
+                if (currentLang === 'hi' && el.hasAttribute('data-hi')) el.innerHTML = el.getAttribute('data-hi');
+                else if (el.hasAttribute('data-en')) el.innerHTML = el.getAttribute('data-en');
             });
-            
-            // Trigger page-specific data re-renders (checks if the function exists on the current page)
-            if (typeof resetAndFetchBlogs === 'function') resetAndFetchBlogs();
-            if (typeof updateProgress === 'function') updateProgress();
-            if (typeof renderFeedCards === 'function') renderFeedCards();
-            if (typeof renderTopicListUI === 'function') {
-                if (typeof activeTopicsList !== 'undefined' && activeTopicsList.length > 0) renderTopicListUI();
-                if (typeof currentTopicId !== 'undefined' && currentTopicId) selectTopic(currentTopicId);
-                if (typeof updateDrillBadge === 'function') updateDrillBadge();
-            }
-            if (typeof renderArticleContent === 'function' && typeof currentPost !== 'undefined' && currentPost) renderArticleContent();
+        }
+
+        window.setLanguage = function(lang) {
+            currentLang = lang === 'hi' ? 'hi' : 'en';
+            localStorage.setItem('preferredLang', currentLang);
+            syncLangUI();
+            if (currentPost) renderArticleContent();
+            renderRelatedArticles();
+            renderPostArticleGear();
         };
 
+        // 8. AUTO-GENERATED TABLE OF CONTENTS (MOBILE + STICKY DESKTOP)
+        function buildTableOfContents() {
+            if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+
+            const bodyEl = document.getElementById('artBody');
+            const headings = Array.from(bodyEl.querySelectorAll('h2, h3'));
+            const desktopCard = document.getElementById('desktopTocCard');
+            const desktopList = document.getElementById('desktopTocList');
+            const mobileBox = document.getElementById('mobileTocBox');
+            const mobileList = document.getElementById('mobileTocList');
+
+            if (headings.length < 2) {
+                desktopCard?.classList.add('hidden');
+                mobileBox?.classList.add('hidden');
+                return;
+            }
+
+            const items = headings.map((h, i) => {
+                const slug = 'sec-' + i + '-' + (h.textContent || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32);
+                h.id = slug;
+                return { id: slug, text: h.textContent.trim(), isSub: h.tagName.toLowerCase() === 'h3' };
+            });
+
+            desktopList.innerHTML = items.map((it, idx) => `
+                <li>
+                    <a href="#${it.id}" data-toc-id="${it.id}" class="toc-link block py-1.5 ${it.isSub ? 'pl-5 text-[11px]' : 'pl-3 font-semibold'} pr-2 rounded-r-lg border-l-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition ${idx === 0 ? 'active' : ''}">
+                        ${escapeHtml(it.text)}
+                    </a>
+                </li>
+            `).join('');
+
+            mobileList.innerHTML = items.map(it => `
+                <li class="${it.isSub ? 'pl-4' : ''}">
+                    <a href="#${it.id}" onclick="document.getElementById('mobileTocBox').open=false;" class="text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 block py-0.5">
+                        ${it.isSub ? '↳ ' : '• '}${escapeHtml(it.text)}
+                    </a>
+                </li>
+            `).join('');
+
+            desktopCard?.classList.remove('hidden');
+            mobileBox?.classList.remove('hidden');
+
+            if ('IntersectionObserver' in window) {
+                tocObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.id;
+                            desktopList.querySelectorAll('.toc-link').forEach(a => {
+                                a.classList.toggle('active', a.getAttribute('data-toc-id') === id);
+                            });
+                        }
+                    });
+                }, { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 });
+                headings.forEach(h => tocObserver.observe(h));
+            }
+        }
+
+        // 9. RENDER ARTICLE CONTENT + DYNAMIC SEO SCHEMA
         function renderArticleContent() {
             const post = currentPost;
-            const title = currentLang === 'hi' && post.title_hi ? post.title_hi : (post.title || 'Untitled Article');
-            const body = currentLang === 'hi' && post.content_hi ? post.content_hi : (post.content || '');
-            const date = post.createdAt ? post.createdAt.toDate().toLocaleDateString(currentLang === 'hi' ? 'hi-IN' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : "Recently";
-            const readTime = Math.max(1, Math.ceil((body || "").split(" ").length / 200));
+            if (!post) return;
+
+            const title = (currentLang === 'hi' && post.title_hi) ? post.title_hi : (post.title || 'Untitled Guide');
+            const bodyHtml = (currentLang === 'hi' && post.content_hi) ? post.content_hi : (post.content || '');
+            const plainText = stripHtml(bodyHtml);
+            const wordCount = plainText.split(/\s+/).filter(Boolean).length;
+            const readTime = Math.max(1, Math.ceil(wordCount / 200));
+            const category = currentLang === 'hi' ? (post.category_hi || post.category || 'Guide') : (post.category || 'Guide');
+            const dateStr = formatDateStr(post.createdAt);
+            const imgUrl = sanitizeUrl(post.image || '');
+            const vis = getCategoryVisual(post.category);
 
             document.title = `${title} | Stenogym Blog`;
+            document.getElementById('crumbCategory').textContent = category;
+            document.getElementById('artCategory').textContent = category;
+            document.getElementById('artMeta').textContent = `⏱️ ${readTime} ${currentLang === 'hi' ? 'मिनट पढ़ें' : 'Min Read'} • ${dateStr}`;
             document.getElementById('artTitle').textContent = title;
-            document.getElementById('artCategory').textContent = currentLang === 'hi' ? (post.category_hi || post.category || 'Guide') : (post.category || 'Guide');
-            document.getElementById('artMeta').textContent = `⏱️ ${readTime} ${currentLang === 'hi' ? 'मिनट' : 'Min Read'} • ${date}`;
-            document.getElementById('artBody').innerHTML = sanitizeArticleHtml(body);
-            // Dynamic Article + BreadcrumbList JSON-LD Schema for 2026 SEO & Discover
+
+            // Render Full-Bleed Cover OR Rich Layered Editorial Banner
+            const coverWrap = document.getElementById('artCoverWrap');
+            const fallbackHero = `
+                <div class="hero-fallback ${imgUrl ? 'hidden' : 'flex'} absolute inset-0 bg-gradient-to-br ${vis.grad} cover-dot-grid flex-col justify-between p-6 md:p-8">
+                    <div class="absolute -right-8 -bottom-8 text-[160px] opacity-15 select-none pointer-events-none transform rotate-12">${vis.icon}</div>
+                    <div class="relative z-10 flex items-center justify-between gap-2">
+                        <span class="bg-white/20 backdrop-blur-md border border-white/25 text-white font-black text-[11px] px-3 py-1 rounded-full uppercase tracking-wider">${escapeHtml(category)}</span>
+                        <span class="bg-slate-950/35 backdrop-blur-md text-white font-bold text-[11px] px-3 py-1 rounded-full">⏱️ ${readTime} ${currentLang === 'hi' ? 'मिनट' : 'Min Read'}</span>
+                    </div>
+                    <div class="relative z-10 mt-auto flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-3xl shadow-lg flex-shrink-0">${vis.icon}</div>
+                        <div>
+                            <div class="text-[11px] font-black uppercase tracking-widest text-white/80">STENOGYM EDITORIAL &bull; ${vis.tag}</div>
+                            <div class="text-white font-black text-base md:text-xl line-clamp-2 leading-snug mt-0.5">${escapeHtml(title)}</div>
+                        </div>
+                    </div>
+                </div>`;
+
+            coverWrap.innerHTML = imgUrl
+                ? `<img src="${imgUrl}" alt="${escapeHtml(title)}" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-900/15 to-transparent"></div>${fallbackHero}`
+                : fallbackHero;
+
+            document.getElementById('artBody').innerHTML = sanitizeArticleHtml(bodyHtml);
+            buildTableOfContents();
+
+            // Inject Article + BreadcrumbList JSON-LD Schema
             try {
-                const descPlain = (body || '').replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+                const descPlain = plainText.slice(0, 160);
                 document.querySelector('meta[name="description"]')?.setAttribute('content', descPlain || title);
                 document.querySelector('meta[property="og:title"]')?.setAttribute('content', `${title} | Stenogym`);
                 document.querySelector('meta[property="og:description"]')?.setAttribute('content', descPlain || title);
-                const imgUrl = sanitizeUrl(post.image || '');
                 if (imgUrl) {
                     let ogImg = document.querySelector('meta[property="og:image"]');
                     if (!ogImg) { ogImg = document.createElement('meta'); ogImg.setAttribute('property', 'og:image'); document.head.appendChild(ogImg); }
                     ogImg.setAttribute('content', imgUrl);
                 }
-                const oldSchema = document.getElementById('dynamic-article-schema');
-                if (oldSchema) oldSchema.remove();
-                const publishedIso = post.createdAt && typeof post.createdAt.toDate === 'function' ? post.createdAt.toDate().toISOString() : new Date().toISOString();
+
+                document.getElementById('dynamic-article-schema')?.remove();
+                const pubIso = post.createdAt && !isNaN(Date.parse(post.createdAt)) ? new Date(post.createdAt).toISOString() : new Date().toISOString();
                 const schemaObj = {
                     "@context": "https://schema.org",
                     "@graph": [
@@ -551,11 +889,14 @@
                             "@type": "Article",
                             "headline": title,
                             "description": descPlain || title,
+                            "articleSection": category,
+                            "wordCount": wordCount,
+                            "inLanguage": currentLang === 'hi' ? 'hi-IN' : 'en-IN',
                             "image": imgUrl ? [imgUrl] : undefined,
-                            "datePublished": publishedIso,
-                            "dateModified": publishedIso,
+                            "datePublished": pubIso,
+                            "dateModified": pubIso,
                             "author": { "@type": "Organization", "name": "Stenogym Editorial Desk", "url": "https://stenogym.com/about.html" },
-                            "publisher": { "@type": "Organization", "name": "Stenogym", "url": "https://stenogym.com" },
+                            "publisher": { "@type": "Organization", "name": "Stenogym", "url": "https://stenogym.com/" },
                             "mainEntityOfPage": { "@type": "WebPage", "@id": window.location.href }
                         },
                         {
@@ -576,270 +917,309 @@
             } catch (e) {}
         }
 
-        async function loadArticle() {
-            const postId = urlParams.get('id');
+        // 10. SMART KEEP READING (SAME CATEGORY FIRST + RICH COVER ARTWORK)
+        function renderRelatedArticles() {
+            const sec = document.getElementById('keepReadingSection');
+            const grid = document.getElementById('relatedGrid');
+            if (!sec || !grid || !currentPost || allRelatedPool.length === 0) return;
 
+            const others = allRelatedPool.filter(p => p.id !== currentPost.id);
+            if (others.length === 0) { sec.classList.add('hidden'); return; }
+
+            const sameCat = others.filter(p => (p.category || '').toLowerCase() === (currentPost.category || '').toLowerCase());
+            const diffCat = others.filter(p => (p.category || '').toLowerCase() !== (currentPost.category || '').toLowerCase());
+            const picks = [...sameCat, ...diffCat].slice(0, 2);
+
+            grid.innerHTML = picks.map(p => {
+                const title = (currentLang === 'hi' && p.title_hi) ? p.title_hi : (p.title || 'Untitled Guide');
+                const cat = currentLang === 'hi' ? (p.category_hi || p.category || 'Guide') : (p.category || 'Guide');
+                const raw = (currentLang === 'hi' && p.content_hi) ? p.content_hi : (p.content || '');
+                const plain = stripHtml(raw);
+                const mins = Math.max(1, Math.ceil(plain.split(/\s+/).filter(Boolean).length / 200));
+                const imgUrl = sanitizeUrl(p.image || '');
+                const vis = getCategoryVisual(p.category);
+
+                const fallbackCover = `
+                    <div class="${imgUrl ? 'hidden' : 'flex'} absolute inset-0 bg-gradient-to-br ${vis.grad} cover-dot-grid flex-col justify-between p-4">
+                        <div class="absolute -right-5 -bottom-5 text-8xl opacity-15 select-none pointer-events-none rotate-12 group-hover:scale-110 transition-transform duration-500">${vis.icon}</div>
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <span class="bg-white/20 backdrop-blur-md border border-white/25 text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider">${escapeHtml(cat)}</span>
+                            <span class="bg-slate-950/35 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full">⏱️ ${mins} ${currentLang === 'hi' ? 'मिनट' : 'Min'}</span>
+                        </div>
+                        <div class="relative z-10 mt-auto w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-xl shadow-md">${vis.icon}</div>
+                    </div>`;
+
+                const coverHtml = imgUrl
+                    ? `<img src="${imgUrl}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/20 to-transparent p-4 flex items-start justify-between"><span class="bg-slate-950/65 backdrop-blur-md text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase">${escapeHtml(cat)}</span><span class="bg-slate-950/65 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full">⏱️ ${mins} ${currentLang === 'hi' ? 'मिनट' : 'Min'}</span></div>${fallbackCover}`
+                    : fallbackCover;
+
+                return `
+                    <a href="article.html?id=${encodeURIComponent(p.id)}&lang=${currentLang}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-lift flex flex-col group">
+                        <div class="relative h-40 w-full overflow-hidden bg-slate-900">${coverHtml}</div>
+                        <div class="p-4 md:p-5 flex flex-col flex-grow">
+                            <h4 class="text-sm md:text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-2 mb-3 flex-grow">${escapeHtml(title)}</h4>
+                            <span class="text-xs font-black text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1">${currentLang === 'hi' ? 'गाइड पढ़ें' : 'Read Guide'} &rarr;</span>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+
+            sec.classList.remove('hidden');
+        }
+
+        // 11. POST-ARTICLE RECOMMENDED BOOKS & MOCK PASSES (LIVE REST)
+        function extractCouponCode(p) {
+            const text = `${p.badge || ''} ${p.note || ''}`;
+            const m = text.match(/(?:code|coupon)\s*[:\-]?\s*([A-Z0-9]{4,16})\b/i);
+            return m ? m[1].toUpperCase() : '';
+        }
+
+        window.copyPostCoupon = async function(code, btnEl) {
+            try {
+                if (navigator.clipboard) await navigator.clipboard.writeText(code);
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '✅ ' + escapeHtml(code);
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+            } catch (e) { prompt('Copy code:', code); }
+        };
+
+        function renderPostArticleGear() {
+            const sec = document.getElementById('postArticleGear');
+            const grid = document.getElementById('postArticleGearGrid');
+            if (!sec || !grid || !currentPost || gearPool.length === 0) return;
+
+            const featured = gearPool.filter(p => p.featured);
+            const picks = (featured.length >= 2 ? featured : gearPool).slice(0, 2);
+
+            grid.innerHTML = picks.map(p => {
+                const isMock = /mock/i.test(p.category || '');
+                const name = (currentLang === 'hi' && p.name_hi) ? p.name_hi : (p.name || 'Recommended Pick');
+                const imgUrl = sanitizeUrl(p.image || '');
+                const linkUrl = sanitizeUrl(p.link || '') || 'gear.html';
+                const badge = p.badge || (isMock ? 'MOCK PASS' : 'TOP PICK');
+                const code = extractCouponCode(p);
+
+                const thumbFallback = `<div class="${imgUrl ? 'hidden' : 'flex'} w-full h-full items-center justify-center text-2xl ${isMock ? 'bg-amber-100 dark:bg-amber-900/40' : 'bg-indigo-50 dark:bg-indigo-900/40'}">${isMock ? '🎯' : '📘'}</div>`;
+                const thumbHtml = imgUrl
+                    ? `<img src="${imgUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1.5 mix-blend-multiply dark:mix-blend-normal">${thumbFallback}`
+                    : thumbFallback;
+
+                return `
+                    <div class="p-4 rounded-2xl border ${isMock ? 'bg-amber-50/70 dark:bg-amber-900/15 border-amber-200 dark:border-amber-800/60' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'} flex flex-col justify-between gap-3">
+                        <div class="flex gap-3.5 items-start">
+                            <div class="w-16 h-20 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                ${thumbHtml}
+                            </div>
+                            <div class="min-w-0">
+                                <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${isMock ? 'bg-amber-400 text-slate-950' : 'bg-rose-500 text-white'} mb-1">${escapeHtml(badge)}</span>
+                                <h4 class="font-black text-xs md:text-sm text-slate-900 dark:text-white line-clamp-2 leading-snug">${escapeHtml(name)}</h4>
+                                ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.note)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${code ? `<button type="button" onclick="copyPostCoupon('${escapeJsStr(code)}', this)" class="px-3 py-2 rounded-xl border border-dashed border-amber-500 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300 text-[11px] font-black hover:bg-amber-100 transition">📋 ${escapeHtml(code)}</button>` : ''}
+                            <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="flex-grow text-center py-2 px-3 rounded-xl text-xs font-black transition ${isMock ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950' : 'bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 text-white'}">
+                                ${isMock ? (currentLang === 'hi' ? 'ऑफ़र देखें →' : 'View Pass & Offer →') : (currentLang === 'hi' ? 'नवीनतम कीमत →' : 'Check Latest Price →')}
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            sec.classList.remove('hidden');
+        }
+
+        // 12. INSTANT CACHE PAINT + PARALLEL REST FETCHING
+        async function fetchJsonTimeout(url) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        function showArticleUI() {
+            document.getElementById('articleSkeleton')?.classList.add('hidden');
+            document.getElementById('articleError')?.classList.add('hidden');
+            document.getElementById('articleContainer')?.classList.remove('hidden');
+            document.getElementById('freePracticeBento')?.classList.remove('hidden');
+        }
+
+        function showErrorUI(msg) {
+            document.getElementById('articleSkeleton')?.classList.add('hidden');
+            document.getElementById('articleContainer')?.classList.add('hidden');
+            const errBox = document.getElementById('articleError');
+            errBox.classList.remove('hidden');
+            errBox.innerHTML = `
+                <div class="text-4xl">📄</div>
+                <h2 class="text-lg font-black text-rose-500">${escapeHtml(msg)}</h2>
+                <a href="blog.html" class="inline-block bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-5 py-2.5 rounded-xl transition">← Return to Blog Hub</a>
+            `;
+        }
+
+        async function loadArticlePage() {
+            syncLangUI();
             if (!postId) {
-                document.getElementById('loadingMsg').innerHTML = `<span class="text-rose-500">Article not found!</span><br><a href="blog.html" class="text-indigo-600 text-sm underline mt-2 inline-block">Return to Blog Hub</a>`;
+                showErrorUI(currentLang === 'hi' ? 'लेख नहीं मिला!' : 'Article not found!');
                 return;
             }
 
+            // 1. Instant 0ms paint if user navigated from blog.html (sessionStorage hit)
+            let paintedFromCache = false;
             try {
-                const docRef = doc(db, "blogs", postId);
-                const docSnap = await getDoc(docRef);
-                
-                if (docSnap.exists()) {
-                    currentPost = docSnap.data();
-
-                    const imageUrl = sanitizeUrl(currentPost.image || '');
-                    if (imageUrl) {
-                        document.getElementById('artFeaturedImage').src = imageUrl;
-                        document.getElementById('artImageContainer').classList.remove('hidden');
+                const bCache = JSON.parse(sessionStorage.getItem(BLOGS_CACHE_KEY) || 'null');
+                if (bCache && Array.isArray(bCache.items)) {
+                    allRelatedPool = bCache.items;
+                    const hit = bCache.items.find(p => p.id === postId);
+                    if (hit) {
+                        currentPost = hit;
+                        renderArticleContent();
+                        showArticleUI();
+                        renderRelatedArticles();
+                        paintedFromCache = true;
                     }
-
-                    window.setLanguage(currentLang);
-
-                    document.getElementById('loadingMsg').classList.add('hidden');
-                    document.getElementById('articleContainer').classList.remove('hidden');
-                    document.getElementById('bottomPromos').classList.remove('hidden');
-
-                    loadRelatedArticles(postId);
-                } else {
-                    document.getElementById('loadingMsg').innerHTML = `<span class="text-rose-500">Article no longer exists!</span>`;
                 }
-            } catch (error) {
-                console.error("Error fetching article:", error);
-                document.getElementById('loadingMsg').innerHTML = `<span class="text-rose-500">Error loading article. Check connection.</span>`;
+                const gCache = JSON.parse(sessionStorage.getItem(GEAR_CACHE_KEY) || 'null');
+                if (gCache && Array.isArray(gCache.items)) {
+                    gearPool = gCache.items;
+                    if (currentPost) renderPostArticleGear();
+                }
+            } catch (e) {}
+
+            // 2. Parallel REST fetch for fresh article + related blogs + store picks
+            const [postRes, listRes, gearRes] = await Promise.allSettled([
+                fetchJsonTimeout(`${FIRESTORE_REST_BASE}/blogs/${encodeURIComponent(postId)}`),
+                allRelatedPool.length > 1 ? Promise.resolve(null) : fetchJsonTimeout(`${FIRESTORE_REST_BASE}/blogs?pageSize=25`),
+                gearPool.length > 0 ? Promise.resolve(null) : fetchJsonTimeout(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`)
+            ]);
+
+            if (postRes.status === 'fulfilled' && postRes.value) {
+                currentPost = formatRestDocument(postRes.value);
+                renderArticleContent();
+                showArticleUI();
+            } else if (!paintedFromCache) {
+                const is404 = String(postRes.reason || '').includes('404');
+                showErrorUI(is404 ? 'This article no longer exists!' : 'Error loading article. Please check your connection.');
+                return;
             }
+
+            if (listRes.status === 'fulfilled' && listRes.value && Array.isArray(listRes.value.documents)) {
+                allRelatedPool = listRes.value.documents.map(formatRestDocument).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+            }
+            renderRelatedArticles();
+
+            if (gearRes.status === 'fulfilled' && gearRes.value && Array.isArray(gearRes.value.documents)) {
+                gearPool = gearRes.value.documents.map(formatRestDocument);
+                try { sessionStorage.setItem(GEAR_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: gearPool })); } catch (e) {}
+            }
+            renderPostArticleGear();
         }
 
-        async function loadRelatedArticles(currentPostId) {
-            const relatedGrid = document.getElementById('relatedGrid');
-            try {
-                const q = query(collection(db, "blogs"), orderBy("createdAt", "desc"), limit(3));
-                const snapshot = await getDocs(q);
-                let count = 0;
-                let html = "";
-                snapshot.forEach(docSnap => {
-                    if (docSnap.id === currentPostId || count >= 2) return;
-                    const post = docSnap.data();
-                    const readTime = Math.max(1, Math.ceil((post.content || "").split(" ").length / 200));
-                    const category = escapeHtml(currentLang === 'hi' ? (post.category_hi || post.category || 'Guide') : (post.category || 'Guide'));
-                    const title = escapeHtml(currentLang === 'hi' && post.title_hi ? post.title_hi : (post.title || 'Untitled Article'));
-                    
-                    const imageUrl = sanitizeUrl(post.image || '');
-                    const imageElement = imageUrl 
-                        ? `<img src="${imageUrl}" alt="Article Cover" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80">`
-                        : `<div class="absolute inset-0 w-full h-full bg-slate-800 flex items-center justify-center opacity-50 group-hover:scale-105 transition-transform duration-700"><span class="text-6xl">✏️</span></div>`;
+        loadArticlePage();
 
-                    html += `
-                        <a href="article.html?id=${docSnap.id}&lang=${currentLang}" class="relative w-full h-64 md:h-72 rounded-2xl overflow-hidden shadow-sm hover-lift block group flex flex-col justify-end bg-slate-900 border border-slate-800">
-                            ${imageElement}
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent z-0"></div>
-                            <div class="relative z-10 p-6">
-                                <div class="text-[10px] font-black bg-indigo-600 text-white px-2 py-1 rounded inline-block uppercase tracking-wider mb-3">${category}</div>
-                                <h4 class="text-xl font-black text-white mb-2 leading-snug drop-shadow-sm group-hover:text-indigo-300 transition-colors line-clamp-2">${title}</h4>
-                                <div class="text-xs font-bold text-slate-300">⏱️ ${readTime} ${currentLang === 'hi' ? 'मिनट' : 'Min Read'}</div>
-                            </div>
-                        </a>
-                    `;
-                    count++;
+        // FAB Controller
+        document.addEventListener("DOMContentLoaded", () => {
+            const fabContainer = document.getElementById('stenoFabContainer');
+            const fabMain = document.getElementById('stenoFabMain');
+            const fabMenu = document.getElementById('stenoFabMenu');
+            const shareBtn = document.getElementById('fabShareBtn');
+            const fabSize = 52;
+            const isMobile = window.innerWidth < 768 || ('ontouchstart' in window);
+
+            if (isMobile) {
+                fabMain?.addEventListener('click', (e) => { e.stopPropagation(); fabMenu?.classList.toggle('active'); });
+            } else if (fabContainer && fabMain) {
+                const savedX = localStorage.getItem('stenoFabX'), savedY = localStorage.getItem('stenoFabY');
+                if (savedX !== null && savedY !== null) {
+                    const x = parseInt(savedX, 10), y = parseInt(savedY, 10);
+                    if (x >= 0 && x <= window.innerWidth - fabSize && y >= 0 && y <= window.innerHeight - fabSize) {
+                        fabContainer.style.left = x + 'px'; fabContainer.style.top = y + 'px';
+                        fabContainer.style.right = 'auto'; fabContainer.style.bottom = 'auto';
+                    }
+                }
+                let isDragging = false, hasDragged = false, startX = 0, startY = 0, initialX = 0, initialY = 0;
+                fabMain.addEventListener('mousedown', (e) => {
+                    if (e.target.closest('#stenoFabMenu')) return;
+                    isDragging = true; hasDragged = false; startX = e.clientX; startY = e.clientY;
+                    initialX = fabContainer.offsetLeft; initialY = fabContainer.offsetTop;
+                    document.body.style.userSelect = "none";
                 });
-                
-                if (count > 0) {
-                    relatedGrid.innerHTML = html;
-                    document.getElementById('keepReadingSection').classList.remove('hidden');
-                }
-            } catch (error) {
-                console.error("Error loading related articles:", error);
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.clientX - startX, dy = e.clientY - startY;
+                    if (Math.abs(dx) > 12 || Math.abs(dy) > 12) hasDragged = true;
+                    if (!hasDragged) return;
+                    fabMenu?.classList.remove('active');
+                    fabContainer.style.left = Math.max(0, Math.min(initialX + dx, window.innerWidth - fabSize)) + 'px';
+                    fabContainer.style.top = Math.max(0, Math.min(initialY + dy, window.innerHeight - fabSize)) + 'px';
+                    fabContainer.style.right = 'auto'; fabContainer.style.bottom = 'auto';
+                });
+                document.addEventListener('mouseup', () => {
+                    if (!isDragging) return;
+                    isDragging = false; document.body.style.userSelect = "auto";
+                    if (hasDragged) {
+                        const targetX = (fabContainer.offsetLeft < window.innerWidth / 2) ? 10 : window.innerWidth - (fabSize + 10);
+                        fabContainer.style.transition = "left 0.3s ease-out";
+                        fabContainer.style.left = targetX + 'px';
+                        localStorage.setItem('stenoFabX', targetX);
+                        localStorage.setItem('stenoFabY', fabContainer.offsetTop);
+                        setTimeout(() => { fabContainer.style.transition = ""; }, 300);
+                    } else { fabMenu?.classList.toggle('active'); }
+                });
             }
-        }
-
-        loadArticle();
+            document.addEventListener('click', (e) => { if (fabContainer && !fabContainer.contains(e.target)) fabMenu?.classList.remove('active'); });
+            shareBtn?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    if (navigator.share) await navigator.share({ title: document.title, text: 'Read this exam guide on Stenogym!', url: window.location.href });
+                    else { await navigator.clipboard.writeText(window.location.href); alert("Link copied to clipboard!"); }
+                } catch (err) {}
+            });
+        });
     </script>
-    <!-- ========================================== -->
-<!-- STENOGYM FLOATING ASSISTIVE WIDGET         -->
-<!-- ========================================== -->
-<style>
-    #stenoFabContainer { position: fixed; z-index: 9999; touch-action: none; user-select: none; }
-    #stenoFabMain { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); cursor: grab; position: relative; z-index: 2; transition: transform 0.2s ease; }
-    #stenoFabMain:active { cursor: grabbing; transform: scale(0.95); }
-    
-    /* Breathing Glow Effect Behind the Button */
-    #stenoFabMain::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: rgba(79, 70, 229, 0.3); z-index: -1; animation: fabPulse 2s infinite ease-in-out; }
-    @keyframes fabPulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
-    
-    /* The "Shorthand Writer" Pencil Wiggle Animation */
-    .wiggle-pencil { display: inline-block; animation: writeWiggle 4s infinite ease-in-out; transform-origin: bottom left; }
-    @keyframes writeWiggle {
-        0%, 85%, 100% { transform: rotate(0deg); }
-        88% { transform: rotate(-25deg); }
-        91% { transform: rotate(15deg); }
-        94% { transform: rotate(-10deg); }
-        97% { transform: rotate(5deg); }
-    }
-    
-    #stenoFabMenu { position: absolute; bottom: 65px; left: 50%; transform: translateX(-50%) scale(0.5); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; gap: 10px; background: white; padding: 10px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid #f1f5f9; }
-    #stenoFabMenu.active { transform: translateX(-50%) scale(1); opacity: 1; pointer-events: auto; }
-    
-    .fab-item { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; transition: transform 0.2s, filter 0.2s; text-decoration: none;}
-    .fab-item:hover { transform: scale(1.1); filter: brightness(1.1); }
-    .fab-tg { background-color: #0088cc; }
-    .fab-yt { background-color: #FF0000; }
-    .fab-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
-    .fab-share { background-color: #25D366; }
-.active-nav {
-        color: #67e8f9 !important;
-        font-weight: 900 !important;
-    }
-</style>
 
-<div id="stenoFabContainer" style="bottom: 30px; right: 20px;">
-    <!-- Hidden Menu -->
-    <div id="stenoFabMenu">
-        <!-- Telegram -->
-        <a href="https://t.me/stenogym" target="_blank" class="fab-item fab-tg" title="Join Telegram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg></a>
-        <!-- YouTube -->
-        <a href="https://youtube.com/@stenogym" target="_blank" class="fab-item fab-yt" title="YouTube"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z" clip-rule="evenodd" /></svg></a>
-        <!-- Clean Instagram Icon -->
-        <a href="https://www.instagram.com/stenogym" target="_blank" class="fab-item fab-ig" title="Instagram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-        <!-- Share Action -->
-        <a href="https://www.facebook.com/stenogym" target="_blank" rel="noopener noreferrer" class="fab-item" style="background-color:#1877F2;" title="Facebook Page" aria-label="Follow Stenogym on Facebook"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg></a>
-            <a href="#" id="fabShareBtn" class="fab-item fab-share" title="Share Content"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg></a>
-    </div>
-    
-    <!-- Main Draggable Badge with Wiggling Pencil -->
-    <div id="stenoFabMain"><span class="wiggle-pencil">✏️</span></div>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const fabContainer = document.getElementById('stenoFabContainer');
-    const fabMain = document.getElementById('stenoFabMain');
-    const fabMenu = document.getElementById('stenoFabMenu');
-    const shareBtn = document.getElementById('fabShareBtn');
-
-    let isDragging = false, hasDragged = false;
-    let startX, startY, initialX, initialY;
-    const fabSize = 56;
-
-    const isMobile = window.innerWidth < 768 || ('ontouchstart' in window);
-
-    if (isMobile) {
-        // MOBILE: Firmly anchor to bottom-right so it never gets lost off-screen
-        fabContainer.style.left = 'auto';
-        fabContainer.style.top = 'auto';
-        fabContainer.style.right = '20px';
-        fabContainer.style.bottom = '24px';
-
-        // Instant tap to toggle menu
-        fabMain.addEventListener('click', (e) => {
-            e.stopPropagation();
-            fabMenu.classList.toggle('active');
-        });
-    } else {
-        // DESKTOP: Safe drag handling
-        const savedX = localStorage.getItem('stenoFabX');
-        const savedY = localStorage.getItem('stenoFabY');
-        const fabSize = 56;
-
-        if (savedX !== null && savedY !== null) {
-            const x = parseInt(savedX, 10);
-            const y = parseInt(savedY, 10);
-            if (x >= 0 && x <= window.innerWidth - fabSize && y >= 0 && y <= window.innerHeight - fabSize) {
-                fabContainer.style.left = x + 'px';
-                fabContainer.style.top = y + 'px';
-                fabContainer.style.right = 'auto';
-                fabContainer.style.bottom = 'auto';
-            }
-        }
-
-        let isDragging = false, hasDragged = false;
-        let startX = 0, startY = 0, initialX = 0, initialY = 0;
-
-        fabMain.addEventListener('mousedown', (e) => {
-            if (e.target.closest('#stenoFabMenu')) return;
-            isDragging = true;
-            hasDragged = false;
-            startX = e.clientX;
-            startY = e.clientY;
-            initialX = fabContainer.offsetLeft;
-            initialY = fabContainer.offsetTop;
-            document.body.style.userSelect = "none";
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            if (Math.abs(dx) > 12 || Math.abs(dy) > 12) hasDragged = true;
-            if (!hasDragged) return;
-
-            fabMenu.classList.remove('active');
-            let newX = Math.max(0, Math.min(initialX + dx, window.innerWidth - fabSize));
-            let newY = Math.max(0, Math.min(initialY + dy, window.innerHeight - fabSize));
-            fabContainer.style.left = newX + 'px';
-            fabContainer.style.top = newY + 'px';
-            fabContainer.style.right = 'auto';
-            fabContainer.style.bottom = 'auto';
-        });
-
-        document.addEventListener('mouseup', () => {
-            if (!isDragging) return;
-            isDragging = false;
-            document.body.style.userSelect = "auto";
-
-            if (hasDragged) {
-                const currentX = fabContainer.offsetLeft;
-                const targetX = (currentX < window.innerWidth / 2) ? 10 : window.innerWidth - (fabSize + 10);
-                fabContainer.style.transition = "left 0.3s ease-out";
-                fabContainer.style.left = targetX + 'px';
-                localStorage.setItem('stenoFabX', targetX);
-                localStorage.setItem('stenoFabY', fabContainer.offsetTop);
-                setTimeout(() => { fabContainer.style.transition = ""; }, 300);
-            } else {
-                fabMenu.classList.toggle('active');
-            }
-        });
-    }
-
-    // Dismiss menu when clicking anywhere else
-    document.addEventListener('click', (e) => {
-        if (!fabContainer.contains(e.target)) fabMenu.classList.remove('active');
-    });
-
-    shareBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        const shareData = { title: document.title, text: 'Check out this Stenogym resource!', url: window.location.href };
-        try {
-            if (navigator.share) await navigator.share(shareData);
-            else { navigator.clipboard.writeText(window.location.href); alert("Link copied to clipboard!"); }
-        } catch (err) {}
-    });
-});
-</script>
-    <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        let currentPath = window.location.pathname.split('?')[0].split('#')[0].replace(/\/$/, '').split('/').pop().replace('.html', '');
-        if (!currentPath || currentPath === "") currentPath = 'index';
-
-        document.querySelectorAll('nav a').forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && !href.startsWith('http') && !href.startsWith('mailto')) {
-                const cleanHref = href.split('?')[0].split('#')[0].split('/').pop().replace('.html', '');
-                const targetFile = cleanHref || 'index';
-                
-                if (targetFile === currentPath) {
-                    link.classList.remove('text-slate-300', 'text-cyan-300', 'text-slate-400', 'text-slate-500', 'dark:text-slate-500');
-                    link.classList.add('active-nav');
-                    
-                    if (link.closest('.glass-nav')) {
-                        link.classList.add('text-indigo-600', 'dark:text-indigo-400');
+    <!-- NON-BLOCKING LAZY AUTH ONLY -->
+    <script type="module">
+        const loadAuthLazy = async () => {
+            try {
+                const [{ initializeApp }, { getAuth, onAuthStateChanged, signOut }] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js")
+                ]);
+                const app = initializeApp({
+                    apiKey: "AIzaSyCilbp4K3EXNZbG2a4R-CeZQk7ijtqQh10",
+                    authDomain: "stenogym.firebaseapp.com",
+                    projectId: "stenogym",
+                    storageBucket: "stenogym.firebasestorage.app",
+                    messagingSenderId: "227346319026",
+                    appId: "1:227346319026:web:bd37156b931923532eabab"
+                });
+                const auth = getAuth(app);
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        document.getElementById('desktopLoginBtn')?.classList.add('hidden');
+                        document.getElementById('mobileLoginBtn')?.classList.add('hidden');
+                        document.getElementById('navDashboard')?.classList.remove('hidden');
+                        document.getElementById('navDashboardMob')?.classList.remove('hidden');
+                        document.getElementById('btnLogout')?.classList.remove('hidden');
+                        document.getElementById('mobileLogoutBtn')?.classList.remove('hidden');
+                        const doLogout = () => signOut(auth).then(() => window.location.reload());
+                        document.getElementById('btnLogout').onclick = doLogout;
+                        document.getElementById('mobileLogoutBtn').onclick = doLogout;
+                    } else {
+                        document.getElementById('desktopLoginBtn')?.classList.remove('hidden');
+                        document.getElementById('mobileLoginBtn')?.classList.remove('hidden');
+                        document.getElementById('navDashboard')?.classList.add('hidden');
+                        document.getElementById('navDashboardMob')?.classList.add('hidden');
+                        document.getElementById('btnLogout')?.classList.add('hidden');
+                        document.getElementById('mobileLogoutBtn')?.classList.add('hidden');
                     }
-                }
-            }
-        });
-    });
-</script>
+                });
+            } catch (e) {}
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(loadAuthLazy, { timeout: 2000 });
+        else setTimeout(loadAuthLazy, 400);
+    </script>
 </body>
 </html>
