@@ -342,8 +342,8 @@
                     <button id="btnAudioBrief" onclick="toggleAudioBrief()" title="Listen to 2-Minute Audio Brief" class="flex items-center gap-1 bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-[11px] font-black px-2.5 py-2 rounded-xl transition">
                         <span id="audioIcon">🎧</span> <span id="audioLabel" class="hidden sm:inline translation-el" data-en="2m Brief" data-hi="2 मिनट">2m Brief</span>
                     </button>
-                    <button id="btnDailyPdf" onclick="triggerTelegramDownload(event, 'daily')" title="Download Daily Descriptive PDF" class="flex items-center gap-1 bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 text-[11px] font-black px-2.5 py-2 rounded-xl transition">
-                        <span>📄</span> <span class="hidden sm:inline translation-el" data-en="Daily PDF" data-hi="दैनिक PDF">Daily PDF</span>
+                    <button id="btnDailyPdf" onclick="generateDailyOneLinerPDF()" title="Open Instant 1-Page One-Liner Revision PDF" class="flex items-center gap-1 bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 text-[11px] font-black px-2.5 py-2 rounded-xl transition shadow-2xs">
+                        <span>⚡</span> <span class="hidden sm:inline translation-el" data-en="One-Liner PDF" data-hi="वन-लाइनर PDF">One-Liner PDF</span>
                     </button>
                 </div>
             </div>
@@ -361,7 +361,7 @@
             </div>
             <div class="flex items-center gap-3">
                 <a href="/current-affairs-archive" class="text-indigo-600 dark:text-indigo-400 font-black hover:underline whitespace-nowrap">📚 Full 2026 Archive</a>
-                <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="text-[#0088cc] dark:text-sky-400 font-black hover:underline whitespace-nowrap">✈ Free Daily PDFs &rarr;</a>
+                <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 font-black hover:bg-sky-100 transition whitespace-nowrap">✈ Detailed PDF (Telegram) &rarr;</a>
             </div>
         </div>
 
@@ -506,53 +506,86 @@
 
         <div id="adSlotCaBottom" class="ad-slot-wrapper mt-6" data-ad-slot="ca-bottom" data-ad-active="false" aria-label="Advertisement"></div>
 
-        <!-- CONTINUE REVISING & ECOSYSTEM BRIDGE -->
-        <section class="mt-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3">
+        <!-- CONTINUE REVISING & ECOSYSTEM BRIDGE (UPGRADED VISUAL HIERARCHY) -->
+        <section class="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
-                    <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white translation-el" data-en="🚀 Continue Your Exam Revision (100% Free)" data-hi="🚀 अपनी परीक्षा तैयारी जारी रखें (100% मुफ़्त)">🚀 Continue Your Exam Revision (100% Free)</h2>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">100% Free Study Ecosystem</span>
+                    <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white mt-0.5 translation-el" data-en="🚀 Continue Your Exam Revision" data-hi="🚀 अपनी परीक्षा तैयारी जारी रखें">🚀 Continue Your Exam Revision</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">All online Current Affairs decks, Static GK vaults, and Steno Room tools stay free forever.</p>
                 </div>
-                <a href="/current-affairs-archive" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-xs transition text-center whitespace-nowrap">📚 2026–27 Master Archive &rarr;</a>
+                <a href="/current-affairs-archive" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-sm transition text-center whitespace-nowrap">📚 2026–27 Master Archive &rarr;</a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <a href="gk.html" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition block">
-                    <div class="font-black text-slate-900 dark:text-white mb-1">📚 Static GK Vault</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Polity, History, Science cheat sheets &amp; PYQ drills.</p>
+            <!-- 4 Subtly Color-Accented Revision Tiles -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <a href="gk.html" class="group p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200/90 dark:border-indigo-800/70 border-t-4 border-t-indigo-500 hover:-translate-y-0.5 hover:shadow-md transition flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shadow-xs mb-2.5 group-hover:scale-105 transition-transform">📚</div>
+                        <div class="font-black text-indigo-950 dark:text-indigo-200 text-[13px] leading-snug">Static GK Vault</div>
+                        <p class="text-[11px] text-indigo-900/70 dark:text-indigo-200/70 mt-1 leading-relaxed">Polity, History, Science cheat sheets &amp; PYQ drills.</p>
+                    </div>
+                    <span class="text-[11px] font-black text-indigo-600 dark:text-indigo-400">Open Vault &rarr;</span>
                 </a>
-                <a href="app.html" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition block">
-                    <div class="font-black text-slate-900 dark:text-white mb-1">🎧 Free Steno Room</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">80–120 WPM audio dictations, AI Studio &amp; OCR Scanner.</p>
+                <a href="app.html" class="group p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/90 dark:border-emerald-800/70 border-t-4 border-t-emerald-500 hover:-translate-y-0.5 hover:shadow-md transition flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs mb-2.5 group-hover:scale-105 transition-transform">🎧</div>
+                        <div class="font-black text-emerald-950 dark:text-emerald-200 text-[13px] leading-snug">Free Steno Room</div>
+                        <p class="text-[11px] text-emerald-900/70 dark:text-emerald-200/70 mt-1 leading-relaxed">80–120 WPM dictations, AI Studio &amp; OCR Scanner.</p>
+                    </div>
+                    <span class="text-[11px] font-black text-emerald-700 dark:text-emerald-400">Start Practice &rarr;</span>
                 </a>
-                <a href="gear.html" class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 hover:border-amber-400 transition block">
-                    <div class="font-black text-amber-900 dark:text-amber-300 mb-1">🛒 Best Books &amp; Mock Passes</div>
-                    <p class="text-[11px] text-amber-800/80 dark:text-amber-200/70">Curated SSC/Banking PYQ books, Pitman gear &amp; mocks.</p>
+                <a href="gear.html" class="group p-3.5 rounded-2xl bg-amber-50/85 dark:bg-amber-950/35 border border-amber-200/90 dark:border-amber-800/70 border-t-4 border-t-amber-500 hover:-translate-y-0.5 hover:shadow-md transition flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-base shadow-xs mb-2.5 group-hover:scale-105 transition-transform">🛒</div>
+                        <div class="font-black text-amber-950 dark:text-amber-200 text-[13px] leading-snug">Books &amp; Mock Passes</div>
+                        <p class="text-[11px] text-amber-900/75 dark:text-amber-200/70 mt-1 leading-relaxed">Curated SSC/Banking PYQ books, Pitman gear &amp; mocks.</p>
+                    </div>
+                    <span class="text-[11px] font-black text-amber-700 dark:text-amber-400">Browse Shelf &rarr;</span>
                 </a>
-                <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/60 hover:border-rose-400 transition block">
-                    <div class="font-black text-rose-900 dark:text-rose-300 mb-1">▶ YouTube Revision Marathons</div>
-                    <p class="text-[11px] text-rose-800/80 dark:text-rose-200/70">Full spoken Top-100 category marathons &amp; Shorts.</p>
+                <a href="https://youtube.com/@stenogym" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/35 border border-rose-200/90 dark:border-rose-800/70 border-t-4 border-t-rose-500 hover:-translate-y-0.5 hover:shadow-md transition flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center text-base shadow-xs mb-2.5 group-hover:scale-105 transition-transform">▶</div>
+                        <div class="font-black text-rose-950 dark:text-rose-200 text-[13px] leading-snug">YouTube Marathons</div>
+                        <p class="text-[11px] text-rose-900/70 dark:text-rose-200/70 mt-1 leading-relaxed">Full spoken Top-100 category marathons &amp; Shorts.</p>
+                    </div>
+                    <span class="text-[11px] font-black text-rose-700 dark:text-rose-400">Watch Free &rarr;</span>
                 </a>
             </div>
 
-            <!-- LIVE GUEST-VISIBLE FEATURED BOOKS & MOCK PASSES (AUTO-LOADED VIA REST ON INIT!) -->
-            <div id="caLiveGearSection" class="pt-4 border-t border-slate-100 dark:border-slate-700 space-y-3">
+            <!-- LIVE GUEST-VISIBLE FEATURED BOOKS & MOCK PASSES (HOMEPAGE-STYLE WITH IMAGES + COUPON COPY) -->
+            <div id="caLiveGearSection" class="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-xs md:text-sm font-black text-slate-800 dark:text-white">⭐ Top Recommended Exam Books &amp; Mock Test Passes</h3>
-                    <a href="gear.html" class="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">Browse All &rarr;</a>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5"><span>🛒</span> Top Recommended Exam Books &amp; Mock Passes</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Vetted by Stenogym Editorial Desk for SSC Steno, CGL &amp; IBPS.</p>
+                    </div>
+                    <a href="gear.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">Full Store &rarr;</a>
                 </div>
-                <div id="caLiveGearGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <a href="gear.html#mocks" class="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 hover:border-amber-400 transition block">
-                        <div class="font-black text-amber-900 dark:text-amber-300">🎯 SSC &amp; Banking Mock Passes</div>
-                        <p class="text-[11px] text-amber-800/80 dark:text-amber-200/70 mt-0.5">Best full-length timed PYQ test series.</p>
+                <div id="caLiveGearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                    <a href="gear.html#mocks" class="p-3.5 rounded-2xl bg-amber-50/55 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#0f172a,#0e7490);"><span class="text-[8px] font-black text-white/80">PASS</span><span class="text-base">🎯</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950 mb-1">MOCK PASS</span>
+                            <div class="font-black text-slate-900 dark:text-white">SSC &amp; Banking Mock Passes</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Full-length timed PYQ test series.</p>
+                        </div>
                     </a>
-                    <a href="gear.html#gk" class="p-3 rounded-2xl bg-indigo-50/60 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:border-indigo-400 transition block">
-                        <div class="font-black text-indigo-900 dark:text-indigo-300">📚 Top PYQ &amp; GK Books</div>
-                        <p class="text-[11px] text-indigo-800/80 dark:text-indigo-200/70 mt-0.5">Curated books for SSC CGL, CHSL &amp; IBPS.</p>
+                    <a href="gear.html#gk" class="p-3.5 rounded-2xl bg-indigo-50/45 dark:bg-slate-800/60 border border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#581c4f,#9d174d);"><span class="text-[8px] font-black text-white/80">BOOK</span><span class="text-base">📘</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-rose-500 text-white mb-1">TOP PICK</span>
+                            <div class="font-black text-slate-900 dark:text-white">Top PYQ &amp; GK Books</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Curated books for SSC CGL, CHSL &amp; IBPS.</p>
+                        </div>
                     </a>
-                    <a href="gear.html#steno" class="p-3 rounded-2xl bg-emerald-50/60 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 transition block">
-                        <div class="font-black text-emerald-900 dark:text-emerald-300">⌨️ Shorthand &amp; Typing Gear</div>
-                        <p class="text-[11px] text-emerald-800/80 dark:text-emerald-200/70 mt-0.5">Pencils, Pitman pads &amp; tactile keyboards.</p>
+                    <a href="gear.html#steno" class="sm:col-span-2 lg:col-span-1 p-3.5 rounded-2xl bg-emerald-50/45 dark:bg-slate-800/60 border border-emerald-200/80 dark:border-slate-700 hover:border-emerald-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#064e3b,#10b981);"><span class="text-[8px] font-black text-white/80">GEAR</span><span class="text-base">⌨️</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-600 text-white mb-1">STENO GEAR</span>
+                            <div class="font-black text-slate-900 dark:text-white">Shorthand &amp; Typing Gear</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Pencils, Pitman pads &amp; tactile keyboards.</p>
+                        </div>
                     </a>
                 </div>
             </div>
@@ -632,7 +665,7 @@
         <div id="stenoFabMain"><span class="wiggle-pencil">✏️</span></div>
     </div>
 
-    <!-- DEDICATED CURRENT AFFAIRS ENGINE (v5.2) -->
-    <script src="current-affairs.js?v=5.2"></script>
+    <!-- DEDICATED CURRENT AFFAIRS ENGINE (v5.3) -->
+    <script src="current-affairs.js?v=5.3"></script>
 </body>
 </html>

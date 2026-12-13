@@ -1,4 +1,4 @@
-// STENOGYM CURRENT AFFAIRS DESK ENGINE (v5.2 — Fixed Initial Gear/Sound Hydration, 5m Session Cache, Accurate Daily Quiz Tracking, 1-Click Coupon Copy)
+// STENOGYM CURRENT AFFAIRS DESK ENGINE (v5.3 — Instant 1-Page One-Liner PDF + QR + Screen-Only Promo, Homepage-Style Gear Cards with Images & Coupons)
 // ==========================================
 
 // ==========================================
@@ -619,39 +619,56 @@ async function hydrateCaFeaturedGear() {
     const grid = document.getElementById("caLiveGearGrid");
     if (!grid) return;
     try {
-        let items = readSessionCache("sg_ca_gear_v1");
+        let items = readSessionCache("sg_ca_gear_v2");
         if (!items) {
             const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`);
             if (!res.ok) return;
             const json = await res.json();
             if (!Array.isArray(json.documents) || json.documents.length === 0) return;
-            items = json.documents.map((doc) => formatRestDocument(doc)).filter((p) => p && p.name);
-            writeSessionCache("sg_ca_gear_v1", items);
+            items = json.documents
+                .map((doc) => formatRestDocument(doc))
+                .filter((p) => p && p.name)
+                .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            writeSessionCache("sg_ca_gear_v2", items);
         }
-        const featured = items.filter((p) => p.featured);
-        const picks = (featured.length >= 2 ? featured : items).slice(0, 3);
+        const picks = items.slice(0, 3);
         if (picks.length === 0) return;
 
+        const cardTints = [
+            "bg-amber-50/55 dark:bg-amber-950/20 border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400",
+            "bg-indigo-50/45 dark:bg-slate-800/60 border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400",
+            "bg-emerald-50/45 dark:bg-slate-800/60 border-emerald-200/80 dark:border-slate-700 hover:border-emerald-400"
+        ];
+        const fallbackBgs = [
+            "linear-gradient(135deg,#0f172a,#0e7490)",
+            "linear-gradient(135deg,#581c4f,#9d174d)",
+            "linear-gradient(135deg,#064e3b,#10b981)"
+        ];
+
         grid.innerHTML = picks
-            .map((p) => {
+            .map((p, idx) => {
                 const isMock = /mock/i.test(p.category || "");
                 const safeUrl = /^https?:\/\//i.test(p.link || "") ? p.link : "gear.html";
+                const safeImg = /^https?:\/\//i.test(p.image || "") ? p.image : "";
                 const code = extractGearCoupon(p);
-                return `<div class="p-3.5 rounded-2xl ${
-                    isMock
-                        ? "bg-amber-50/70 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
-                        : "bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700"
-                } border hover:border-indigo-400 transition flex flex-col justify-between gap-2.5">
-                    <div>
-                        <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${
-                            isMock ? "bg-amber-500 text-slate-950" : "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
-                        } mb-1.5">${escapeHtml(p.badge || p.category || "Recommended")}</span>
-                        <div class="font-black text-slate-900 dark:text-white line-clamp-2">${escapeHtml(p.name)}</div>
-                        ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.note)}</p>` : ""}
+                const spanCls = idx === 2 ? "sm:col-span-2 lg:col-span-1" : "";
+                const tintCls = isMock ? cardTints[0] : cardTints[idx % cardTints.length];
+                const fbBg = isMock ? fallbackBgs[0] : fallbackBgs[idx % fallbackBgs.length];
+                const badgeCls = isMock ? "bg-amber-400 text-slate-950" : (idx === 2 ? "bg-emerald-600 text-white" : "bg-rose-500 text-white");
+                const fbThumb = `<div class="${safeImg ? "hidden" : "flex"} w-full h-full flex-col items-center justify-center text-center p-1" style="background:${fbBg};"><span class="text-[8px] font-black text-white/85 tracking-wider">${isMock ? "PASS" : "BOOK"}</span><span class="text-base leading-none mt-0.5">${isMock ? "🎯" : "📘"}</span></div>`;
+
+                return `<div class="${spanCls} p-3.5 rounded-2xl ${tintCls} border hover:shadow-md transition flex items-start gap-3">
+                    <div class="w-14 h-16 rounded-xl shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-xs">
+                        ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1">${fbThumb}` : fbThumb}
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        ${code ? `<button type="button" onclick="copyCaGearCode(event, '${escapeJsStr(code)}')" class="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-dashed border-teal-400 text-teal-800 dark:text-teal-200 text-[10px] font-black hover:bg-teal-100 transition">📋 ${escapeHtml(code)}</button>` : ""}
-                        <a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline">${isMock ? "View Pass & Offer" : "Check Latest Price"} &rarr;</a>
+                    <div class="min-w-0 flex-1">
+                        <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${badgeCls} mb-1">${escapeHtml(p.badge || (isMock ? "MOCK PASS" : "TOP PICK"))}</span>
+                        <h4 class="text-xs sm:text-[13px] font-black text-slate-900 dark:text-white leading-snug line-clamp-1">${escapeHtml(p.name)}</h4>
+                        ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${escapeHtml(p.note)}</p>` : ""}
+                        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            ${code ? `<button type="button" onclick="copyCaGearCode(event, '${escapeJsStr(code)}')" class="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-dashed border-teal-400 text-teal-800 dark:text-teal-200 text-[10px] font-black hover:bg-teal-100 transition">📋 Copy: ${escapeHtml(code)}</button>` : ""}
+                            <a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 text-white text-[10px] font-black transition">${isMock ? "Check Offer &rarr;" : "Check Price &rarr;"}</a>
+                        </div>
                     </div>
                 </div>`;
             })
@@ -1484,17 +1501,17 @@ window.resetQuiz = function (uiIdx) {
 };
 
 // ==========================================
-// 12. CRISP VECTOR DAILY PDF STUDIO
+// 12. INSTANT 1-PAGE ONE-LINER VECTOR PDF STUDIO (ZERO MODAL GATE + QR + SCREEN-ONLY PROMO)
 // ==========================================
-window.generateDailyPDF = function () {
-    if (allArticlesCache.length === 0) return alert("No news available to generate PDF.");
+window.generateDailyOneLinerPDF = function () {
+    if (allArticlesCache.length === 0) return alert(currentLang === "hi" ? "PDF बनाने के लिए कोई समाचार उपलब्ध नहीं है।" : "No news available to generate One-Liner PDF.");
     if (typeof window.trackStenoEvent === "function") {
-        window.trackStenoEvent("daily_pdf_download", { date: selectedDateStr, lang: currentLang, cards: allArticlesCache.length });
+        window.trackStenoEvent("daily_oneliner_pdf_open", { date: selectedDateStr, lang: currentLang, cards: allArticlesCache.length });
     }
 
     const win = window.open("", "_blank");
     if (!win) {
-        alert("Pop-up blocked! Please allow pop-ups for stenogym.com to save your crisp Vector PDF.");
+        alert("Pop-up blocked! Please allow pop-ups for stenogym.com to open your instant One-Liner PDF.");
         return;
     }
 
@@ -1517,7 +1534,7 @@ window.generateDailyPDF = function () {
             .replace(/\*\*(.+?)\*\*(?!\*)/g, (_, p1) => {
                 const c = p1.replace(/\*/g, "").trim();
                 const isNum = /^[\₹\$€£]?\d+[\d.,]*%?(st|nd|rd|th)?(\s*(Crore|Lakh|Million|Billion))?$/i.test(c) || !isNaN(parseFloat(c));
-                return `<strong style="color:${isNum ? "#e11d48" : "#1d4ed8"};font-weight:800;">${p1}</strong>`;
+                return `<span class="${isNum ? "kw-rose" : "kw-blue"}">${p1}</span>`;
             })
             .replace(/(^|[\s(\['"“‘>—–:\/\-])\*([^*\n]+?)\*/g, (_, pre, txt) => `${pre}${txt.trim()}`);
     };
@@ -1530,145 +1547,178 @@ window.generateDailyPDF = function () {
     }, {});
     const sortedCategories = Object.keys(groupedData).sort();
     const palette = [
-        { hex: "#4f46e5", soft: "#eef2ff", border: "#c7d2fe", text: "#3730a3" },
-        { hex: "#059669", soft: "#ecfdf5", border: "#a7f3d0", text: "#065f46" },
-        { hex: "#d97706", soft: "#fffbeb", border: "#fde68a", text: "#92400e" },
-        { hex: "#e11d48", soft: "#fff1f2", border: "#fecdd3", text: "#9f1239" },
-        { hex: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe", text: "#5b21b6" },
-        { hex: "#0284c7", soft: "#f0f9ff", border: "#bae6fd", text: "#075985" }
+        { hex: "#059669", numBg: "#d1fae5", numTxt: "#065f46" },
+        { hex: "#4f46e5", numBg: "#e0e7ff", numTxt: "#3730a3" },
+        { hex: "#e11d48", numBg: "#ffe4e6", numTxt: "#9f1239" },
+        { hex: "#d97706", numBg: "#fef3c7", numTxt: "#92400e" },
+        { hex: "#7c3aed", numBg: "#ede9fe", numTxt: "#5b21b6" },
+        { hex: "#0284c7", numBg: "#e0f2fe", numTxt: "#075985" }
     ];
-    const practiceUrl = `${cfg.siteUrl}/current-affairs.html?tab=daily&date=${encodeURIComponent(selectedDateStr)}`;
 
+    const liveQuizUrl = `${cfg.siteUrl}/daily/${encodeURIComponent(selectedDateStr)}`;
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=2&color=0f172a&bgcolor=ffffff&data=${encodeURIComponent(liveQuizUrl)}`;
+    const displayDate = formatISTDisplay(selectedDateStr);
+
+    let runningNum = 1;
     let sectionsHtml = "";
     sortedCategories.forEach((cat, sIdx) => {
         const p = palette[sIdx % palette.length];
         const items = groupedData[cat];
         const secEmoji = items[0]?.emoji || "📌";
         sectionsHtml += `
-        <div class="cat-banner" id="sec-${sIdx}" style="background:${p.hex};">
-            <span class="cat-banner-title">${sIdx + 1}. ${secEmoji} ${escapeHtml(cat)} (${items.length})</span>
-            <span class="cat-banner-actions">
-                <a href="${practiceUrl}" target="_blank" class="banner-btn">⚡ Practice Online &nearr;</a>
-                <a href="#doc-index" class="banner-btn">&uarr; Index</a>
-            </span>
-        </div>`;
+        <div class="cat-bar" style="background:${p.hex};">
+            <span>${sIdx + 1}. ${secEmoji} ${escapeHtml(cat)}</span>
+            <span class="cat-count">${items.length} ${isHi ? "वन-लाइनर" : (items.length === 1 ? "One-Liner" : "One-Liners")}</span>
+        </div>
+        <ul class="ol-list">`;
 
-        items.forEach((card, cIdx) => {
+        items.forEach((card) => {
             const hLine = isHi ? card.oneLiner_hi || card.oneLiner || "" : card.oneLiner || "";
-            const sub = isHi ? card.subCategory_hi || card.subCategory || "" : card.subCategory || "";
-            const bullets = (isHi ? card.contextBullets_hi || card.contextBullets || [] : card.contextBullets || []).filter((b) => String(b).trim() !== "");
-            const st = isHi ? card.staticBox_hi?.facts || card.staticBox?.facts || "" : card.staticBox?.facts || "";
-            const mcq = isHi ? card.mcq_hi || card.mcq || {} : card.mcq || {};
-
-            const bulletsHtml = bullets.length
-                ? `<ul class="card-bullets">${bullets.map((b) => `<li class="atomic-unit">${formatHighlight(b)}</li>`).join("")}</ul>`
-                : "";
-            const staticHtml = st
-                ? `<div class="static-box atomic-unit" style="border-left-color:${p.hex};background:${p.soft};">🧠 <strong style="color:${p.text};">Static:</strong> ${formatHighlight(st)}</div>`
-                : "";
-
-            let mcqHtml = "";
-            if (mcq && mcq.question) {
-                const ansIdx = Number(mcq.correctIndex) || 0;
-                const ansChar = String.fromCharCode(65 + ansIdx);
-                const ansText = mcq.options ? mcq.options[ansIdx] : "";
-                mcqHtml = `
-                <div class="mcq-box">
-                    <div class="mcq-q atomic-unit">${isHi ? "प्रश्न:" : "Q."} ${formatHighlight(mcq.question)}</div>
-                    <div class="atomic-unit">
-                        <div class="mcq-a">${isHi ? "उत्तर:" : "Ans:"} ${ansChar}. ${formatHighlight(ansText)}</div>
-                        ${mcq.explanation ? `<div class="mcq-exp">${formatHighlight(mcq.explanation)}</div>` : ""}
-                    </div>
-                </div>`;
-            }
-
+            if (!hLine.trim()) return;
             sectionsHtml += `
-            <div class="news-card" style="border-left: 3px solid ${p.border};">
-                <div class="atomic-unit keep-with-next">
-                    <div class="card-meta" style="color:${p.text};">#${cIdx + 1} &bull; ${escapeHtml(sub || "EXAM UPDATE")}</div>
-                    ${hLine ? `<div class="card-headline">${formatHighlight(hLine)}</div>` : ""}
-                </div>
-                ${bulletsHtml}
-                ${staticHtml}
-                ${mcqHtml}
-            </div>`;
+            <li class="ol-item atomic-unit">
+                <span class="ol-num" style="background:${p.numBg};color:${p.numTxt};">${runningNum++}</span>
+                <span class="ol-text">${formatHighlight(hLine)}</span>
+            </li>`;
         });
+        sectionsHtml += `</ul>`;
     });
 
-    sectionsHtml += `
-    <div class="end-signoff atomic-unit">
-        <div class="end-title">${isHi ? "स्टेनोजिम के साथ रोज़ अभ्यास करें (100% मुफ़्त)" : "Continue Revising Free With Stenogym"}</div>
-        <div class="end-links">
-            <a href="${practiceUrl}" target="_blank">🌐 Live Quiz: stenogym.com</a> &bull;
-            <a href="${cfg.social.telegram}" target="_blank">✈ Telegram: t.me/stenogym</a> &bull;
-            <a href="${cfg.social.youtube}" target="_blank">▶ YouTube: @stenogym</a> &bull;
-            <a href="${cfg.social.facebook}" target="_blank">📘 Facebook: /stenogym</a> &bull;
-            <a href="${cfg.social.instagram}" target="_blank">📷 Instagram: @stenogym</a>
-        </div>
-    </div>`;
-
-    win.document.title = `Stenogym_Daily_CA_${selectedDateStr}_${isHi ? "HI" : "EN"}`;
+    win.document.title = `Stenogym_OneLiner_CA_${selectedDateStr}_${isHi ? "HI" : "EN"}`;
     const styleEl = win.document.createElement("style");
     styleEl.textContent = `
-        @page { size: A4; margin: 8mm 8mm 10.5mm 8mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; font-weight: 800; color: #334155; padding-right: 1mm; padding-top: 1.5mm; } }
+        @page { size: A4; margin: 7.5mm 8mm 10mm 8mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Segoe UI', Arial, sans-serif; font-size: 7.8pt; font-weight: 800; color: #334155; padding-right: 1mm; padding-top: 1mm; } }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        body { font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #f1f5f9; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #e2e8f0; }
         .atomic-unit { page-break-inside: avoid; break-inside: avoid; }
-        .keep-with-next { page-break-after: avoid; break-after: avoid; }
-        .toolbar { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 999; font-size: 12px; }
-        .toolbar button { background: #10b981; color: #0f172a; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 13px; white-space: nowrap; }
-        .page-watermark { position: fixed; top: 48%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 40; opacity: 0.05; }
-        .wm-logo { width: 250px; height: 250px; object-fit: contain; }
+        .toolbar { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 10px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; z-index: 999; font-size: 12px; border-bottom: 2px solid #4f46e5; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25); }
+        .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .toolbar-badge { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+        .btn-print { background: #10b981; color: #0f172a; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35); }
+        .btn-print:hover { background: #34d399; }
+        .screen-only-promo { max-width: 820px; margin: 16px auto 0 auto; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%); color: #ffffff; border-radius: 16px; padding: 14px 16px; border: 1px solid rgba(129, 140, 248, 0.35); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16); }
+        .promo-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .promo-kicker { font-size: 11px; font-weight: 900; letter-spacing: 0.4px; color: #fde68a; }
+        .promo-note { font-size: 10px; font-weight: 700; color: #a5b4fc; background: rgba(255, 255, 255, 0.08); padding: 3px 9px; border-radius: 999px; }
+        .promo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (max-width: 720px) { .promo-grid { grid-template-columns: 1fr; } .screen-only-promo { margin: 12px 10px 0 10px; } }
+        .promo-card { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+        .promo-card-title { font-size: 12px; font-weight: 900; color: #ffffff; line-height: 1.3; }
+        .promo-card-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.4; margin-top: 3px; }
+        .promo-card-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .promo-btn { display: inline-block; text-decoration: none; font-size: 10.5px; font-weight: 900; padding: 6px 10px; border-radius: 8px; cursor: pointer; border: none; }
+        .promo-btn-amber { background: #fbbf24; color: #0f172a; }
+        .promo-btn-copy { background: rgba(20, 184, 166, 0.22); color: #99f6e4; border: 1px dashed #2dd4bf; }
+        .promo-btn-sky { background: #0284c7; color: #ffffff; }
+        .page-watermark { position: fixed; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg); pointer-events: none; z-index: 40; opacity: 0.045; font-size: 62px; font-weight: 900; letter-spacing: 8px; color: #1e1b4b; }
+        .wm-logo { width: 240px; height: 240px; object-fit: contain; }
         .page-border, .page-footer { display: none; }
-        .wrap { max-width: 820px; margin: 18px auto 34px auto; background: #ffffff; border: 2px solid #0f172a; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12); }
-        .cover-page { page-break-after: always; break-after: page; padding: 24px 26px; min-height: 880px; display: flex; flex-direction: column; justify-content: space-between; }
-        .brand-bar { border-left: 8px solid #0f172a; padding-left: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .brand-name { font-size: 30px; font-weight: 900; letter-spacing: 2px; }
-        .brand-sub { font-size: 11px; font-weight: 800; color: #e11d48; letter-spacing: 1.5px; margin-top: 2px; }
-        .brand-logo { width: 52px; height: 52px; object-fit: contain; }
-        .cover-title { font-size: 25px; font-weight: 900; margin: 0 0 8px 0; }
-        .cover-meta { font-size: 12px; font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 18px; }
-        .index-row { display: flex; justify-content: space-between; padding: 8px 11px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: #1e293b; text-decoration: none; margin-bottom: 6px; }
-        .cover-cta { text-align: center; padding: 12px 16px; border: 1.8px solid #4f46e5; border-radius: 8px; background: #eef2ff; font-size: 11px; font-weight: 700; line-height: 1.7; }
-        .cover-cta a { color: #3730a3; text-decoration: none; margin: 0 5px; }
+        .wrap { max-width: 820px; margin: 16px auto 34px auto; background: #ffffff; border: 2px solid #0f172a; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14); }
         .print-layout { width: 100%; border-collapse: collapse; }
-        .content-cell { padding: 12px 24px 24px 24px; }
-        .cat-banner { color: #fff; padding: 8px 14px; border-radius: 6px; margin: 18px 0 12px 0; display: flex; justify-content: space-between; align-items: center; page-break-after: avoid; }
-        .cat-banner-title { font-size: 12.5px; font-weight: 900; text-transform: uppercase; }
-        .banner-btn { background: rgba(255,255,255,0.2); color: #fff; text-decoration: none; font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.38); margin-left: 5px; }
-        .news-card { margin-bottom: 16px; padding: 2px 0 12px 13px; border-bottom: 1px solid #e2e8f0; }
-        .card-meta { font-size: 9.5px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
-        .card-headline { font-size: 12.6px; font-weight: 800; color: #0f172a; line-height: 1.5; margin-bottom: 8px; }
-        .card-bullets { margin: 0 0 9px 0; padding-left: 19px; font-size: 10.6px; line-height: 1.6; color: #334155; }
-        .card-bullets li { margin-bottom: 5px; }
-        .static-box { border-left: 3px solid #64748b; padding: 7px 11px; font-size: 10.2px; line-height: 1.5; color: #334155; margin: 8px 0; border-radius: 0 5px 5px 0; }
-        .mcq-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 3.5px solid #059669; padding: 9px 12px; border-radius: 6px; margin-top: 8px; }
-        .mcq-q { font-size: 10.6px; font-weight: 800; color: #065f46; margin-bottom: 5px; }
-        .mcq-a { font-size: 10.3px; font-weight: 800; color: #047857; margin-bottom: 4px; }
-        .mcq-exp { font-size: 9.9px; color: #334155; border-top: 1px dashed #a7f3d0; padding-top: 5px; line-height: 1.5; }
-        .end-signoff { margin: 18px 0 8px 0; padding: 13px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center; }
-        .end-title { font-size: 11.5px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
-        .end-links { font-size: 10px; font-weight: 700; line-height: 1.7; }
-        .end-links a { color: #4f46e5; text-decoration: none; margin: 0 4px; }
+        .content-cell { padding: 18px 22px 20px 22px; }
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2.5px solid #0f172a; padding-bottom: 11px; margin-bottom: 10px; }
+        .hdr-left { border-left: 6px solid #4f46e5; padding-left: 12px; }
+        .hdr-brand { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #4f46e5; text-transform: uppercase; }
+        .hdr-title { font-size: 20px; font-weight: 900; color: #0f172a; margin: 2px 0 3px 0; letter-spacing: -0.3px; }
+        .hdr-meta { font-size: 10px; font-weight: 700; color: #475569; }
+        .hdr-meta strong { color: #0f172a; }
+        .qr-card { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 8px; flex-shrink: 0; text-decoration: none; color: #0f172a; }
+        .qr-img-box { width: 54px; height: 54px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .qr-img-box img { width: 52px; height: 52px; display: block; }
+        .qr-text { font-size: 9px; line-height: 1.3; max-width: 96px; }
+        .qr-text strong { display: block; font-size: 9.5px; color: #1e1b4b; font-weight: 900; margin-bottom: 2px; }
+        .qr-text span { color: #475569; font-weight: 700; }
+        .quiz-cta-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #eef2ff; border: 1.2px solid #c7d2fe; border-radius: 8px; padding: 7px 12px; margin-bottom: 12px; font-size: 10.2px; font-weight: 800; }
+        .quiz-cta-link { display: inline-flex; align-items: center; gap: 5px; background: #4f46e5; color: #ffffff; text-decoration: none; padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 900; }
+        .tg-top-link { color: #0369a1; text-decoration: none; font-weight: 900; font-size: 10px; }
+        .cat-bar { display: flex; justify-content: space-between; align-items: center; color: #ffffff; padding: 5px 11px; border-radius: 5px; font-size: 10.8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; margin: 11px 0 6px 0; page-break-after: avoid; }
+        .cat-count { background: rgba(255, 255, 255, 0.22); padding: 1.5px 7px; border-radius: 999px; font-size: 9px; }
+        .ol-list { list-style: none; margin: 0 0 6px 0; padding: 0; }
+        .ol-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 9px; border-bottom: 1px solid #e2e8f0; font-size: 10.8px; line-height: 1.48; color: #1e293b; }
+        .ol-item:nth-child(even) { background: #f8fafc; }
+        .ol-item:last-child { border-bottom: none; }
+        .ol-num { min-width: 19px; height: 19px; border-radius: 5px; font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+        .ol-text { flex: 1; font-weight: 600; }
+        .kw-blue { color: #1d4ed8; font-weight: 800; }
+        .kw-rose { color: #e11d48; font-weight: 800; }
+        .upgrade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+        @media (max-width: 640px) { .upgrade-grid { grid-template-columns: 1fr; } .sheet-header { flex-direction: column; align-items: flex-start; } }
+        .upgrade-box { border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+        .upgrade-tg { background: #f0f9ff; border: 1.5px solid #7dd3fc; border-left: 4px solid #0284c7; }
+        .upgrade-paid { background: #fffbeb; border: 1.5px solid #fcd34d; border-left: 4px solid #d97706; }
+        .upgrade-kicker { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; }
+        .upgrade-title { font-size: 11px; font-weight: 900; color: #0f172a; margin: 1px 0 2px 0; }
+        .upgrade-desc { font-size: 9.5px; color: #334155; line-height: 1.4; }
+        .upgrade-cta { display: inline-block; width: max-content; text-decoration: none; font-size: 9.8px; font-weight: 900; padding: 4px 10px; border-radius: 6px; margin-top: 2px; }
+        .upgrade-cta-tg { background: #0284c7; color: #ffffff; }
+        .upgrade-cta-paid { background: #d97706; color: #ffffff; }
+        .gear-pdf-strip { margin-top: 9px; padding: 8px 12px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 9.8px; font-weight: 700; color: #1e293b; }
+        .gear-pdf-strip a { color: #4f46e5; font-weight: 900; text-decoration: none; }
+        .code-chip { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 1px 6px; border-radius: 4px; font-weight: 900; font-family: monospace; }
+        .social-signoff { margin-top: 8px; text-align: center; font-size: 9.3px; font-weight: 800; color: #475569; }
+        .social-signoff a { color: #1e293b; text-decoration: none; margin: 0 5px; }
+        .toast { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 800; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); z-index: 10000; }
+        .toast.show { display: block; }
         @media print {
             body { background: #ffffff; }
-            .toolbar { display: none !important; }
+            .toolbar, .screen-only-promo, .toast { display: none !important; }
             .wrap { max-width: 100%; margin: 0; border: none; box-shadow: none; }
-            .cover-page { min-height: 254mm; max-height: 258mm; padding: 6mm 7mm; }
-            .page-border { display: block !important; position: fixed; top: 0; left: 0; right: 0; bottom: 9.5mm; border: 1.8px solid #0f172a; pointer-events: none; z-index: 50; }
-            .page-footer { display: flex !important; position: fixed; left: 0; right: 28mm; bottom: 1.6mm; height: 6mm; padding: 0 1.5mm; align-items: center; justify-content: flex-start; background: #ffffff; z-index: 99; font-size: 7.8pt; font-weight: 800; }
-            .page-footer a { text-decoration: none; color: #0f172a; margin-right: 8px; }
-            .head-sp { height: 6mm; }
-            .foot-sp { height: 17mm; }
-            .content-cell { padding: 0 7mm; }
+            .page-border { display: block !important; position: fixed; top: 0; left: 0; right: 0; bottom: 9mm; border: 1.6px solid #0f172a; pointer-events: none; z-index: 50; }
+            .page-footer { display: flex !important; position: fixed; left: 0; right: 26mm; bottom: 1.5mm; height: 6mm; padding: 0 1.5mm; align-items: center; justify-content: flex-start; background: #ffffff; z-index: 99; font-size: 7.6pt; font-weight: 800; }
+            .page-footer a { text-decoration: none; color: #0f172a; margin-right: 9px; }
+            .head-sp { height: 4mm; }
+            .foot-sp { height: 14mm; }
+            .content-cell { padding: 0 5.5mm; }
         }
     `;
     win.document.head.appendChild(styleEl);
+
     win.document.body.innerHTML = `
         <div class="toolbar">
-            <span>📄 Stenogym Vector Daily PDF (${allArticlesCache.length} Cards) — Enable <strong>Background graphics</strong> &amp; disable <strong>Headers and footers</strong></span>
-            <button onclick="window.print()">🖨️ Save as PDF</button>
+            <div class="toolbar-left">
+                <span class="toolbar-badge">⚡ ${isHi ? "त्वरित वन-लाइनर PDF" : "Instant One-Liner PDF"}</span>
+                <span>${isHi ? "सेव करने से पहले <strong>Background graphics</strong> चालू करें और <strong>Headers and footers</strong> बंद करें" : "Enable <strong>Background graphics</strong> &amp; disable <strong>Headers and footers</strong> before saving"}</span>
+            </div>
+            <button class="btn-print" onclick="window.print()">🖨️ ${isHi ? "PDF सेव करें" : "Save as PDF"}</button>
         </div>
+
+        <div class="screen-only-promo">
+            <div class="promo-head">
+                <span class="promo-kicker">⭐ ${isHi ? "त्वरित परीक्षा बूस्टर और विस्तृत PDF" : "Quick Exam Boosters &amp; Full Detailed PDF"}</span>
+                <span class="promo-note">${isHi ? "प्रिंट/PDF सेव करते समय यह बॉक्स अपने-आप छिप जाएगा" : "Auto-hidden when saving/printing PDF — zero ink wasted"}</span>
+            </div>
+            <div class="promo-grid">
+                <div class="promo-card">
+                    <div>
+                        <div class="promo-card-title">✈ ${isHi ? "पूरा विस्तृत PDF चाहिए?" : "Want the Complete Detailed PDF?"}</div>
+                        <div class="promo-card-desc">${isHi ? "संपूर्ण विवरण, स्टेटिक GK बॉक्स, MCQs और Trap Alerts रोज़ मुफ़्त हमारे Telegram पर।" : "Full context bullets, Static GK boxes, MCQs &amp; Trap Alerts are posted free daily on Telegram."}</div>
+                    </div>
+                    <div class="promo-card-actions">
+                        <a href="${cfg.social.telegram}" target="_blank" class="promo-btn promo-btn-sky">Join t.me/stenogym &rarr;</a>
+                    </div>
+                </div>
+                <div class="promo-card">
+                    <div>
+                        <div class="promo-card-title">🔥 ${isHi ? "मासिक 12-श्रेणी मेगा PDF — ₹21" : "Monthly 12-Category Mega PDF — ₹21"}</div>
+                        <div class="promo-card-desc">${isHi ? "पूरे महीने की खबरें 12 परीक्षा श्रेणियों में एक प्रिंट-रेडी बुक में।" : "All 30 days compiled into 12 exam categories in one print-ready revision book."}</div>
+                    </div>
+                    <div class="promo-card-actions">
+                        <a href="${cfg.siteUrl}/current-affairs-archive" target="_blank" class="promo-btn promo-btn-amber">${isHi ? "आर्काइव देखें" : "Explore Archive"} &rarr;</a>
+                    </div>
+                </div>
+                <div class="promo-card">
+                    <div>
+                        <div class="promo-card-title">🎯 ${isHi ? "टेस्टबुक पास प्रो — अतिरिक्त 10% छूट" : "Testbook Pass Pro — Extra 10% Off"}</div>
+                        <div class="promo-card-desc">${isHi ? "SSC, बैंकिंग और RRB के 70,000+ फुल-लेंथ PYQ मॉक टेस्ट।" : "70,000+ SSC Stenographer, CGL, IBPS &amp; RRB timed PYQ mock tests."}</div>
+                    </div>
+                    <div class="promo-card-actions">
+                        <button type="button" class="promo-btn promo-btn-copy" onclick="copyPdfCode('STENO10')">📋 Copy: STENO10</button>
+                        <a href="${cfg.siteUrl}/gear.html#mocks" target="_blank" class="promo-btn promo-btn-amber">${isHi ? "ऑफ़र देखें" : "Check Offer"} &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="page-border" aria-hidden="true"></div>
         <div class="page-footer">
             <div>
@@ -1678,45 +1728,101 @@ window.generateDailyPDF = function () {
                 <a href="${cfg.social.facebook}" target="_blank" style="color:#1877F2;">📘 /stenogym</a>
             </div>
         </div>
-        <div class="page-watermark" aria-hidden="true">${logoDataUrl ? `<img src="${logoDataUrl}" class="wm-logo" />` : ""}</div>
+        <div class="page-watermark" aria-hidden="true">${logoDataUrl ? `<img src="${logoDataUrl}" class="wm-logo" />` : "STENOGYM"}</div>
+
         <div class="wrap">
-            <div class="cover-page" id="doc-index">
-                <div>
-                    <div class="brand-bar">
-                        <div>
-                            <div class="brand-name">STENOGYM</div>
-                            <div class="brand-sub">${isHi ? "दैनिक करेंट अफेयर्स संकलन" : "DAILY CURRENT AFFAIRS DIGEST"}</div>
-                        </div>
-                        ${logoDataUrl ? `<img src="${logoDataUrl}" class="brand-logo" />` : ""}
-                    </div>
-                    <h1 class="cover-title">${escapeHtml(formatISTDisplay(selectedDateStr))}</h1>
-                    <p class="cover-meta">${sortedCategories.length} Categories &bull; ${allArticlesCache.length} Verified Exam Cards &bull; PIB, RBI &amp; Official Sources</p>
-                    ${sortedCategories.map((cat, idx) => {
-                        const p = palette[idx % palette.length];
-                        return `<a href="#sec-${idx}" class="index-row" style="border-left:3.5px solid ${p.hex};background:${p.soft};">
-                            <span><strong style="color:${p.text};">${idx + 1}.</strong> ${groupedData[cat][0]?.emoji || "📌"} ${escapeHtml(cat)}</span>
-                            <span style="color:${p.text};">${groupedData[cat].length} Cards &rarr;</span>
-                        </a>`;
-                    }).join("")}
-                </div>
-                <div class="cover-cta">
-                    <div><a href="${practiceUrl}" target="_blank">🎯 Practice Free Interactive Quiz at <strong>stenogym.com</strong></a></div>
-                    <div>
-                        <a href="${cfg.social.telegram}" target="_blank">✈ Telegram</a> &bull;
-                        <a href="${cfg.social.youtube}" target="_blank">▶ YouTube</a> &bull;
-                        <a href="${cfg.social.facebook}" target="_blank">📘 Facebook</a> &bull;
-                        <a href="${cfg.social.instagram}" target="_blank">📷 Instagram</a>
-                    </div>
-                </div>
-            </div>
             <table class="print-layout">
                 <thead><tr><td><div class="head-sp"></div></td></tr></thead>
                 <tfoot><tr><td><div class="foot-sp"></div></td></tr></tfoot>
-                <tbody><tr><td class="content-cell">${sectionsHtml}</td></tr></tbody>
+                <tbody>
+                    <tr>
+                        <td class="content-cell">
+                            <div class="sheet-header atomic-unit">
+                                <div class="hdr-left">
+                                    <div class="hdr-brand">✏️ STENOGYM &bull; ${isHi ? "दैनिक वन-लाइनर रिवीजन शीट" : "DAILY ONE-LINER REVISION SHEET"}</div>
+                                    <h1 class="hdr-title">${escapeHtml(displayDate)} — ${isHi ? "करंट अफेयर्स" : "Current Affairs"}</h1>
+                                    <div class="hdr-meta">
+                                        <strong>${allArticlesCache.length} ${isHi ? "सत्यापित वन-लाइनर" : "Verified One-Liners"}</strong> &bull; SSC CGL, CHSL, Stenographer, IBPS PO/Clerk &amp; RRB NTPC &bull; PIB &amp; RBI
+                                    </div>
+                                </div>
+                                <a href="${liveQuizUrl}" target="_blank" class="qr-card" title="Scan for Live Rapid Quiz & 2-Minute Audio Brief">
+                                    <div class="qr-img-box">
+                                        <img src="${qrImgUrl}" alt="QR Code for Live Quiz" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                                        <svg style="display:none;width:44px;height:44px;" viewBox="0 0 24 24" fill="#0f172a"><path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm11 0h2v2h-2v-2zm-3-3h2v2h-2v-2zm5 0h3v3h-2v-1h-1v-2zm-5 5h3v3h-3v-3zm5 1h3v2h-3v-2z"/></svg>
+                                    </div>
+                                    <div class="qr-text">
+                                        <strong>${isHi ? "क्विज़ स्कैन करें" : "Scan for Quiz"}</strong>
+                                        <span>${isHi ? "लाइव MCQs व 2-मिनट ऑडियो" : "Live MCQs &amp; 2-Min Audio Brief"}</span>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="quiz-cta-strip atomic-unit">
+                                <a href="${liveQuizUrl}" target="_blank" class="quiz-cta-link">
+                                    ⚡ ${isHi ? "तैयारी जाँचें: आज का 2-मिनट रैपिड क्विज़ लाइव दें" : "Test Your Recall: Take Today's 2-Min Rapid Quiz Live"} &rarr;
+                                </a>
+                                <a href="${cfg.social.telegram}" target="_blank" class="tg-top-link">
+                                    ✈ ${isHi ? "मुफ़्त विस्तृत PDF Telegram पर (t.me/stenogym)" : "Free Complete Detailed PDF on Telegram (t.me/stenogym)"} &rarr;
+                                </a>
+                            </div>
+
+                            ${sectionsHtml}
+
+                            <div class="upgrade-grid atomic-unit">
+                                <div class="upgrade-box upgrade-tg">
+                                    <div>
+                                        <div class="upgrade-kicker" style="color:#0369a1;">✈ ${isHi ? "मुफ़्त दैनिक अपग्रेड" : "FREE DAILY UPGRADE"}</div>
+                                        <div class="upgrade-title">${isHi ? "क्या आपको पूरा विस्तृत PDF चाहिए?" : "Want the Complete Detailed PDF?"}</div>
+                                        <div class="upgrade-desc">${isHi ? "संपूर्ण संदर्भ बुलेट्स, स्टेटिक GK बॉक्स, परीक्षा MCQs और Trap Alerts हर सुबह हमारे आधिकारिक Telegram चैनल पर मुफ़्त पाएँ।" : "Get full Context Bullets, Static GK Boxes, Exam MCQs &amp; Trap Alerts free every morning on our official Telegram channel."}</div>
+                                    </div>
+                                    <a href="${cfg.social.telegram}" target="_blank" class="upgrade-cta upgrade-cta-tg">Join t.me/stenogym (Free) &rarr;</a>
+                                </div>
+
+                                <div class="upgrade-box upgrade-paid">
+                                    <div>
+                                        <div class="upgrade-kicker" style="color:#b45309;">🔥 ${isHi ? "प्रिंट-रेडी मासिक पैक" : "PRINT-READY MONTHLY PACK"}</div>
+                                        <div class="upgrade-title">${isHi ? "पूरे 30 दिन, 12 श्रेणियों में — ₹21" : "All 30 Days in 12 Categories — ₹21"}</div>
+                                        <div class="upgrade-desc">${isHi ? "SSC, IBPS और RRB परीक्षा से पहले 12 श्रेणियों में व्यवस्थित संपूर्ण मासिक प्रिंट-रेडी डाइजेस्ट से समय बचाएँ।" : "Save hours before SSC, IBPS &amp; RRB exams with our complete monthly print-ready digest organized into 12 focused sections."}</div>
+                                    </div>
+                                    <a href="${cfg.siteUrl}/current-affairs-archive" target="_blank" class="upgrade-cta upgrade-cta-paid">${isHi ? "2026–27 आर्काइव देखें" : "Explore 2026–27 Archive"} &rarr;</a>
+                                </div>
+                            </div>
+
+                            <div class="gear-pdf-strip atomic-unit">
+                                <span>🎯 <strong>${isHi ? "अनुशंसित मॉक पास और SSC/बैंकिंग पुस्तकें:" : "Recommended Mock Passes &amp; SSC/Banking Books:"}</strong> ${isHi ? "अतिरिक्त 10% छूट कोड" : "Extra 10% Off with Code"} <span class="code-chip">STENO10</span></span>
+                                <a href="${cfg.siteUrl}/gear.html#mocks" target="_blank">${isHi ? "stenogym.com/gear पर देखें" : "View Vetted Shelf at stenogym.com/gear"} &rarr;</a>
+                            </div>
+
+                            <div class="social-signoff atomic-unit">
+                                Follow Stenogym:
+                                <a href="${liveQuizUrl}" target="_blank" style="color:#4f46e5;">🌐 stenogym.com</a> &bull;
+                                <a href="${cfg.social.telegram}" target="_blank" style="color:#0284c7;">✈ Telegram</a> &bull;
+                                <a href="${cfg.social.youtube}" target="_blank" style="color:#dc2626;">▶ YouTube</a> &bull;
+                                <a href="${cfg.social.facebook}" target="_blank" style="color:#1877F2;">📘 Facebook</a> &bull;
+                                <a href="${cfg.social.instagram}" target="_blank" style="color:#be1888;">📷 Instagram</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
             </table>
         </div>
+        <div id="pdfToast" class="toast"></div>
     `;
+
+    const helperScript = win.document.createElement("script");
+    helperScript.textContent = `
+        function copyPdfCode(code) {
+            try { if (navigator.clipboard) navigator.clipboard.writeText(code); } catch (e) {}
+            var t = document.getElementById('pdfToast');
+            if (!t) return;
+            t.textContent = '✅ Copied "' + code + '" — paste at checkout for extra 10% off!';
+            t.classList.add('show');
+            setTimeout(function() { t.classList.remove('show'); }, 2400);
+        }
+    `;
+    win.document.body.appendChild(helperScript);
 };
+window.generateDailyPDF = window.generateDailyOneLinerPDF;
 
 // ==========================================
 // 13. COMPILATIONS SHELF (REST + 5m CACHE)

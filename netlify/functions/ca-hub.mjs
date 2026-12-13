@@ -1,4 +1,4 @@
-// netlify/functions/ca-hub.mjs (v3)
+// netlify/functions/ca-hub.mjs (v3.1 — Real Blog Cover Images + Read Time + Tinted Featured Gear Cards)
 // Auto-Updating Master Current Affairs Hub (/current-affairs-archive)
 // Upgrades: 4-col unclipped mobile jump bar, visible 3-month Daily pill bar + Older Months dropdown,
 // zero-blank-gap tablet cards (sm:col-span-2 lg:col-span-1 on 3rd card), 12-cat 3-col Monthly Matrix
@@ -178,6 +178,12 @@ function getBlogVisual(cat) {
     return { emoji: "✍️", bg: "linear-gradient(135deg,#312e81,#6d28d9,#a21caf)" };
 }
 
+function estimateReadMins(htmlStr) {
+    const plain = String(htmlStr || "").replace(/<[^>]*>?/gm, " ").trim();
+    const words = plain ? plain.split(/\s+/).length : 600;
+    return Math.max(2, Math.ceil(words / 200));
+}
+
 function isDirectCheckoutUrl(url) {
     return /razorpay\.|rzp\.io|cosmofeed\.com|topmate\.io|instamojo\.com/i.test(String(url || ""));
 }
@@ -252,7 +258,15 @@ export default async (req) => {
             }
         }),
         runFirestoreQuery({
-            select: { fields: [{ fieldPath: "title" }, { fieldPath: "category" }, { fieldPath: "createdAt" }] },
+            select: {
+                fields: [
+                    { fieldPath: "title" },
+                    { fieldPath: "category" },
+                    { fieldPath: "image" },
+                    { fieldPath: "content" },
+                    { fieldPath: "createdAt" }
+                ]
+            },
             from: [{ collectionId: "blogs" }],
             limit: 12
         }),
@@ -703,18 +717,22 @@ export default async (req) => {
                 ${latestBlogs.map((b, i) => {
                     const vis = getBlogVisual(b.category);
                     const spanCls = i === 2 ? "sm:col-span-2 lg:col-span-1" : "";
+                    const imgUrl = sanitizeUrl(b.image);
+                    const readMins = estimateReadMins(b.content);
                     return `
                     <a href="/blog/${encodeURIComponent(b.id)}" class="${spanCls} bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:-translate-y-1 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col justify-between group">
-                        <div class="h-32 p-4 relative overflow-hidden flex flex-col justify-between text-white" style="background:${vis.bg};">
-                            <div class="absolute inset-0 dot-grid opacity-60"></div>
-                            <div class="absolute -right-3 -bottom-4 text-7xl opacity-15 rotate-12 group-hover:scale-110 transition-transform">${vis.emoji}</div>
-                            <div class="relative z-10 flex items-center justify-between">
-                                <span class="px-2.5 py-0.5 rounded-full bg-black/30 backdrop-blur border border-white/20 text-[10px] font-black uppercase">${escapeHtml(b.category || "Exam Guide")}</span>
-                                <span class="text-[10px] font-bold text-white/90">Stenogym Guide</span>
+                        <div class="h-36 relative overflow-hidden flex flex-col justify-between text-white" style="background:${vis.bg};">
+                            ${imgUrl
+                                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(b.title)}" loading="lazy" onerror="this.remove();" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+                                : `<div class="absolute inset-0 dot-grid opacity-60"></div><div class="absolute -right-3 -bottom-4 text-7xl opacity-15 rotate-12 group-hover:scale-110 transition-transform">${vis.emoji}</div>`}
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-black/25 pointer-events-none"></div>
+                            <div class="relative z-10 p-3.5 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur border border-white/20 text-[10px] font-black uppercase truncate">${escapeHtml(b.category || "Exam Guide")}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur text-[10px] font-bold text-white/95 shrink-0">⏱ ${readMins} Min</span>
                             </div>
-                            <div class="relative z-10 flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-base">${vis.emoji}</span>
-                                <span class="text-[11px] font-extrabold text-white/95">Read Guide →</span>
+                            <div class="relative z-10 px-3.5 pb-3 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center text-sm">${vis.emoji}</span>
+                                <span class="text-[11px] font-extrabold text-white drop-shadow">Read Guide →</span>
                             </div>
                         </div>
                         <div class="p-4">
@@ -742,10 +760,16 @@ export default async (req) => {
                     const linkUrl = sanitizeUrl(g.link) || "/gear.html";
                     const imgUrl = sanitizeUrl(g.image);
                     const code = extractCouponCode(g);
-                    const thumbBg = isMock ? "linear-gradient(135deg,#0f172a,#0e7490)" : "linear-gradient(135deg,#581c4f,#9d174d)";
+                    const cardTints = [
+                        "bg-amber-50/55 dark:bg-amber-950/20 border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400",
+                        "bg-indigo-50/45 dark:bg-slate-800/60 border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400",
+                        "bg-emerald-50/45 dark:bg-slate-800/60 border-emerald-200/80 dark:border-slate-700 hover:border-emerald-400"
+                    ];
+                    const tintCls = isMock ? cardTints[0] : cardTints[i % cardTints.length];
+                    const thumbBg = isMock ? "linear-gradient(135deg,#0f172a,#0e7490)" : (i === 2 ? "linear-gradient(135deg,#064e3b,#10b981)" : "linear-gradient(135deg,#581c4f,#9d174d)");
                     const fallbackThumb = `<div class="${imgUrl ? "hidden" : "flex"} w-full h-full flex-col items-center justify-center text-center p-1" style="background:${thumbBg};"><span class="text-[8px] font-black text-white/80">${isMock ? "PASS" : "BOOK"}</span><span class="text-base">${isMock ? "🎯" : "📘"}</span></div>`;
                     return `
-                    <div class="${spanCls} p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-3.5 hover:border-indigo-400 transition">
+                    <div class="${spanCls} p-4 rounded-2xl ${tintCls} border hover:shadow-md flex items-start gap-3.5 transition">
                         <div class="w-14 h-16 rounded-xl shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-xs">
                             ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.name)}" loading="lazy" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1">${fallbackThumb}` : fallbackThumb}
                         </div>

@@ -339,27 +339,40 @@
                     </div>
                 </div>
             </div>
-            <!-- GUEST-VISIBLE LIVE FEATURED BOOKS & MOCK PASSES SHELF -->
-            <div class="mt-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3">
+            <!-- GUEST-VISIBLE LIVE FEATURED BOOKS & MOCK PASSES SHELF (HOMEPAGE-STYLE WITH IMAGES & COUPONS) -->
+            <div class="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                        <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white">🛒 Recommended Static GK Books &amp; Mock Test Passes</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Handpicked exam resources — no login required.</p>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">Vetted Study Shelf</span>
+                        <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5">🛒 Top Recommended Static GK Books &amp; Mock Passes</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Handpicked for SSC Steno, CGL, IBPS &amp; RRB — no login required.</p>
                     </div>
-                    <a href="gear.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline">View Full Store &rarr;</a>
+                    <a href="gear.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">Full Store &rarr;</a>
                 </div>
-                <div id="gkLiveGearGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <a href="gear.html#mocks" class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 hover:border-amber-400 transition block">
-                        <div class="font-black text-amber-900 dark:text-amber-300 mb-1">🎯 Best Mock Test Passes</div>
-                        <p class="text-[11px] text-amber-800/80 dark:text-amber-200/70">Unlimited SSC, IBPS &amp; RRB timed PYQ tests.</p>
+                <div id="gkLiveGearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                    <a href="gear.html#mocks" class="p-3.5 rounded-2xl bg-amber-50/55 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#0f172a,#0e7490);"><span class="text-[8px] font-black text-white/80">PASS</span><span class="text-base">🎯</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950 mb-1">MOCK PASS</span>
+                            <div class="font-black text-slate-900 dark:text-white">Best Mock Test Passes</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Unlimited SSC, IBPS &amp; RRB timed PYQ tests.</p>
+                        </div>
                     </a>
-                    <a href="gear.html#gk" class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 hover:border-indigo-400 transition block">
-                        <div class="font-black text-indigo-900 dark:text-indigo-300 mb-1">📘 Top Static GK Books</div>
-                        <p class="text-[11px] text-indigo-800/80 dark:text-indigo-200/70">Standard SSC &amp; State PSC Static GK references.</p>
+                    <a href="gear.html#gk" class="p-3.5 rounded-2xl bg-indigo-50/45 dark:bg-slate-800/60 border border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#581c4f,#9d174d);"><span class="text-[8px] font-black text-white/80">BOOK</span><span class="text-base">📘</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-rose-500 text-white mb-1">TOP PICK</span>
+                            <div class="font-black text-slate-900 dark:text-white">Top Static GK Books</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Standard SSC &amp; State PSC Static GK references.</p>
+                        </div>
                     </a>
-                    <a href="gear.html#steno" class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 transition block">
-                        <div class="font-black text-emerald-900 dark:text-emerald-300 mb-1">⌨️ Steno &amp; Desk Gear</div>
-                        <p class="text-[11px] text-emerald-800/80 dark:text-emerald-200/70">Shorthand pencils, Pitman pads &amp; tactile keyboards.</p>
+                    <a href="gear.html#steno" class="sm:col-span-2 lg:col-span-1 p-3.5 rounded-2xl bg-emerald-50/45 dark:bg-slate-800/60 border border-emerald-200/80 dark:border-slate-700 hover:border-emerald-400 transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 flex flex-col items-center justify-center text-center p-1 shadow-xs" style="background:linear-gradient(135deg,#064e3b,#10b981);"><span class="text-[8px] font-black text-white/80">GEAR</span><span class="text-base">⌨️</span></div>
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-600 text-white mb-1">STENO GEAR</span>
+                            <div class="font-black text-slate-900 dark:text-white">Steno &amp; Desk Gear</div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Shorthand pencils, Pitman pads &amp; keyboards.</p>
+                        </div>
                     </a>
                 </div>
             </div>
@@ -725,10 +738,8 @@
 
         window.handleDynamicAction = function(e) {
             if (activeMode === 'notes') {
-                // 100% Free PDF access via official Telegram soft-gate (no login required)
-                const hasJoinedTg = localStorage.getItem('hasJoinedTelegram');
-                if (!hasJoinedTg) { document.getElementById('telegramGrowthModal').classList.remove('hidden'); } 
-                else { generateTopicPDF(); }
+                // Instant 100% Free Crisp Vector PDF (Zero Blocking Pop-Up)
+                generateTopicPDF();
             } else if (activeMode === 'flashcards') {
                 shuffleCardsArray(); initFlashcardsView(); playChime('flip'); triggerHaptic(false);
             } else if (activeMode === 'practice') {
@@ -1336,39 +1347,73 @@
         }
 
 
-        // Live Guest-Visible Featured Books & Mock Passes Loader (REST)
+        // Live Guest-Visible Featured Books & Mock Passes Loader (REST + 5m Cache + Images + Coupon Copy)
+        window.copyGkGearCode = async function(e, code) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            try { if (navigator.clipboard) await navigator.clipboard.writeText(code); } catch (err) {}
+            if (typeof window.showStenoToast === 'function') {
+                window.showStenoToast(`Copied "${code}" — paste at checkout!`);
+            } else {
+                alert(`Copied "${code}" — paste at checkout!`);
+            }
+        };
+
         (async function loadGkFeaturedGear() {
             const grid = document.getElementById('gkLiveGearGrid');
             if (!grid) return;
             try {
-                const res = await fetch('https://firestore.googleapis.com/v1/projects/stenogym/databases/(default)/documents/store_products?pageSize=20');
-                if (!res.ok) return;
-                const data = await res.json();
-                if (!Array.isArray(data.documents) || data.documents.length === 0) return;
-                const items = data.documents.map(doc => {
-                    const f = doc.fields || {};
-                    return {
-                        name: f.name?.stringValue || '',
-                        category: f.category?.stringValue || '',
-                        note: f.note?.stringValue || '',
-                        badge: f.badge?.stringValue || '',
-                        link: f.link?.stringValue || 'gear.html',
-                        featured: Boolean(f.featured?.booleanValue)
-                    };
-                }).filter(p => p.name);
-                const picks = (items.filter(p => p.featured).length >= 2 ? items.filter(p => p.featured) : items).slice(0, 3);
+                let items = readGkCache('sg_gk_gear_v2');
+                if (!items) {
+                    const res = await fetch(`${GK_FIRESTORE_REST}/store_products?pageSize=20`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (!Array.isArray(data.documents) || data.documents.length === 0) return;
+                    items = data.documents
+                        .map(doc => formatGkRestDoc(doc))
+                        .filter(p => p && p.name)
+                        .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+                    writeGkCache('sg_gk_gear_v2', items);
+                }
+                const picks = items.slice(0, 3);
                 if (picks.length === 0) return;
-                grid.innerHTML = picks.map(p => {
-                    const isMock = /mock/i.test(p.category);
-                    const safeUrl = /^https?:\/\//i.test(p.link) ? p.link : 'gear.html';
-                    return `<a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="p-3.5 rounded-2xl ${isMock ? 'bg-amber-50/70 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700'} border hover:border-indigo-400 transition flex flex-col justify-between gap-2">
-                        <div>
-                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${isMock ? 'bg-amber-500 text-slate-950' : 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'} mb-1.5">${escapeHtml(p.badge || p.category || 'Recommended')}</span>
-                            <div class="font-black text-slate-900 dark:text-white line-clamp-2">${escapeHtml(p.name)}</div>
-                            ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(p.note)}</p>` : ''}
+
+                const cardTints = [
+                    'bg-amber-50/55 dark:bg-amber-950/20 border-amber-200/90 dark:border-amber-800/70 hover:border-amber-400',
+                    'bg-indigo-50/45 dark:bg-slate-800/60 border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400',
+                    'bg-emerald-50/45 dark:bg-slate-800/60 border-emerald-200/80 dark:border-slate-700 hover:border-emerald-400'
+                ];
+                const fallbackBgs = [
+                    'linear-gradient(135deg,#0f172a,#0e7490)',
+                    'linear-gradient(135deg,#581c4f,#9d174d)',
+                    'linear-gradient(135deg,#064e3b,#10b981)'
+                ];
+
+                grid.innerHTML = picks.map((p, idx) => {
+                    const isMock = /mock/i.test(p.category || '');
+                    const safeUrl = /^https?:\/\//i.test(p.link || '') ? p.link : 'gear.html';
+                    const safeImg = /^https?:\/\//i.test(p.image || '') ? p.image : '';
+                    const cm = `${p.badge || ''} ${p.note || ''}`.match(/(?:code|coupon)\s*[:\-]?\s*([A-Z0-9]{4,16})\b/i);
+                    const code = cm ? cm[1].toUpperCase() : '';
+                    const spanCls = idx === 2 ? 'sm:col-span-2 lg:col-span-1' : '';
+                    const tintCls = isMock ? cardTints[0] : cardTints[idx % cardTints.length];
+                    const fbBg = isMock ? fallbackBgs[0] : fallbackBgs[idx % fallbackBgs.length];
+                    const badgeCls = isMock ? 'bg-amber-400 text-slate-950' : (idx === 2 ? 'bg-emerald-600 text-white' : 'bg-rose-500 text-white');
+                    const fbThumb = `<div class="${safeImg ? 'hidden' : 'flex'} w-full h-full flex-col items-center justify-center text-center p-1" style="background:${fbBg};"><span class="text-[8px] font-black text-white/85 tracking-wider">${isMock ? 'PASS' : 'BOOK'}</span><span class="text-base leading-none mt-0.5">${isMock ? '🎯' : '📘'}</span></div>`;
+
+                    return `<div class="${spanCls} p-3.5 rounded-2xl ${tintCls} border hover:shadow-md transition flex items-start gap-3">
+                        <div class="w-14 h-16 rounded-xl shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-xs">
+                            ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1">${fbThumb}` : fbThumb}
                         </div>
-                        <div class="text-[11px] font-black text-indigo-600 dark:text-indigo-400">${isMock ? 'View Pass & Offer' : 'Check Price'} &rarr;</div>
-                    </a>`;
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${badgeCls} mb-1">${escapeHtml(p.badge || (isMock ? 'MOCK PASS' : 'TOP PICK'))}</span>
+                            <h4 class="text-xs sm:text-[13px] font-black text-slate-900 dark:text-white leading-snug line-clamp-1">${escapeHtml(p.name)}</h4>
+                            ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${escapeHtml(p.note)}</p>` : ''}
+                            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                                ${code ? `<button type="button" onclick="copyGkGearCode(event, '${code}')" class="px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-dashed border-teal-400 text-teal-800 dark:text-teal-200 text-[10px] font-black hover:bg-teal-100 transition">📋 Copy: ${code}</button>` : ''}
+                                <a href="${escapeHtml(safeUrl)}" data-product-name="${escapeHtml(p.name)}" target="_blank" rel="noopener noreferrer sponsored" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 text-white text-[10px] font-black transition">${isMock ? 'Check Offer &rarr;' : 'Check Price &rarr;'}</a>
+                            </div>
+                        </div>
+                    </div>`;
                 }).join('');
             } catch (e) {}
         })();
