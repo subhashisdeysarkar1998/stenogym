@@ -92,6 +92,13 @@ function formatDisplayDate(dateStr) {
     return `${String(d).padStart(2, "0")} ${months[(m - 1) % 12]} ${y}`;
 }
 
+function formatFullDisplayDate(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const monthsFull = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return `${String(d).padStart(2, "0")} ${monthsFull[(m - 1) % 12]} ${y}`;
+}
+
 function isDirectCheckoutUrl(url) {
     return /razorpay\.|rzp\.io|cosmofeed\.com|topmate\.io/i.test(String(url || ""));
 }
@@ -144,10 +151,19 @@ function renderSeoHtmlPage({
     bundlePrice = 21,
     relatedBlockHtml = "",
     dailyJumpDate = "",
-    maxDateIst = ""
+    maxDateIst = "",
+    isThinNotice = false
 }) {
     const cleanTitle = stripEmojiAndMd(title) || "Current Affairs Revision Digest";
-    const metaDesc = `${cleanTitle} — ${cards.length} verified Current Affairs notes, Static GK facts, and interactive exam MCQs for SSC CGL, CHSL, Stenographer, IBPS PO/Clerk & RRB NTPC on Stenogym.`;
+    const topHeadlines = cards
+        .map((c) => stripEmojiAndMd(c.oneLiner || ""))
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(" | ");
+    const metaDesc = topHeadlines
+        ? `${cleanTitle}: ${topHeadlines}`.slice(0, 158)
+        : `${cleanTitle} — ${cards.length} verified Current Affairs notes, Static GK facts, and interactive exam MCQs for SSC CGL, CHSL, Stenographer, IBPS PO/Clerk & RRB NTPC on Stenogym.`;
+    const robotsDirective = isThinNotice ? "noindex, follow" : "index, follow, max-image-preview:large";
 
     const grouped = {};
     for (const c of cards) {
@@ -344,7 +360,7 @@ function renderSeoHtmlPage({
     <title>${escapeHtml(cleanTitle)} — Verified Notes &amp; Interactive Quiz | Stenogym</title>
     <meta name="description" content="${escapeHtml(metaDesc)}">
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="${robotsDirective}">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#1e1b4b">
 
@@ -759,9 +775,9 @@ export default async (req) => {
                        </a>`}
             </nav>`;
 
-            const dispDate = formatDisplayDate(dateStr);
+            const fullDispDate = formatFullDisplayDate(dateStr);
             const html = renderSeoHtmlPage({
-                title: `Daily Current Affairs — ${dispDate}`,
+                title: `Daily Current Affairs — ${fullDispDate}`,
                 subtitle: `${cards.length} Exam-Verified News Cards, Static GK Facts & Interactive MCQs for SSC CGL, IBPS PO & RRB NTPC`,
                 canonicalUrl: `${SITE_URL}/daily/${dateStr}`,
                 publishedDate: dateStr,
@@ -772,7 +788,8 @@ export default async (req) => {
                 isPaid: false,
                 relatedBlockHtml,
                 dailyJumpDate: dateStr,
-                maxDateIst: todayIst
+                maxDateIst: todayIst,
+                isThinNotice: cards.length < 3
             });
             return new Response(html, { status: 200, headers: CACHE_OK_HEADERS });
         }

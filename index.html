@@ -2,7 +2,6 @@
 <html lang="en" class="light scroll-smooth">
 <head>
     <meta charset="UTF-8" />
-    <meta name="cuelinks-verification" content="VERIFY-CL-CGUPYDVV">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stenogym | Free AI Shorthand, Daily Current Affairs &amp; Static GK for SSC, IBPS &amp; RRB</title>
     <meta name="title" content="Stenogym | Free AI Shorthand, Daily Current Affairs &amp; Static GK for SSC, IBPS &amp; RRB" />
@@ -1161,7 +1160,7 @@
                 const readMins = estimateReadMins(isHi ? (b.content_hi || b.content) : b.content);
                 const imgUrl = /^https?:\/\//i.test(b.image || "") ? b.image : "";
 
-                return `<a href="/blog/${encodeURIComponent(b.id)}" class="${span} bento-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between group">
+                return `<a href="/blog/${encodeURIComponent((b.slug || '').trim() || b.id)}" class="${span} bento-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between group">
                     <div class="h-32 relative overflow-hidden flex flex-col justify-between text-white" style="background:${vis.bg};">
                         ${imgUrl ? `<img src="${escHtml(imgUrl)}" alt="${escHtml(titleTxt)}" loading="lazy" onerror="this.remove();" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` : ""}
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-black/25 pointer-events-none"></div>

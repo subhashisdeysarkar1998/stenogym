@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -341,62 +341,127 @@
                 </div>
             </div>
 
-            <!-- 5. TAB: WRITE SEO BLOG -->
+            <!-- 5. TAB: WRITE SEO BLOG (ZERO-HTML 1-CLICK JSON + TABLE + FAQ + DISCOVER COVER) -->
             <div id="tab-blog-write" class="tab-content space-y-6">
-                <div class="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
-                    <h2 class="text-xl font-black text-slate-900">Publish New Blog Post</h2>
-                    <a href="blog.html" target="_blank" class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-100 shadow-sm transition flex items-center gap-1">
-                        View Live Blog &rarr;
-                    </a>
+                <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="text-xl font-black text-slate-900">Publish New SEO Blog</h2>
+                        <span id="blogWordCounter" class="text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">0 Words (Target: 900+)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="ingestBlogFromClipboard()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-black shadow-sm transition flex items-center gap-1.5">
+                            <span>📥</span> Ingest Blog JSON
+                        </button>
+                        <button type="button" onclick="openBlogPasteModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <span>📋</span> Paste JSON Box
+                        </button>
+                        <button type="button" onclick="autoTranslateBlog()" id="btnAutoTranslateBlogTop" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <span>⚡</span> Translate All to Hindi
+                        </button>
+                        <a href="blog.html" target="_blank" class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-1">
+                            View Live Blog &rarr;
+                        </a>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
                     <div class="xl:col-span-3 space-y-6">
                         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-                            <div class="flex justify-between items-center mb-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                                 <h3 class="font-black text-indigo-700 uppercase tracking-wider text-sm">English Article</h3>
-                                <div class="flex items-center gap-3">
-                                    <button id="btnDictateEn" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg transition flex items-center gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <button id="btnDictateEn" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-lg transition flex items-center gap-2">
                                         🎙️ Start Dictating
                                     </button>
-                                    <button onclick="triggerImageUpload('blog_en')" class="text-indigo-500 hover:underline text-xs font-bold bg-indigo-50 px-3 py-2 rounded-lg">🖼️ Insert Image</button>
+                                    <button type="button" onclick="triggerImageUpload('blog_en')" class="text-indigo-600 hover:bg-indigo-100 text-xs font-bold bg-indigo-50 px-3 py-2 rounded-lg transition">🖼️ Insert Image</button>
                                 </div>
                             </div>
-                            <input type="text" id="blogTitle_en" placeholder="Enter English Title..." class="w-full text-3xl font-black text-slate-900 border-none outline-none placeholder-slate-300 mb-6 bg-transparent">
+                            <input type="text" id="blogTitle_en" placeholder="Enter English Title..." class="w-full text-2xl md:text-3xl font-black text-slate-900 border-none outline-none placeholder-slate-300 mb-5 bg-transparent">
                             <div id="quillBlogEn"></div>
                         </div>
 
                         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-                            <div class="flex justify-between items-center mb-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                                 <h3 class="font-black text-emerald-700 uppercase tracking-wider text-sm">Hindi Article (हिंदी)</h3>
-                                <div class="flex items-center gap-3">
-                                    <button onclick="autoTranslateBlog()" id="btnAutoTranslateBlog" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border border-yellow-300 font-bold py-2 px-4 rounded-lg shadow-sm transition flex items-center gap-2 text-xs">
+                                <div class="flex items-center gap-2.5">
+                                    <button type="button" onclick="autoTranslateBlog()" id="btnAutoTranslateBlog" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border border-yellow-300 font-bold py-2 px-3.5 rounded-lg shadow-sm transition flex items-center gap-1.5 text-xs">
                                         <span>⚡</span> Auto-Translate
                                     </button>
-                                    <button id="btnDictateHi" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg transition flex items-center gap-2">
+                                    <button id="btnDictateHi" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-lg transition flex items-center gap-2">
                                         🎙️ Start Dictating
                                     </button>
-                                    <button onclick="triggerImageUpload('blog_hi')" class="text-emerald-500 hover:underline text-xs font-bold bg-emerald-50 px-3 py-2 rounded-lg">🖼️ Insert Image</button>
+                                    <button type="button" onclick="triggerImageUpload('blog_hi')" class="text-emerald-600 hover:bg-emerald-100 text-xs font-bold bg-emerald-50 px-3 py-2 rounded-lg transition">🖼️ Insert Image</button>
                                 </div>
                             </div>
-                            <input type="text" id="blogTitle_hi" placeholder="हिंदी शीर्षक दर्ज करें..." class="w-full text-3xl font-black text-slate-900 border-none outline-none placeholder-slate-300 mb-6 bg-transparent">
+                            <input type="text" id="blogTitle_hi" placeholder="हिंदी शीर्षक दर्ज करें..." class="w-full text-2xl md:text-3xl font-black text-slate-900 border-none outline-none placeholder-slate-300 mb-5 bg-transparent">
                             <div id="quillBlogHi"></div>
+                        </div>
+
+                        <!-- VISUAL COMPARISON TABLE BUILDER (ZERO HTML — MOBILE SAFE ON /blog/<slug>) -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="font-black text-slate-900 text-sm uppercase tracking-wider">📊 Structured Comparison Table (Optional)</h3>
+                                    <p class="text-xs text-slate-500">Auto-filled by Blog JSON or edit cells directly. Renders cleanly on mobile without touching HTML.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="addBlogTableRow('new')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-xs px-3 py-1.5 rounded-lg transition">+ Add Row</button>
+                                    <button type="button" onclick="clearBlogTable('new')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs px-3 py-1.5 rounded-lg transition">Clear Table</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-indigo-700 mb-1">Table Heading (EN)</label>
+                                    <input type="text" id="blogTableTitle_en" placeholder="e.g., SSC Steno Grade C vs Grade D Error Matrix" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-emerald-700 mb-1">Table Heading (HI)</label>
+                                    <input type="text" id="blogTableTitle_hi" placeholder="e.g., SSC स्टेनो ग्रेड C बनाम ग्रेड D त्रुटि तालिका" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-bold outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Column Headers EN (separate with |)</label>
+                                    <input type="text" id="blogTableHeaders_en" placeholder="Parameter | Grade D (80 WPM) | Grade C (100 WPM)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase text-emerald-700 mb-1">Column Headers HI (separate with |)</label>
+                                    <input type="text" id="blogTableHeaders_hi" placeholder="मापदंड | ग्रेड D (80 WPM) | ग्रेड C (100 WPM)" class="w-full bg-emerald-50/40 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-semibold outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <div id="blogTableRowsContainer" class="space-y-2"></div>
+                        </div>
+
+                        <!-- VISUAL EXAM FAQ BUILDER (AUTO-GENERATES FAQPAGE JSON-LD SCHEMA) -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="font-black text-slate-900 text-sm uppercase tracking-wider">❓ Exam Doubts FAQs (<span id="countBlogFaqs">0</span>)</h3>
+                                    <p class="text-xs text-slate-500">Auto-generates Google FAQPage structured data &amp; mobile accordions.</p>
+                                </div>
+                                <button type="button" onclick="addBlogFaqUI('new')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-xs px-3.5 py-1.5 rounded-lg transition">+ Add FAQ</button>
+                            </div>
+                            <div id="blogFaqsContainer" class="space-y-3"></div>
                         </div>
                     </div>
 
                     <div class="space-y-6">
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider mb-4 border-b pb-2">SEO Setup</h3>
+                            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider mb-4 border-b pb-2">SEO &amp; Discover Setup</h3>
                             <div class="space-y-4">
-                                <div><label class="block text-xs font-bold text-slate-500 mb-1">URL Slug</label><input type="text" id="blogSlug" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-mono focus:border-indigo-500"></div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Clean URL Slug</label>
+                                    <input type="text" id="blogSlug" placeholder="ssc-steno-error-rules" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-mono focus:border-indigo-500">
+                                    <p class="text-[10px] text-slate-400 mt-1">Live URL: <span class="font-mono text-indigo-600">/blog/<span id="blogSlugLivePreview">your-slug</span></span></p>
+                                </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1">Category (Select or Type Custom)</label>
-                                    <input type="text" id="blogCategory" list="blogCategorySuggestions" value="Speed Strategy" placeholder="e.g., SSC Stenographer, Banking Mains..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-bold focus:border-indigo-500">
+                                    <input type="text" id="blogCategory" list="blogCategorySuggestions" value="SSC Stenographer" placeholder="e.g., SSC Stenographer, Banking Mains..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm font-bold focus:border-indigo-500">
                                     <datalist id="blogCategorySuggestions">
+                                        <option value="SSC Stenographer"></option>
                                         <option value="Speed Strategy"></option>
                                         <option value="Exam Prep"></option>
                                         <option value="Fundamentals"></option>
-                                        <option value="SSC Stenographer"></option>
                                         <option value="SSC CGL &amp; CHSL"></option>
                                         <option value="IBPS &amp; Banking"></option>
                                         <option value="RRB NTPC &amp; Railways"></option>
@@ -405,10 +470,22 @@
                                         <option value="Books &amp; Gear Reviews"></option>
                                     </datalist>
                                 </div>
-                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Featured Cover Image URL</label><input type="text" id="blogImage" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></div>
-                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Meta Description (EN)</label><textarea id="blogMeta_en" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></textarea></div>
-                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Meta Description (HI)</label><textarea id="blogMeta_hi" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></textarea></div>
-                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Tags / Keywords</label><input type="text" id="blogTags" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-sm focus:border-indigo-500"></div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="block text-xs font-bold text-slate-500">16:9 Featured Cover (1280×720)</label>
+                                        <button type="button" onclick="triggerCoverUpload('new')" class="text-[10px] font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded transition">📤 Upload</button>
+                                    </div>
+                                    <input type="text" id="blogImage" oninput="previewCoverUrl('new')" placeholder="https://i.ibb.co/..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-xs font-mono focus:border-indigo-500">
+                                    <img id="blogCoverPreview" src="" alt="Cover preview" class="hidden mt-2 w-full aspect-[16/9] object-cover rounded-xl border border-slate-200">
+                                    <input type="file" id="blogCoverUploader" accept="image/*" class="hidden">
+                                </div>
+                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Meta Description (EN · 140–160 chars)</label><textarea id="blogMeta_en" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-xs focus:border-indigo-500"></textarea></div>
+                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Meta Description (HI)</label><textarea id="blogMeta_hi" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-xs focus:border-indigo-500"></textarea></div>
+                                <div><label class="block text-xs font-bold text-slate-500 mb-1">Tags / Keywords</label><input type="text" id="blogTags" placeholder="ssc steno, error rules, grade c" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 outline-none text-xs focus:border-indigo-500"></div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                                    <span class="font-black text-slate-800 block">✍️ Author Byline</span>
+                                    Stenogym Editorial Desk
+                                </div>
                             </div>
                         </div>
                         <button id="btnPublishBlog" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-xl shadow-lg transition text-lg tracking-wider">
@@ -681,12 +758,30 @@
         </div>
     </div>
 
+    <!-- MODAL: BLOG JSON PASTE -->
+    <div id="jsonBlogPasteModal" class="fixed inset-0 z-[999] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 modal-bg" onclick="closeBlogPasteModal()"></div>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl relative z-10 flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-black text-slate-800">Paste SEO Blog JSON Package</h3>
+                <button type="button" onclick="closeBlogPasteModal()" class="text-slate-400 hover:text-rose-500 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6">
+                <textarea id="rawBlogJsonInput" rows="12" placeholder="Paste the complete Blog JSON here (title, slug, meta, content, tableData, faqs)..." class="w-full bg-[#FCFBF7] border border-slate-200 rounded-xl p-4 font-mono text-xs outline-none focus:border-indigo-500 resize-y shadow-inner"></textarea>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex justify-end gap-3">
+                <button type="button" onclick="closeBlogPasteModal()" class="px-6 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition">Cancel</button>
+                <button type="button" onclick="processPastedBlogJson()" class="px-6 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md transition">Load Blog Package</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: EDIT BLOG -->
     <div id="editBlogModal" class="fixed inset-0 z-[999] hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 modal-bg" id="editBlogModalCloseBg"></div>
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl relative z-10 flex flex-col max-h-[95vh]">
             <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-                <h3 class="text-xl font-black text-slate-800">Edit Blog Post (Bilingual)</h3>
+                <h3 class="text-xl font-black text-slate-800">Edit Blog Post (Bilingual + Table + FAQs)</h3>
                 <button id="btnBlogModalClose" class="text-slate-400 hover:text-rose-500 text-2xl leading-none">&times;</button>
             </div>
             <div class="p-6 overflow-y-auto flex-grow space-y-6 bg-slate-50">
@@ -701,22 +796,56 @@
                             <div>
                                 <div class="flex justify-between items-center mb-2">
                                     <label class="block text-xs font-bold text-emerald-700 uppercase tracking-wider">Hindi Title (हिंदी)</label>
-                                    <button onclick="autoTranslateEditBlog()" id="btnAutoTranslateEditBlog" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border border-yellow-300 font-bold py-1.5 px-3 rounded-lg shadow-sm transition flex items-center gap-1.5 text-xs">
-                                        <span>⚡</span> Auto-Translate
+                                    <button type="button" onclick="autoTranslateEditBlog()" id="btnAutoTranslateEditBlog" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border border-yellow-300 font-bold py-1.5 px-3 rounded-lg shadow-sm transition flex items-center gap-1.5 text-xs">
+                                        <span>⚡</span> Auto-Translate All
                                     </button>
                                 </div>
                                 <input type="text" id="editBlogTitle_hi" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold outline-none focus:border-emerald-500">
                             </div>
                             <div><label class="block text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">Hindi Content (हिंदी)</label><div id="quillEditBlogHi" class="bg-white"></div></div>
                         </div>
+
+                        <!-- Edit Modal Comparison Table -->
+                        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-slate-700">📊 Comparison Table</span>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="addBlogTableRow('edit')" class="bg-indigo-50 text-indigo-700 text-[11px] font-black px-2.5 py-1 rounded-lg">+ Row</button>
+                                    <button type="button" onclick="clearBlogTable('edit')" class="bg-rose-50 text-rose-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">Clear</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <input type="text" id="editBlogTableTitle_en" placeholder="Table Title (EN)" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                                <input type="text" id="editBlogTableTitle_hi" placeholder="Table Title (HI)" class="bg-emerald-50/40 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                                <input type="text" id="editBlogTableHeaders_en" placeholder="Headers EN (Col 1 | Col 2 | Col 3)" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                                <input type="text" id="editBlogTableHeaders_hi" placeholder="Headers HI (कॉलम 1 | कॉलम 2)" class="bg-emerald-50/40 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs">
+                            </div>
+                            <div id="editBlogTableRowsContainer" class="space-y-2"></div>
+                        </div>
+
+                        <!-- Edit Modal FAQs -->
+                        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-slate-700">❓ Exam FAQs</span>
+                                <button type="button" onclick="addBlogFaqUI('edit')" class="bg-indigo-50 text-indigo-700 text-[11px] font-black px-2.5 py-1 rounded-lg">+ Add FAQ</button>
+                            </div>
+                            <div id="editBlogFaqsContainer" class="space-y-2.5"></div>
+                        </div>
                     </div>
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Category (Select or Type Custom)</label><input type="text" id="editBlogCategory" list="blogCategorySuggestions" placeholder="Type any category..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold outline-none focus:border-emerald-500"></div>
                         <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">URL Slug</label><input type="text" id="editBlogSlug" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-mono outline-none focus:border-emerald-500"></div>
-                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Image URL</label><input type="text" id="editBlogImage" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></div>
-                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Meta Description (EN)</label><textarea id="editBlogMeta_en" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></textarea></div>
-                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Meta Description (HI)</label><textarea id="editBlogMeta_hi" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></textarea></div>
-                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tags</label><input type="text" id="editBlogTags" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-emerald-500"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">16:9 Cover Image URL</label>
+                                <button type="button" onclick="triggerCoverUpload('edit')" class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">📤 Upload</button>
+                            </div>
+                            <input type="text" id="editBlogImage" oninput="previewCoverUrl('edit')" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs font-mono outline-none focus:border-emerald-500">
+                            <img id="editBlogCoverPreview" src="" alt="Cover preview" class="hidden mt-2 w-full aspect-[16/9] object-cover rounded-xl border border-slate-200">
+                        </div>
+                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Meta Description (EN)</label><textarea id="editBlogMeta_en" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs outline-none focus:border-emerald-500"></textarea></div>
+                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Meta Description (HI)</label><textarea id="editBlogMeta_hi" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs outline-none focus:border-emerald-500"></textarea></div>
+                        <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tags</label><input type="text" id="editBlogTags" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs outline-none focus:border-emerald-500"></div>
                     </div>
                 </div>
             </div>
@@ -1718,114 +1847,500 @@
         document.getElementById('btnRefreshGKManage').addEventListener('click', fetchGKManage);
 
         /* ========================================================= */
-        /* 4. BLOG PUBLISHER & MANAGER                               */
+        /* 4. BLOG PUBLISHER & MANAGER (1-CLICK JSON + TABLE + FAQ)  */
         /* ========================================================= */
-        window.autoTranslateBlog = async function() {
-            const btn = document.getElementById('btnAutoTranslateBlog'); btn.innerHTML = "⚡ Translating..."; btn.disabled = true;
-            try {
-                const titleEn = document.getElementById('blogTitle_en').value;
-                if(titleEn) document.getElementById('blogTitle_hi').value = await translateEnToHi(titleEn);
-                const metaEn = document.getElementById('blogMeta_en').value;
-                if(metaEn) document.getElementById('blogMeta_hi').value = await translateEnToHi(metaEn);
-                const contentEn = window.quillBlogEn.root.innerHTML;
-                if(contentEn && contentEn !== "<p><br></p>") window.quillBlogHi.clipboard.dangerouslyPasteHTML(await translateEnToHi(contentEn));
-                alert("Translation Complete!");
-            } catch (e) { alert("Translation failed. Check connection."); } finally { btn.innerHTML = "<span>⚡</span> Auto-Translate"; btn.disabled = false; }
+        let allBlogsManageCache = {};
+        let activeCoverUploadTarget = 'new';
+
+        function slugifyBlog(str) {
+            return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        }
+
+        function syncBlogSlugPreview() {
+            const val = document.getElementById('blogSlug')?.value.trim() || 'your-slug';
+            const el = document.getElementById('blogSlugLivePreview');
+            if (el) el.textContent = val;
+        }
+        document.getElementById('blogSlug')?.addEventListener('input', syncBlogSlugPreview);
+
+        window.updateBlogWordCount = function() {
+            const quillWords = (window.quillBlogEn.getText() || '').trim().split(/\s+/).filter(Boolean).length;
+            let extraWords = 0;
+            const tblData = collectBlogTableData('new');
+            if (tblData) {
+                extraWords += (tblData.title || '').split(/\s+/).filter(Boolean).length;
+                extraWords += (tblData.headers || []).join(' ').split(/\s+/).filter(Boolean).length;
+                (tblData.rows || []).forEach(r => { extraWords += (r.cells || []).join(' ').split(/\s+/).filter(Boolean).length; });
+            }
+            const faqs = collectBlogFaqs('new');
+            faqs.forEach(f => { extraWords += `${f.q} ${f.a}`.split(/\s+/).filter(Boolean).length; });
+
+            const total = quillWords + extraWords;
+            const badge = document.getElementById('blogWordCounter');
+            if (badge) {
+                badge.textContent = total >= 900 ? `${total} Words ✅ AdSense Ready` : `${total} Words (Target: 900+)`;
+                badge.className = total >= 900
+                    ? 'text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+            }
+            const faqCountEl = document.getElementById('countBlogFaqs');
+            if (faqCountEl) faqCountEl.textContent = faqs.length;
         };
-        window.autoTranslateEditBlog = async function() {
-            const btn = document.getElementById('btnAutoTranslateEditBlog'); btn.innerHTML = "⚡ Translating..."; btn.disabled = true;
-            try {
-                const titleEn = document.getElementById('editBlogTitle_en').value;
-                if(titleEn) document.getElementById('editBlogTitle_hi').value = await translateEnToHi(titleEn);
-                const metaEn = document.getElementById('editBlogMeta_en').value;
-                if(metaEn) document.getElementById('editBlogMeta_hi').value = await translateEnToHi(metaEn);
-                const contentEn = window.quillEditBlogEn.root.innerHTML;
-                if(contentEn && contentEn !== "<p><br></p>") window.quillEditBlogHi.clipboard.dangerouslyPasteHTML(await translateEnToHi(contentEn));
-                alert("Translation Complete! Review your Hindi edits before saving.");
-            } catch (e) { alert("Translation failed. Check connection."); } finally { btn.innerHTML = "<span>⚡</span> Auto-Translate"; btn.disabled = false; }
+        window.quillBlogEn.on('text-change', window.updateBlogWordCount);
+
+        // 1-Click 16:9 Featured Cover Upload (ImgBB via /api/upload-image)
+        window.previewCoverUrl = function(ctx) {
+            const inp = document.getElementById(ctx === 'edit' ? 'editBlogImage' : 'blogImage');
+            const img = document.getElementById(ctx === 'edit' ? 'editBlogCoverPreview' : 'blogCoverPreview');
+            if (!inp || !img) return;
+            const v = inp.value.trim();
+            if (/^https?:\/\//i.test(v)) { img.src = v; img.classList.remove('hidden'); }
+            else { img.classList.add('hidden'); }
         };
-        document.getElementById('btnPublishBlog').addEventListener('click', async () => {
-            const tEn = document.getElementById('blogTitle_en').value.trim(); 
-            const tHi = document.getElementById('blogTitle_hi').value.trim();
-            const slug = document.getElementById('blogSlug').value.trim();
-            if(!tEn || !slug) return alert("English Title & Slug required!");
-            const btn = document.getElementById('btnPublishBlog'); btn.innerHTML = "Publishing...";
-            
-            try {
-                await addDoc(collection(db, "blogs"), {
-                    title: tEn, 
-                    title_hi: tHi || tEn, 
-                    slug: slug,
-                    content: window.quillBlogEn.root.innerHTML, 
-                    content_hi: window.quillBlogHi.root.innerHTML,
-                    meta: document.getElementById('blogMeta_en').value, 
-                    meta_hi: document.getElementById('blogMeta_hi').value,
-                    tags: document.getElementById('blogTags').value,
-                    category: document.getElementById('blogCategory').value.trim() || 'Exam Prep', 
-                    image: document.getElementById('blogImage').value,
-                    createdAt: serverTimestamp()
+        window.triggerCoverUpload = function(ctx) {
+            activeCoverUploadTarget = ctx;
+            document.getElementById('blogCoverUploader')?.click();
+        };
+        document.getElementById('blogCoverUploader')?.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                try {
+                    const base64Image = reader.result.split(',')[1];
+                    const res = await fetch('/api/upload-image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: base64Image })
+                    });
+                    const data = await res.json();
+                    if (data.success && data.data?.url) {
+                        const targetInp = document.getElementById(activeCoverUploadTarget === 'edit' ? 'editBlogImage' : 'blogImage');
+                        if (targetInp) targetInp.value = data.data.url;
+                        previewCoverUrl(activeCoverUploadTarget);
+                        alert('✅ 16:9 Cover Image Uploaded!');
+                    } else {
+                        throw new Error(data.error?.message || 'Cover upload failed.');
+                    }
+                } catch (err) {
+                    alert('Cover upload error: ' + err.message);
+                } finally {
+                    e.target.value = '';
+                }
+            };
+        });
+
+        // Visual Comparison Table Builder (Saves as Firestore-safe { cells: [...] } objects)
+        window.addBlogTableRow = function(ctx = 'new', enRowStr = '', hiRowStr = '') {
+            const container = document.getElementById(ctx === 'edit' ? 'editBlogTableRowsContainer' : 'blogTableRowsContainer');
+            if (!container) return;
+            const html = `
+                <div class="blog-tbl-row grid grid-cols-1 md:grid-cols-2 gap-2 relative bg-slate-50 p-2.5 rounded-xl border border-slate-200 pr-8">
+                    <button type="button" onclick="this.parentElement.remove(); updateBlogWordCount();" class="absolute top-2 right-2 text-rose-500 hover:text-rose-700 font-black text-sm leading-none">&times;</button>
+                    <input type="text" oninput="updateBlogWordCount()" class="tbl-row-en bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium" placeholder="Row EN (Val 1 | Val 2 | Val 3)" value="${escapeHtml(enRowStr)}">
+                    <input type="text" class="tbl-row-hi bg-emerald-50/40 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-xs font-medium" placeholder="Row HI (मान 1 | मान 2 | मान 3)" value="${escapeHtml(hiRowStr)}">
+                </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+            if (ctx === 'new') updateBlogWordCount();
+        };
+
+        window.clearBlogTable = function(ctx = 'new') {
+            const p = ctx === 'edit' ? 'editBlog' : 'blog';
+            document.getElementById(p + 'TableTitle_en').value = '';
+            document.getElementById(p + 'TableTitle_hi').value = '';
+            document.getElementById(p + 'TableHeaders_en').value = '';
+            document.getElementById(p + 'TableHeaders_hi').value = '';
+            document.getElementById(ctx === 'edit' ? 'editBlogTableRowsContainer' : 'blogTableRowsContainer').innerHTML = '';
+            if (ctx === 'new') updateBlogWordCount();
+        };
+
+        function populateBlogTableUI(ctx, td) {
+            clearBlogTable(ctx);
+            if (!td || typeof td !== 'object') return;
+            const p = ctx === 'edit' ? 'editBlog' : 'blog';
+            document.getElementById(p + 'TableTitle_en').value = td.title || '';
+            document.getElementById(p + 'TableTitle_hi').value = td.title_hi || '';
+            document.getElementById(p + 'TableHeaders_en').value = Array.isArray(td.headers) ? td.headers.join(' | ') : '';
+            document.getElementById(p + 'TableHeaders_hi').value = Array.isArray(td.headers_hi) ? td.headers_hi.join(' | ') : '';
+            const rowsEn = Array.isArray(td.rows) ? td.rows : [];
+            const rowsHi = Array.isArray(td.rows_hi) ? td.rows_hi : [];
+            rowsEn.forEach((r, idx) => {
+                const enCells = Array.isArray(r) ? r : (Array.isArray(r?.cells) ? r.cells : []);
+                const h = rowsHi[idx];
+                const hiCells = Array.isArray(h) ? h : (Array.isArray(h?.cells) ? h.cells : []);
+                if (enCells.length > 0) addBlogTableRow(ctx, enCells.join(' | '), hiCells.join(' | '));
+            });
+        }
+
+        function collectBlogTableData(ctx) {
+            const p = ctx === 'edit' ? 'editBlog' : 'blog';
+            const title = (document.getElementById(p + 'TableTitle_en')?.value || '').trim();
+            const title_hi = (document.getElementById(p + 'TableTitle_hi')?.value || '').trim();
+            const headers = (document.getElementById(p + 'TableHeaders_en')?.value || '').split('|').map(s => s.trim()).filter(Boolean);
+            const headers_hi = (document.getElementById(p + 'TableHeaders_hi')?.value || '').split('|').map(s => s.trim()).filter(Boolean);
+            const container = document.getElementById(ctx === 'edit' ? 'editBlogTableRowsContainer' : 'blogTableRowsContainer');
+            const rows = [];
+            const rows_hi = [];
+            if (container) {
+                container.querySelectorAll('.blog-tbl-row').forEach(el => {
+                    const enCells = (el.querySelector('.tbl-row-en')?.value || '').split('|').map(s => s.trim());
+                    const hiCells = (el.querySelector('.tbl-row-hi')?.value || '').split('|').map(s => s.trim());
+                    if (enCells.some(Boolean)) {
+                        rows.push({ cells: enCells });
+                        rows_hi.push({ cells: hiCells.some(Boolean) ? hiCells : enCells });
+                    }
                 });
-                alert("Blog Published Live!");
-                document.getElementById('blogTitle_en').value = ""; document.getElementById('blogTitle_hi').value = "";
-                document.getElementById('blogSlug').value = ""; document.getElementById('blogMeta_en').value = ""; document.getElementById('blogMeta_hi').value = ""; document.getElementById('blogTags').value = ""; document.getElementById('blogImage').value = "";
-                window.quillBlogEn.setContents([]); window.quillBlogHi.setContents([]);
-            } catch(e) { alert("Error: "+e.message); } finally { btn.innerHTML = "Publish Blog"; }
+            }
+            if (headers.length === 0 || rows.length === 0) return null;
+            return {
+                title: title || 'Quick Reference Table',
+                title_hi: title_hi || title || 'त्वरित तुलना तालिका',
+                headers,
+                headers_hi: headers_hi.length ? headers_hi : headers,
+                rows,
+                rows_hi
+            };
+        }
+
+        // Visual FAQ Builder
+        window.addBlogFaqUI = function(ctx = 'new', qEn = '', aEn = '', qHi = '', aHi = '') {
+            const container = document.getElementById(ctx === 'edit' ? 'editBlogFaqsContainer' : 'blogFaqsContainer');
+            if (!container) return;
+            const html = `
+                <div class="blog-faq-entry bg-slate-50 border border-slate-200 p-3.5 rounded-xl relative grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button type="button" onclick="this.parentElement.remove(); updateBlogWordCount();" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white rounded-full w-6 h-6 leading-none shadow font-bold">&times;</button>
+                    <div class="space-y-1.5">
+                        <span class="text-[10px] font-black uppercase text-indigo-700">English FAQ</span>
+                        <input type="text" oninput="updateBlogWordCount()" class="faq-en-q w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold" placeholder="Question (EN)" value="${escapeHtml(qEn)}">
+                        <textarea oninput="updateBlogWordCount()" rows="2" class="faq-en-a w-full bg-white border border-slate-200 rounded-lg p-2 text-xs" placeholder="Answer (EN)">${escapeHtml(aEn)}</textarea>
+                    </div>
+                    <div class="space-y-1.5 bg-emerald-50/40 p-2.5 rounded-lg border border-emerald-100">
+                        <span class="text-[10px] font-black uppercase text-emerald-700">Hindi FAQ (हिंदी)</span>
+                        <input type="text" class="faq-hi-q w-full bg-white border border-emerald-200 rounded-lg p-2 text-xs font-bold" placeholder="प्रश्न (HI)" value="${escapeHtml(qHi)}">
+                        <textarea rows="2" class="faq-hi-a w-full bg-white border border-emerald-200 rounded-lg p-2 text-xs" placeholder="उत्तर (HI)">${escapeHtml(aHi)}</textarea>
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+            if (ctx === 'new') updateBlogWordCount();
+        };
+
+        function populateBlogFaqsUI(ctx, faqs) {
+            const container = document.getElementById(ctx === 'edit' ? 'editBlogFaqsContainer' : 'blogFaqsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!Array.isArray(faqs)) return;
+            faqs.forEach(f => {
+                if (f && (f.q || f.a)) addBlogFaqUI(ctx, f.q || '', f.a || '', f.q_hi || '', f.a_hi || '');
+            });
+        }
+
+        function collectBlogFaqs(ctx) {
+            const container = document.getElementById(ctx === 'edit' ? 'editBlogFaqsContainer' : 'blogFaqsContainer');
+            const out = [];
+            if (!container) return out;
+            container.querySelectorAll('.blog-faq-entry').forEach(el => {
+                const q = (el.querySelector('.faq-en-q')?.value || '').trim();
+                const a = (el.querySelector('.faq-en-a')?.value || '').trim();
+                const q_hi = (el.querySelector('.faq-hi-q')?.value || '').trim();
+                const a_hi = (el.querySelector('.faq-hi-a')?.value || '').trim();
+                if (q && a) out.push({ q, a, q_hi: q_hi || q, a_hi: a_hi || a });
+            });
+            return out;
+        }
+
+        // 1-Click Blog JSON Ingestion (Clipboard + Manual Modal)
+        window.openBlogPasteModal = () => {
+            document.getElementById('rawBlogJsonInput').value = '';
+            document.getElementById('jsonBlogPasteModal').classList.remove('hidden');
+        };
+        window.closeBlogPasteModal = () => document.getElementById('jsonBlogPasteModal').classList.add('hidden');
+
+        window.ingestBlogFromClipboard = async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (!text) throw new Error("Clipboard is empty.");
+                parseAndPopulateBlogJson(text);
+            } catch (err) {
+                openBlogPasteModal();
+            }
+        };
+
+        window.processPastedBlogJson = () => {
+            const raw = document.getElementById('rawBlogJsonInput').value;
+            parseAndPopulateBlogJson(raw);
+            closeBlogPasteModal();
+        };
+
+        function parseAndPopulateBlogJson(rawText) {
+            try {
+                let clean = String(rawText || '').trim();
+                const start = clean.indexOf('{');
+                const end = clean.lastIndexOf('}');
+                if (start !== -1 && end !== -1) clean = clean.substring(start, end + 1);
+                const data = JSON.parse(clean);
+
+                if (data.title) document.getElementById('blogTitle_en').value = data.title;
+                if (data.title_hi) document.getElementById('blogTitle_hi').value = data.title_hi;
+                const finalSlug = slugifyBlog(data.slug || data.title || '');
+                if (finalSlug) {
+                    document.getElementById('blogSlug').value = finalSlug;
+                    syncBlogSlugPreview();
+                }
+                if (data.category) document.getElementById('blogCategory').value = data.category;
+                if (data.image !== undefined) {
+                    document.getElementById('blogImage').value = data.image || '';
+                    previewCoverUrl('new');
+                }
+                if (data.meta) document.getElementById('blogMeta_en').value = data.meta;
+                if (data.meta_hi) document.getElementById('blogMeta_hi').value = data.meta_hi;
+                if (data.tags) document.getElementById('blogTags').value = Array.isArray(data.tags) ? data.tags.join(', ') : data.tags;
+
+                window.quillBlogEn.setContents([]);
+                window.quillBlogHi.setContents([]);
+                if (data.content) window.quillBlogEn.clipboard.dangerouslyPasteHTML(data.content);
+                if (data.content_hi) window.quillBlogHi.clipboard.dangerouslyPasteHTML(data.content_hi);
+
+                populateBlogTableUI('new', data.tableData || null);
+                populateBlogFaqsUI('new', Array.isArray(data.faqs) ? data.faqs : []);
+                updateBlogWordCount();
+                alert(`✅ Blog loaded: "${data.title || 'New Guide'}"! Review in plain text, upload your 16:9 cover, click Auto-Translate if Hindi is empty, and Publish.`);
+            } catch (err) {
+                alert("Failed to parse Blog JSON: " + err.message);
+            }
+        }
+
+        async function translateBlogContext(ctx) {
+            const isEdit = ctx === 'edit';
+            const p = isEdit ? 'editBlog' : 'blog';
+            const titleEn = document.getElementById(p + 'Title_en').value;
+            if (titleEn) document.getElementById(p + 'Title_hi').value = await translateEnToHi(titleEn);
+            const metaEn = document.getElementById(p + 'Meta_en').value;
+            if (metaEn) document.getElementById(p + 'Meta_hi').value = await translateEnToHi(metaEn);
+
+            const qEn = isEdit ? window.quillEditBlogEn : window.quillBlogEn;
+            const qHi = isEdit ? window.quillEditBlogHi : window.quillBlogHi;
+            const contentEn = qEn.root.innerHTML;
+            if (contentEn && contentEn !== "<p><br></p>") {
+                qHi.clipboard.dangerouslyPasteHTML(await translateEnToHi(contentEn));
+            }
+
+            // Translate Comparison Table if present
+            const tTitle = document.getElementById(p + 'TableTitle_en')?.value.trim();
+            if (tTitle) document.getElementById(p + 'TableTitle_hi').value = await translateEnToHi(tTitle);
+            const tHdrs = document.getElementById(p + 'TableHeaders_en')?.value.trim();
+            if (tHdrs) document.getElementById(p + 'TableHeaders_hi').value = await translateEnToHi(tHdrs);
+            const tblCont = document.getElementById(isEdit ? 'editBlogTableRowsContainer' : 'blogTableRowsContainer');
+            if (tblCont) {
+                for (const rowEl of tblCont.querySelectorAll('.blog-tbl-row')) {
+                    const rEn = rowEl.querySelector('.tbl-row-en')?.value.trim();
+                    if (rEn) rowEl.querySelector('.tbl-row-hi').value = await translateEnToHi(rEn);
+                }
+            }
+
+            // Translate FAQs if present
+            const faqCont = document.getElementById(isEdit ? 'editBlogFaqsContainer' : 'blogFaqsContainer');
+            if (faqCont) {
+                for (const fqEl of faqCont.querySelectorAll('.blog-faq-entry')) {
+                    const qTxt = fqEl.querySelector('.faq-en-q')?.value.trim();
+                    const aTxt = fqEl.querySelector('.faq-en-a')?.value.trim();
+                    if (qTxt || aTxt) {
+                        const tr = await translateEnToHi(`${qTxt} ||| ${aTxt}`);
+                        const parts = tr.split(/\s*\|\|\|\s*/);
+                        if (parts[0]) fqEl.querySelector('.faq-hi-q').value = parts[0].trim();
+                        if (parts[1]) fqEl.querySelector('.faq-hi-a').value = parts[1].trim();
+                    }
+                }
+            }
+        }
+
+        window.autoTranslateBlog = async function() {
+            const btn = document.getElementById('btnAutoTranslateBlog');
+            const topBtn = document.getElementById('btnAutoTranslateBlogTop');
+            if (btn) { btn.innerHTML = "⚡ Translating..."; btn.disabled = true; }
+            if (topBtn) { topBtn.innerHTML = "⚡ Translating..."; topBtn.disabled = true; }
+            try {
+                await translateBlogContext('new');
+                alert("✅ Full Hindi Translation Complete (Article + Table + FAQs)!");
+            } catch (e) {
+                alert("Translation failed. Check connection.");
+            } finally {
+                if (btn) { btn.innerHTML = "<span>⚡</span> Auto-Translate"; btn.disabled = false; }
+                if (topBtn) { topBtn.innerHTML = "<span>⚡</span> Translate All to Hindi"; topBtn.disabled = false; }
+            }
+        };
+
+        window.autoTranslateEditBlog = async function() {
+            const btn = document.getElementById('btnAutoTranslateEditBlog');
+            btn.innerHTML = "⚡ Translating..."; btn.disabled = true;
+            try {
+                await translateBlogContext('edit');
+                alert("✅ Full Hindi Translation Complete! Review before saving.");
+            } catch (e) {
+                alert("Translation failed. Check connection.");
+            } finally {
+                btn.innerHTML = "<span>⚡</span> Auto-Translate All"; btn.disabled = false;
+            }
+        };
+
+        document.getElementById('btnPublishBlog').addEventListener('click', async () => {
+            const tEn = document.getElementById('blogTitle_en').value.trim();
+            const tHi = document.getElementById('blogTitle_hi').value.trim();
+            const slug = slugifyBlog(document.getElementById('blogSlug').value.trim() || tEn);
+            if (!tEn || !slug) return alert("English Title & Slug required!");
+            document.getElementById('blogSlug').value = slug;
+            syncBlogSlugPreview();
+
+            const btn = document.getElementById('btnPublishBlog');
+            btn.innerHTML = "Publishing..."; btn.disabled = true;
+            try {
+                const tableData = collectBlogTableData('new');
+                const faqs = collectBlogFaqs('new');
+                await addDoc(collection(db, "blogs"), {
+                    title: tEn,
+                    title_hi: tHi || tEn,
+                    slug: slug,
+                    author: "Stenogym Editorial Desk",
+                    content: window.quillBlogEn.root.innerHTML,
+                    content_hi: window.quillBlogHi.root.innerHTML,
+                    tableData: tableData,
+                    faqs: faqs,
+                    meta: document.getElementById('blogMeta_en').value.trim(),
+                    meta_hi: document.getElementById('blogMeta_hi').value.trim(),
+                    tags: document.getElementById('blogTags').value.trim(),
+                    category: document.getElementById('blogCategory').value.trim() || 'SSC Stenographer',
+                    image: document.getElementById('blogImage').value.trim(),
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                alert(`✅ Blog Published Live at /blog/${slug}`);
+                document.getElementById('blogTitle_en').value = "";
+                document.getElementById('blogTitle_hi').value = "";
+                document.getElementById('blogSlug').value = "";
+                syncBlogSlugPreview();
+                document.getElementById('blogMeta_en').value = "";
+                document.getElementById('blogMeta_hi').value = "";
+                document.getElementById('blogTags').value = "";
+                document.getElementById('blogImage').value = "";
+                previewCoverUrl('new');
+                window.quillBlogEn.setContents([]);
+                window.quillBlogHi.setContents([]);
+                clearBlogTable('new');
+                document.getElementById('blogFaqsContainer').innerHTML = '';
+                updateBlogWordCount();
+            } catch (e) {
+                alert("Error: " + e.message);
+            } finally {
+                btn.innerHTML = "Publish Blog"; btn.disabled = false;
+            }
         });
 
         const blogTableBody = document.getElementById('blogTableBody');
         const safeEscape = (str) => (str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        
+
         window.fetchBlogs = async function() {
             blogTableBody.innerHTML = '<tr><td colspan="3" class="text-center py-8 text-slate-400 animate-pulse">Fetching articles...</td></tr>';
             try {
                 const q = query(collection(db, "blogs"), orderBy("createdAt", "desc"));
-                const snap = await getDocs(q); let html = "";
+                const snap = await getDocs(q);
+                allBlogsManageCache = {};
+                let html = "";
                 snap.forEach(docItem => {
-                    const data = docItem.data(); const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleDateString() : 'Just now';
-                    html += `<tr class="hover:bg-slate-50 transition border-b border-slate-100"><td class="px-6 py-4"><div class="font-bold text-slate-900 line-clamp-1">${escapeHtml(data.title)}</div><div class="text-xs text-emerald-600 font-bold mt-1">${escapeHtml(data.category)}</div></td><td class="px-6 py-4 text-slate-500 text-sm">${dateStr}</td><td class="px-6 py-4 text-right whitespace-nowrap">
-                    <button class="btn-blog-edit text-amber-600 hover:text-amber-800 font-bold mr-3" data-id="${docItem.id}" data-title_en="${safeEscape(data.title)}" data-title_hi="${safeEscape(data.title_hi)}" data-content_en="${safeEscape(data.content)}" data-content_hi="${safeEscape(data.content_hi)}" data-slug="${safeEscape(data.slug)}" data-meta_en="${safeEscape(data.meta)}" data-meta_hi="${safeEscape(data.meta_hi)}" data-tags="${safeEscape(data.tags)}" data-category="${safeEscape(data.category)}" data-image="${safeEscape(data.image)}">Edit</button>
-                    <button class="btn-blog-delete text-rose-500 hover:text-rose-700 font-bold" data-id="${docItem.id}">Delete</button></td></tr>`;
+                    const data = docItem.data();
+                    allBlogsManageCache[docItem.id] = { id: docItem.id, ...data };
+                    const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleDateString() : 'Just now';
+                    const liveSlug = (data.slug || '').trim() || docItem.id;
+                    const faqCount = Array.isArray(data.faqs) ? data.faqs.length : 0;
+                    const hasTbl = Boolean(data.tableData && Array.isArray(data.tableData.rows) && data.tableData.rows.length);
+                    html += `<tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                        <td class="px-6 py-4">
+                            <div class="font-bold text-slate-900 line-clamp-1">${escapeHtml(data.title)}</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="text-xs text-emerald-600 font-bold">${escapeHtml(data.category)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">/blog/${escapeHtml(liveSlug)}</span>
+                                ${hasTbl ? '<span class="text-[10px] font-black bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">📊 Table</span>' : ''}
+                                ${faqCount ? `<span class="text-[10px] font-black bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">❓ ${faqCount} FAQs</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500 text-sm">${dateStr}</td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap space-x-3">
+                            <a href="/blog/${encodeURIComponent(liveSlug)}" target="_blank" class="text-indigo-600 hover:underline font-bold text-xs">🔗 Live</a>
+                            <button class="btn-blog-edit text-amber-600 hover:text-amber-800 font-bold" data-id="${docItem.id}">Edit</button>
+                            <button class="btn-blog-delete text-rose-500 hover:text-rose-700 font-bold" data-id="${docItem.id}">Delete</button>
+                        </td>
+                    </tr>`;
                 });
                 blogTableBody.innerHTML = html || '<tr><td colspan="3" class="text-center py-8 text-slate-400">No blog posts found.</td></tr>';
-                
-                document.querySelectorAll('.btn-blog-delete').forEach(btn => { btn.addEventListener('click', async (e) => { if(confirm("Permanently delete this blog post?")) { await deleteDoc(doc(db, "blogs", e.target.getAttribute('data-id'))); fetchBlogs(); } }); });
-                document.querySelectorAll('.btn-blog-edit').forEach(btn => { btn.addEventListener('click', (e) => {
-                    document.getElementById('editBlogDocId').value = e.target.getAttribute('data-id');
-                    document.getElementById('editBlogTitle_en').value = e.target.getAttribute('data-title_en');
-                    document.getElementById('editBlogTitle_hi').value = e.target.getAttribute('data-title_hi');
-                    document.getElementById('editBlogSlug').value = e.target.getAttribute('data-slug');
-                    document.getElementById('editBlogMeta_en').value = e.target.getAttribute('data-meta_en');
-                    document.getElementById('editBlogMeta_hi').value = e.target.getAttribute('data-meta_hi');
-                    document.getElementById('editBlogTags').value = e.target.getAttribute('data-tags');
-                    document.getElementById('editBlogCategory').value = e.target.getAttribute('data-category');
-                    document.getElementById('editBlogImage').value = e.target.getAttribute('data-image');
-                    window.quillEditBlogEn.clipboard.dangerouslyPasteHTML(e.target.getAttribute('data-content_en') || '');
-                    window.quillEditBlogHi.clipboard.dangerouslyPasteHTML(e.target.getAttribute('data-content_hi') || '');
-                    document.getElementById('editBlogModal').classList.remove('hidden'); 
-                }); });
-            } catch (err) { blogTableBody.innerHTML = `<tr><td colspan="3" class="text-center py-8 text-rose-500">Error: ${escapeHtml(err.message)}</td></tr>`; }
+
+                document.querySelectorAll('.btn-blog-delete').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        if (confirm("Permanently delete this blog post?")) {
+                            await deleteDoc(doc(db, "blogs", e.target.getAttribute('data-id')));
+                            fetchBlogs();
+                        }
+                    });
+                });
+                document.querySelectorAll('.btn-blog-edit').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const docId = e.target.getAttribute('data-id');
+                        const data = allBlogsManageCache[docId];
+                        if (!data) return;
+                        document.getElementById('editBlogDocId').value = docId;
+                        document.getElementById('editBlogTitle_en').value = data.title || '';
+                        document.getElementById('editBlogTitle_hi').value = data.title_hi || '';
+                        document.getElementById('editBlogSlug').value = data.slug || slugifyBlog(data.title || '');
+                        document.getElementById('editBlogMeta_en').value = data.meta || '';
+                        document.getElementById('editBlogMeta_hi').value = data.meta_hi || '';
+                        document.getElementById('editBlogTags').value = data.tags || '';
+                        document.getElementById('editBlogCategory').value = data.category || 'SSC Stenographer';
+                        document.getElementById('editBlogImage').value = data.image || '';
+                        previewCoverUrl('edit');
+                        window.quillEditBlogEn.setContents([]);
+                        window.quillEditBlogHi.setContents([]);
+                        if (data.content) window.quillEditBlogEn.clipboard.dangerouslyPasteHTML(data.content);
+                        if (data.content_hi) window.quillEditBlogHi.clipboard.dangerouslyPasteHTML(data.content_hi);
+                        populateBlogTableUI('edit', data.tableData || null);
+                        populateBlogFaqsUI('edit', Array.isArray(data.faqs) ? data.faqs : []);
+                        document.getElementById('editBlogModal').classList.remove('hidden');
+                    });
+                });
+            } catch (err) {
+                blogTableBody.innerHTML = `<tr><td colspan="3" class="text-center py-8 text-rose-500">Error: ${escapeHtml(err.message)}</td></tr>`;
+            }
         };
         const closeBlogModal = () => document.getElementById('editBlogModal').classList.add('hidden');
-        document.getElementById('btnBlogModalClose').addEventListener('click', closeBlogModal); document.getElementById('btnBlogModalCancel').addEventListener('click', closeBlogModal); document.getElementById('editBlogModalCloseBg').addEventListener('click', closeBlogModal);
+        document.getElementById('btnBlogModalClose').addEventListener('click', closeBlogModal);
+        document.getElementById('btnBlogModalCancel').addEventListener('click', closeBlogModal);
+        document.getElementById('editBlogModalCloseBg').addEventListener('click', closeBlogModal);
         document.getElementById('btnBlogModalSave').addEventListener('click', async () => {
             const id = document.getElementById('editBlogDocId').value;
             const btn = document.getElementById('btnBlogModalSave'); btn.textContent = "Saving..."; btn.disabled = true;
-            try { 
-                await updateDoc(doc(db, "blogs", id), { 
-                    title: document.getElementById('editBlogTitle_en').value.trim(), 
-                    title_hi: document.getElementById('editBlogTitle_hi').value.trim(), 
-                    content: window.quillEditBlogEn.root.innerHTML, 
-                    content_hi: window.quillEditBlogHi.root.innerHTML, 
-                    slug: document.getElementById('editBlogSlug').value.trim(), 
-                    meta: document.getElementById('editBlogMeta_en').value.trim(), 
-                    meta_hi: document.getElementById('editBlogMeta_hi').value.trim(), 
-                    tags: document.getElementById('editBlogTags').value.trim(), 
-                    category: document.getElementById('editBlogCategory').value.trim() || 'Exam Prep', 
-                    image: document.getElementById('editBlogImage').value.trim() 
-                }); 
-                closeBlogModal(); fetchBlogs(); 
-            } 
-            catch (err) { alert("Error saving: " + err.message); } finally { btn.textContent = "Save Changes"; btn.disabled = false; }
+            try {
+                const cleanSlug = slugifyBlog(document.getElementById('editBlogSlug').value.trim() || document.getElementById('editBlogTitle_en').value.trim());
+                await updateDoc(doc(db, "blogs", id), {
+                    title: document.getElementById('editBlogTitle_en').value.trim(),
+                    title_hi: document.getElementById('editBlogTitle_hi').value.trim(),
+                    content: window.quillEditBlogEn.root.innerHTML,
+                    content_hi: window.quillEditBlogHi.root.innerHTML,
+                    tableData: collectBlogTableData('edit'),
+                    faqs: collectBlogFaqs('edit'),
+                    slug: cleanSlug,
+                    author: "Stenogym Editorial Desk",
+                    meta: document.getElementById('editBlogMeta_en').value.trim(),
+                    meta_hi: document.getElementById('editBlogMeta_hi').value.trim(),
+                    tags: document.getElementById('editBlogTags').value.trim(),
+                    category: document.getElementById('editBlogCategory').value.trim() || 'SSC Stenographer',
+                    image: document.getElementById('editBlogImage').value.trim(),
+                    updatedAt: serverTimestamp()
+                });
+                closeBlogModal();
+                fetchBlogs();
+                alert("✅ Blog updates saved!");
+            } catch (err) {
+                alert("Error saving: " + err.message);
+            } finally {
+                btn.textContent = "Save Changes"; btn.disabled = false;
+            }
         });
         document.getElementById('btnRefreshBlogs').addEventListener('click', fetchBlogs);
 
@@ -1855,7 +2370,8 @@
         setupDictation('btnDictateHi', window.quillBlogHi, 'hi-IN');
 
         document.getElementById('blogTitle_en').addEventListener('input', (e) => {
-            document.getElementById('blogSlug').value = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+            document.getElementById('blogSlug').value = slugifyBlog(e.target.value);
+            syncBlogSlugPreview();
         });
 
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {

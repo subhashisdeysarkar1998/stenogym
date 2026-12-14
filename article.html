@@ -865,8 +865,34 @@
                 ? `<img src="${imgUrl}" alt="${escapeHtml(title)}" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-900/15 to-transparent"></div>${fallbackHero}`
                 : fallbackHero;
 
-            document.getElementById('artBody').innerHTML = sanitizeArticleHtml(bodyHtml);
+            let extraBlocksHtml = '';
+            if (post.tableData && typeof post.tableData === 'object') {
+                const td = post.tableData;
+                const hdrs = (currentLang === 'hi' && Array.isArray(td.headers_hi) && td.headers_hi.length) ? td.headers_hi : (Array.isArray(td.headers) ? td.headers : []);
+                const rawRows = (currentLang === 'hi' && Array.isArray(td.rows_hi) && td.rows_hi.length) ? td.rows_hi : (Array.isArray(td.rows) ? td.rows : []);
+                const normRows = rawRows.map(r => Array.isArray(r) ? r : (Array.isArray(r?.cells) ? r.cells : [])).filter(c => c.length > 0);
+                if (hdrs.length > 0 && normRows.length > 0) {
+                    const tTitle = (currentLang === 'hi' ? (td.title_hi || td.title) : td.title) || (currentLang === 'hi' ? 'त्वरित तुलना तालिका' : 'Quick Reference Table');
+                    extraBlocksHtml += `<h2>${escapeHtml(tTitle)}</h2><div class="table-wrap"><table><thead><tr>${hdrs.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${normRows.map(cells => `<tr>${hdrs.map((_, ci) => `<td>${escapeHtml(cells[ci] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+                }
+            }
+            if (Array.isArray(post.faqs) && post.faqs.length > 0) {
+                const validFaqs = post.faqs.filter(f => f && String(f.q || '').trim() && String(f.a || '').trim());
+                if (validFaqs.length > 0) {
+                    extraBlocksHtml += `<h2>${currentLang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (Exam FAQs)' : 'Frequently Asked Questions (Exam Doubts)'}</h2><div class="space-y-3 my-4">${validFaqs.map((f, fi) => `<details class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4" ${fi === 0 ? 'open' : ''}><summary class="font-black text-sm cursor-pointer list-none flex items-center justify-between gap-2"><span>${fi + 1}. ${escapeHtml(currentLang === 'hi' ? (f.q_hi || f.q) : f.q)}</span><span class="text-indigo-500 text-xs">▼</span></summary><p class="mt-2 mb-0 text-sm">${escapeHtml(currentLang === 'hi' ? (f.a_hi || f.a) : f.a)}</p></details>`).join('')}</div>`;
+                }
+            }
+            document.getElementById('artBody').innerHTML = sanitizeArticleHtml(bodyHtml) + extraBlocksHtml;
             buildTableOfContents();
+
+            // Consolidate canonical URL onto clean SSR /blog/<slug>
+            const canonicalSlug = (post.slug || '').trim() || post.id;
+            if (canonicalSlug) {
+                const canonicalHref = 'https://stenogym.com/blog/' + encodeURIComponent(canonicalSlug);
+                let canonEl = document.querySelector('link[rel="canonical"]');
+                if (!canonEl) { canonEl = document.createElement('link'); canonEl.rel = 'canonical'; document.head.appendChild(canonEl); }
+                canonEl.href = canonicalHref;
+            }
 
             // Inject Article + BreadcrumbList JSON-LD Schema
             try {
@@ -954,7 +980,7 @@
                     : fallbackCover;
 
                 return `
-                    <a href="article.html?id=${encodeURIComponent(p.id)}&lang=${currentLang}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-lift flex flex-col group">
+                    <a href="/blog/${encodeURIComponent((p.slug || '').trim() || p.id)}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-lift flex flex-col group">
                         <div class="relative h-40 w-full overflow-hidden bg-slate-900">${coverHtml}</div>
                         <div class="p-4 md:p-5 flex flex-col flex-grow">
                             <h4 class="text-sm md:text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-2 mb-3 flex-grow">${escapeHtml(title)}</h4>

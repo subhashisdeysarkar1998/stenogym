@@ -1,6 +1,6 @@
-// netlify/functions/sitemap.mjs
+// netlify/functions/sitemap.mjs (v2.0 — Clean /blog/:slug URLs + Thin Weekend Notice Filter)
 // 100% Automatic Dynamic Sitemap for stenogym.com
-// Includes: Core Pages + /current-affairs-archive (1.0) + All /topics/:slug + 60 Days /daily/YYYY-MM-DD + All /blog/:id
+// Includes: Core Pages + /current-affairs-archive (1.0) + All /topics/:slug + 60 Days /daily/YYYY-MM-DD (3+ cards) + All /blog/:slug
 
 const PROJECT_ID = "stenogym";
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -45,7 +45,7 @@ export default async (req) => {
         urlNode(`${SITE_URL}/app.html`, today, "weekly", "0.9"),
         urlNode(`${SITE_URL}/generator.html`, today, "weekly", "0.9"),
         urlNode(`${SITE_URL}/scanner.html`, today, "weekly", "0.9"),
-        urlNode(`${SITE_URL}/blog.html`, today, "weekly", "0.85"),
+        urlNode(`${SITE_URL}/blog.html`, today, "daily", "0.9"),
         urlNode(`${SITE_URL}/gear.html`, today, "weekly", "0.85"),
         urlNode(`${SITE_URL}/about.html`, today, "monthly", "0.6"),
         urlNode(`${SITE_URL}/contact.html`, today, "monthly", "0.6"),
@@ -90,7 +90,7 @@ export default async (req) => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 structuredQuery: {
-                    select: { fields: [{ fieldPath: "createdAt" }] },
+                    select: { fields: [{ fieldPath: "slug" }, { fieldPath: "createdAt" }, { fieldPath: "updatedAt" }] },
                     from: [{ collectionId: "blogs" }]
                 }
             })
@@ -116,18 +116,24 @@ export default async (req) => {
         }
     } catch (e) {}
 
-    // 2. Last 60 Days /daily/YYYY-MM-DD URLs
+    // 2. Last 60 Days /daily/YYYY-MM-DD URLs (Exclude thin <3 card placeholder/weekend notice dates)
     try {
         if (dailyRes.status === "fulfilled" && dailyRes.value.ok) {
             const drows = await dailyRes.value.json();
-            const dates = new Set();
+            const dateCounts = {};
             if (Array.isArray(drows)) {
                 for (const r of drows) {
                     const dt = r.document?.fields?.date?.stringValue;
-                    if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) dates.add(dt);
+                    if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+                        dateCounts[dt] = (dateCounts[dt] || 0) + 1;
+                    }
                 }
             }
-            const sortedDates = Array.from(dates).sort().reverse().slice(0, 60);
+            const sortedDates = Object.keys(dateCounts)
+                .filter((dt) => dateCounts[dt] >= 3)
+                .sort()
+                .reverse()
+                .slice(0, 60);
             for (const dt of sortedDates) {
                 const prio = dt >= sevenDaysAgo ? "0.8" : "0.65";
                 nodes.push(urlNode(`${SITE_URL}/daily/${dt}`, dt, "daily", prio));
@@ -135,18 +141,24 @@ export default async (req) => {
         }
     } catch (e) {}
 
-    // 3. All Published /blog/:id Articles
+    // 3. All Published /blog/:slug Articles (Clean SEO Slugs + updatedAt)
     try {
         if (blogsRes.status === "fulfilled" && blogsRes.value.ok) {
             const brows = await blogsRes.value.json();
+            const seenSlugs = new Set();
             if (Array.isArray(brows)) {
                 for (const r of brows) {
                     if (!r.document?.name) continue;
                     const blogId = r.document.name.split("/").pop();
                     if (!blogId) continue;
                     const f = r.document.fields || {};
-                    const ts = f.createdAt?.timestampValue ? String(f.createdAt.timestampValue).slice(0, 10) : today;
-                    nodes.push(urlNode(`${SITE_URL}/blog/${encodeURIComponent(blogId)}`, ts, "monthly", "0.8"));
+                    const rawSlug = (f.slug?.stringValue || "").trim();
+                    const slugOrId = rawSlug || blogId;
+                    if (seenSlugs.has(slugOrId)) continue;
+                    seenSlugs.add(slugOrId);
+                    const rawTs = f.updatedAt?.timestampValue || f.createdAt?.timestampValue;
+                    const ts = rawTs ? String(rawTs).slice(0, 10) : today;
+                    nodes.push(urlNode(`${SITE_URL}/blog/${encodeURIComponent(slugOrId)}`, ts, "weekly", "0.85"));
                 }
             }
         }

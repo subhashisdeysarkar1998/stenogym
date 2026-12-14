@@ -261,6 +261,7 @@ export default async (req) => {
             select: {
                 fields: [
                     { fieldPath: "title" },
+                    { fieldPath: "slug" },
                     { fieldPath: "category" },
                     { fieldPath: "image" },
                     { fieldPath: "content" },
@@ -720,7 +721,7 @@ export default async (req) => {
                     const imgUrl = sanitizeUrl(b.image);
                     const readMins = estimateReadMins(b.content);
                     return `
-                    <a href="/blog/${encodeURIComponent(b.id)}" class="${spanCls} bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:-translate-y-1 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col justify-between group">
+                    <a href="/blog/${encodeURIComponent((b.slug || "").trim() || b.id)}" class="${spanCls} bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:-translate-y-1 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col justify-between group">
                         <div class="h-36 relative overflow-hidden flex flex-col justify-between text-white" style="background:${vis.bg};">
                             ${imgUrl
                                 ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(b.title)}" loading="lazy" onerror="this.remove();" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
