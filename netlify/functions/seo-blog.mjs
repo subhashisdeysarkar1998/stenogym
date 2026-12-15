@@ -1,8 +1,8 @@
-// netlify/functions/seo-blog.mjs (v2.0)
+// netlify/functions/seo-blog.mjs (v2.1)
 // Crawlable Server-Rendered Bilingual Blog Articles at /blog/:slug
-// Upgrades: Slug-first lookup with 301 redirect from legacy Doc IDs, native EN/HI switcher,
-// structured Comparison Tables, Exam FAQs with FAQPage JSON-LD, Discover 16:9 image metadata,
-// dateModified support, mobile + desktop TOC, and CLS-safe AdSense slots.
+// Upgrades: 60s CDN cache for fast admin edits, live Sidebar Top Books & Mock Passes,
+// Keep Reading 16:9 cover images with gradient fallbacks, upgraded 5-tile Free Exam Toolkit,
+// bilingual EN/HI Table of Contents, structured Comparison Tables, Exam FAQs with FAQPage JSON-LD.
 
 const PROJECT_ID = "stenogym";
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -11,7 +11,7 @@ const SITE_URL = "https://stenogym.com";
 const CACHE_OK_HEADERS = {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "public, max-age=0, must-revalidate",
-    "Netlify-CDN-Cache-Control": "public, durable, s-maxage=21600, stale-while-revalidate=86400",
+    "Netlify-CDN-Cache-Control": "public, durable, s-maxage=60, stale-while-revalidate=120",
     "Netlify-Vary": "query=",
     "X-Content-Type-Options": "nosniff"
 };
@@ -19,7 +19,7 @@ const CACHE_OK_HEADERS = {
 const CACHE_404_HEADERS = {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "public, max-age=0, must-revalidate",
-    "Netlify-CDN-Cache-Control": "public, durable, s-maxage=600",
+    "Netlify-CDN-Cache-Control": "public, durable, s-maxage=120",
     "Netlify-Vary": "query="
 };
 
@@ -58,6 +58,18 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
+function escapeJsStr(str) {
+    return String(str ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+}
+
+function sanitizeHttpUrl(url) {
+    const raw = String(url || "").trim();
+    return /^https?:\/\//i.test(raw) ? raw : "";
+}
+
 function stripTags(html) {
     return String(html || "").replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
 }
@@ -73,13 +85,39 @@ function sanitizeServerHtml(html) {
     return clean;
 }
 
+function getCategoryVisual(catName) {
+    const lc = String(catName || "").toLowerCase();
+    if (lc.includes("speed") || lc.includes("steno") || lc.includes("shorthand")) {
+        return { grad: "from-indigo-700 via-blue-700 to-cyan-600", icon: "⚡", tag: "SPEED & STENO" };
+    }
+    if (lc.includes("exam") || lc.includes("ssc") || lc.includes("strategy") || lc.includes("prep")) {
+        return { grad: "from-emerald-700 via-teal-700 to-cyan-600", icon: "🎯", tag: "EXAM STRATEGY" };
+    }
+    if (lc.includes("fundamental") || lc.includes("pitman") || lc.includes("basic") || lc.includes("grammar")) {
+        return { grad: "from-violet-700 via-purple-700 to-fuchsia-600", icon: "✏️", tag: "FUNDAMENTALS" };
+    }
+    if (lc.includes("bank") || lc.includes("ibps") || lc.includes("rbi") || lc.includes("econ")) {
+        return { grad: "from-amber-600 via-orange-600 to-rose-600", icon: "🏦", tag: "BANKING & GK" };
+    }
+    if (lc.includes("notif") || lc.includes("result") || lc.includes("cutoff") || lc.includes("alert")) {
+        return { grad: "from-rose-700 via-pink-700 to-indigo-700", icon: "📢", tag: "EXAM UPDATE" };
+    }
+    return { grad: "from-slate-800 via-indigo-900 to-blue-800", icon: "📘", tag: "STUDY GUIDE" };
+}
+
+function extractCouponCode(p) {
+    const text = `${p.badge || ""} ${p.note || ""}`;
+    const m = text.match(/(?:code|coupon)\s*[:\-]?\s*([A-Z0-9]{4,16})\b/i);
+    return m ? m[1].toUpperCase() : "";
+}
+
 function buildTocAndInjectIds(html, prefix = "sec") {
     const headings = [];
     let idx = 0;
     const processed = html.replace(/<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi, (match, tag, attrs, inner) => {
         const text = stripTags(inner);
         if (!text) return match;
-        const slug = `${prefix}-${idx++}-${text.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 32)}`;
+        const slug = `${prefix}-${idx++}-${text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "section"}`;
         headings.push({ id: slug, text, isSub: tag.toLowerCase() === "h3" });
         const cleanAttrs = attrs.replace(/\sid\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
         return `<${tag}${cleanAttrs} id="${slug}">${inner}</${tag}>`;
@@ -142,6 +180,111 @@ function renderFaqsHtml(faqs, isHi = false, headingId = "sec-exam-faqs") {
         </section>`;
 }
 
+function renderSidebarGearHtml(gearProducts) {
+    if (!Array.isArray(gearProducts) || gearProducts.length === 0) {
+        return `
+            <a href="/gear.html#mocks" class="block p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 hover:border-amber-400 transition">
+                <div class="text-[10px] font-black uppercase text-amber-700 dark:text-amber-300 mb-1">🎯 MOCK PASSES</div>
+                <div class="font-black text-sm text-slate-900 dark:text-white">Testbook &amp; Oliveboard Passes</div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Timed SSC &amp; Banking PYQ mocks &rarr;</p>
+            </a>
+            <a href="/gear.html#gk" class="block p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">
+                <div class="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 mb-1">📚 TOP BOOKS</div>
+                <div class="font-black text-sm text-slate-900 dark:text-white">Best SSC Steno &amp; GK Books</div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Curated Pitman, PYQ &amp; GK shelf &rarr;</p>
+            </a>`;
+    }
+
+    const featured = gearProducts.filter((p) => p.featured);
+    const picks = (featured.length >= 2 ? featured : gearProducts).slice(0, 2);
+
+    return picks.map((p) => {
+        const isMock = /mock/i.test(p.category || "");
+        const nameEn = p.name || "Recommended Pick";
+        const nameHi = (p.name_hi || "").trim() || nameEn;
+        const imgUrl = sanitizeHttpUrl(p.image || "");
+        const linkUrl = sanitizeHttpUrl(p.link || "") || "/gear.html";
+        const badge = p.badge || (isMock ? "MOCK PASS" : "TOP PICK");
+        const code = extractCouponCode(p);
+
+        const thumbFallback = `<div class="${imgUrl ? "hidden" : "flex"} w-full h-full items-center justify-center text-xl ${isMock ? "bg-amber-100 dark:bg-amber-900/40" : "bg-indigo-50 dark:bg-indigo-900/40"}">${isMock ? "🎯" : "📘"}</div>`;
+        const thumbHtml = imgUrl
+            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nameEn)}" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal">${thumbFallback}`
+            : thumbFallback;
+
+        return `
+            <div class="p-3 rounded-xl border ${isMock ? "bg-amber-50/70 dark:bg-amber-900/15 border-amber-200 dark:border-amber-800/60" : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700"} hover:border-indigo-400 transition">
+                <div class="flex gap-3 items-start">
+                    <div class="w-14 h-16 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        ${thumbHtml}
+                    </div>
+                    <div class="min-w-0 flex-grow">
+                        <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${isMock ? "bg-amber-400 text-slate-950" : "bg-rose-500 text-white"} mb-1">${escapeHtml(badge)}</span>
+                        <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="block font-black text-xs text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 line-clamp-2 leading-snug">
+                            <span class="lang-en">${escapeHtml(nameEn)}</span>
+                            <span class="lang-hi hidden">${escapeHtml(nameHi)}</span>
+                        </a>
+                        ${p.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${escapeHtml(p.note)}</p>` : ""}
+                    </div>
+                </div>
+                <div class="mt-2.5 flex items-center gap-2">
+                    ${code ? `<button type="button" onclick="copySidebarCoupon(event, '${escapeJsStr(code)}', this)" class="px-2.5 py-1.5 rounded-lg border border-dashed border-amber-500 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300 text-[10px] font-black hover:bg-amber-100 transition">📋 ${escapeHtml(code)}</button>` : ""}
+                    <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="flex-grow text-center py-1.5 px-3 rounded-lg text-[11px] font-black transition ${isMock ? "bg-amber-400 hover:bg-amber-300 text-slate-950" : "bg-slate-900 dark:bg-indigo-600 hover:bg-indigo-600 text-white"}">
+                        <span class="lang-en">${isMock ? "View Offer →" : "Check Price →"}</span>
+                        <span class="lang-hi hidden">${isMock ? "ऑफ़र देखें →" : "कीमत देखें →"}</span>
+                    </a>
+                </div>
+            </div>`;
+    }).join("");
+}
+
+function renderRelatedCardHtml(rp) {
+    const rpTitleEn = rp.title || "Untitled Guide";
+    const rpTitleHi = (rp.title_hi || "").trim() || rpTitleEn;
+    const rpCatEn = rp.category || "Guide";
+    const rpCatHi = (rp.category_hi || "").trim() || rpCatEn;
+    const rpSlug = (rp.slug || "").trim() || rp.id;
+    const rpImg = sanitizeHttpUrl(rp.image || "");
+    const rpVis = getCategoryVisual(rp.category);
+    const rpWords = stripTags(rp.content || "").split(/\s+/).filter(Boolean).length;
+    const rpMins = Math.max(1, Math.ceil(rpWords / 200));
+
+    const fallbackCover = `
+        <div class="${rpImg ? "hidden" : "flex"} absolute inset-0 bg-gradient-to-br ${rpVis.grad} cover-dot-grid flex-col justify-between p-4">
+            <div class="absolute -right-5 -bottom-5 text-8xl opacity-15 select-none pointer-events-none rotate-12 group-hover:scale-110 transition-transform duration-500">${rpVis.icon}</div>
+            <div class="relative z-10 flex items-center justify-between gap-2">
+                <span class="bg-white/20 backdrop-blur-md border border-white/25 text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    <span class="lang-en">${escapeHtml(rpCatEn)}</span>
+                    <span class="lang-hi hidden">${escapeHtml(rpCatHi)}</span>
+                </span>
+                <span class="bg-slate-950/35 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full">
+                    <span class="lang-en">⏱️ ${rpMins} Min</span>
+                    <span class="lang-hi hidden">⏱️ ${rpMins} मिनट</span>
+                </span>
+            </div>
+            <div class="relative z-10 mt-auto w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-xl shadow-md">${rpVis.icon}</div>
+        </div>`;
+
+    const coverHtml = rpImg
+        ? `<img src="${escapeHtml(rpImg)}" alt="${escapeHtml(rpTitleEn)}" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/20 to-transparent p-4 flex items-start justify-between"><span class="bg-slate-950/65 backdrop-blur-md text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase"><span class="lang-en">${escapeHtml(rpCatEn)}</span><span class="lang-hi hidden">${escapeHtml(rpCatHi)}</span></span><span class="bg-slate-950/65 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full"><span class="lang-en">⏱️ ${rpMins} Min</span><span class="lang-hi hidden">⏱️ ${rpMins} मिनट</span></span></div>${fallbackCover}`
+        : fallbackCover;
+
+    return `
+        <a href="/blog/${encodeURIComponent(rpSlug)}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-lift flex flex-col group">
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">${coverHtml}</div>
+            <div class="p-4 md:p-5 flex flex-col flex-grow">
+                <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-2 mb-3 flex-grow">
+                    <span class="lang-en">${escapeHtml(rpTitleEn)}</span>
+                    <span class="lang-hi hidden">${escapeHtml(rpTitleHi)}</span>
+                </h3>
+                <span class="text-xs font-black text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1">
+                    <span class="lang-en">Read Guide &rarr;</span>
+                    <span class="lang-hi hidden">गाइड पढ़ें &rarr;</span>
+                </span>
+            </div>
+        </a>`;
+}
+
 async function fetchBlogBySlugOrId(rawKey) {
     // 1. Primary lookup by clean SEO slug
     try {
@@ -190,9 +333,10 @@ export default async (req) => {
     }
 
     try {
-        const [{ post, matchedBy }, listRes] = await Promise.all([
+        const [{ post, matchedBy }, listRes, gearRes] = await Promise.all([
             fetchBlogBySlugOrId(rawId),
-            fetch(`${FIRESTORE_BASE}/blogs?pageSize=20`)
+            fetch(`${FIRESTORE_BASE}/blogs?pageSize=20`).catch(() => ({ ok: false })),
+            fetch(`${FIRESTORE_BASE}/store_products?pageSize=20`).catch(() => ({ ok: false }))
         ]);
 
         if (!post) {
@@ -241,58 +385,82 @@ export default async (req) => {
         const dispModDate = new Date(modIso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
         const showUpdated = modIso.slice(0, 10) !== pubIso.slice(0, 10);
 
-        const imgUrl = /^https?:\/\//i.test(post.image || "") ? post.image.trim() : "";
+        const imgUrl = sanitizeHttpUrl(post.image || "");
 
         const sanitizedEn = sanitizeServerHtml(rawBodyEn);
         const sanitizedHi = sanitizeServerHtml(rawBodyHi);
         const { html: bodyEnWithIds, headings: headingsEn } = buildTocAndInjectIds(sanitizedEn, "sec-en");
-        const { html: bodyHiWithIds } = buildTocAndInjectIds(sanitizedHi, "sec-hi");
+        const { html: bodyHiWithIds, headings: headingsHi } = buildTocAndInjectIds(sanitizedHi, "sec-hi");
 
         const tableEnHtml = renderStructuredTableHtml(tableData, false, "sec-comparison-table");
         const tableHiHtml = renderStructuredTableHtml(tableData, true, "sec-comparison-table-hi");
         const faqsEnHtml = renderFaqsHtml(faqs, false, "sec-exam-faqs");
         const faqsHiHtml = renderFaqsHtml(faqs, true, "sec-exam-faqs-hi");
 
-        const allTocHeadings = [...headingsEn];
-        if (tableEnHtml) {
-            allTocHeadings.push({ id: "sec-comparison-table", text: (tableData?.title || "Quick Reference Table"), isSub: false });
-        }
-        if (faqsEnHtml) {
-            allTocHeadings.push({ id: "sec-exam-faqs", text: "Exam Doubts (FAQs)", isSub: false });
-        }
+        const allTocEn = [...headingsEn];
+        if (tableEnHtml) allTocEn.push({ id: "sec-comparison-table", text: (tableData?.title || "Quick Reference Table"), isSub: false });
+        if (faqsEnHtml) allTocEn.push({ id: "sec-exam-faqs", text: "Exam Doubts (FAQs)", isSub: false });
+
+        const allTocHi = [...headingsHi];
+        if (tableHiHtml) allTocHi.push({ id: "sec-comparison-table-hi", text: (tableData?.title_hi || tableData?.title || "त्वरित तुलना तालिका"), isSub: false });
+        if (faqsHiHtml) allTocHi.push({ id: "sec-exam-faqs-hi", text: "अक्सर पूछे जाने वाले प्रश्न (FAQs)", isSub: false });
 
         // Related posts: same category first
         let relatedPosts = [];
-        if (listRes.ok) {
-            const listJson = await listRes.json();
-            if (Array.isArray(listJson.documents)) {
-                const others = listJson.documents
-                    .map(formatFirestoreDoc)
-                    .filter((p) => p.id && p.id !== post.id && p.title)
-                    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
-                const sameCat = others.filter((p) => (p.category || "").toLowerCase() === categoryEn.toLowerCase());
-                const diffCat = others.filter((p) => (p.category || "").toLowerCase() !== categoryEn.toLowerCase());
-                relatedPosts = [...sameCat, ...diffCat].slice(0, 4);
-            }
+        if (listRes && listRes.ok) {
+            try {
+                const listJson = await listRes.json();
+                if (Array.isArray(listJson.documents)) {
+                    const others = listJson.documents
+                        .map(formatFirestoreDoc)
+                        .filter((p) => p.id && p.id !== post.id && p.title)
+                        .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+                    const sameCat = others.filter((p) => (p.category || "").toLowerCase() === categoryEn.toLowerCase());
+                    const diffCat = others.filter((p) => (p.category || "").toLowerCase() !== categoryEn.toLowerCase());
+                    relatedPosts = [...sameCat, ...diffCat].slice(0, 4);
+                }
+            } catch (e) {}
         }
 
-        const tocDesktopHtml = allTocHeadings.length >= 2
-            ? `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
-                <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">📑 Table of Contents</h3>
-                <ul class="space-y-1.5 text-xs">
-                    ${allTocHeadings.map((h) => `<li class="${h.isSub ? "pl-4" : "font-semibold"}"><a href="#${h.id}" class="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
+        // Live Store Products for Sidebar
+        let gearProducts = [];
+        if (gearRes && gearRes.ok) {
+            try {
+                const gearJson = await gearRes.json();
+                if (Array.isArray(gearJson.documents)) {
+                    gearProducts = gearJson.documents.map(formatFirestoreDoc);
+                }
+            } catch (e) {}
+        }
+        const sidebarGearHtml = renderSidebarGearHtml(gearProducts);
+
+        const tocDesktopHtml = (allTocEn.length >= 2 || allTocHi.length >= 2)
+            ? `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+                    <span class="lang-en">📑 Table of Contents</span>
+                    <span class="lang-hi hidden">📑 विषय सूची</span>
+                </h3>
+                <ul class="lang-en space-y-1.5 text-xs">
+                    ${allTocEn.map((h) => `<li class="${h.isSub ? "pl-4" : "font-semibold"}"><a href="#${h.id}" class="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
+                </ul>
+                <ul class="lang-hi hidden space-y-1.5 text-xs">
+                    ${(allTocHi.length ? allTocHi : allTocEn).map((h) => `<li class="${h.isSub ? "pl-4" : "font-semibold"}"><a href="#${h.id}" class="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
                 </ul>
                </div>`
             : "";
 
-        const tocMobileHtml = allTocHeadings.length >= 2
+        const tocMobileHtml = (allTocEn.length >= 2 || allTocHi.length >= 2)
             ? `<details class="lg:hidden mb-6 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4">
                 <summary class="flex items-center justify-between cursor-pointer text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400 list-none">
-                    <span>📑 In This Guide (Jump to Section)</span>
+                    <span class="lang-en">📑 In This Guide (Jump to Section)</span>
+                    <span class="lang-hi hidden">📑 इस गाइड में (सेक्शन पर जाएं)</span>
                     <span class="faq-chev transition-transform duration-200">▼</span>
                 </summary>
-                <ul class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-1.5 text-xs font-semibold">
-                    ${allTocHeadings.map((h) => `<li class="${h.isSub ? "pl-4" : ""}"><a href="#${h.id}" class="text-slate-700 dark:text-slate-300 hover:text-indigo-600 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
+                <ul class="lang-en mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-1.5 text-xs font-semibold">
+                    ${allTocEn.map((h) => `<li class="${h.isSub ? "pl-4" : ""}"><a href="#${h.id}" class="text-slate-700 dark:text-slate-300 hover:text-indigo-600 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
+                </ul>
+                <ul class="lang-hi hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-1.5 text-xs font-semibold">
+                    ${(allTocHi.length ? allTocHi : allTocEn).map((h) => `<li class="${h.isSub ? "pl-4" : ""}"><a href="#${h.id}" class="text-slate-700 dark:text-slate-300 hover:text-indigo-600 block py-0.5">${h.isSub ? "↳ " : "• "}${escapeHtml(h.text)}</a></li>`).join("")}
                 </ul>
                </details>`
             : "";
@@ -383,6 +551,10 @@ export default async (req) => {
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
         html { scroll-behavior: smooth; }
+        .hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+        .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.16); }
+        .dark .hover-lift:hover { box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.45); }
+        .cover-dot-grid { background-image: radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 16px 16px; }
         details summary::-webkit-details-marker { display: none; }
         details[open] .faq-chev { transform: rotate(180deg); }
         .article-content p { margin-bottom: 1.4rem; line-height: 1.78; color: #334155; font-size: 1.0625rem; }
@@ -451,10 +623,10 @@ export default async (req) => {
                 <a href="/blog.html" class="text-indigo-600 dark:text-indigo-400 hover:underline font-black">&larr; All Guides</a>
             </nav>
 
-            <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 ${imgUrl
                     ? `<figure class="w-full aspect-[16/9] relative overflow-hidden bg-slate-900"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(titleEn)}" width="1280" height="720" fetchpriority="high" decoding="async" class="w-full h-full object-cover"></figure>`
-                    : `<div class="w-full bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 p-6 md:p-8 text-white">
+                    : `<div class="w-full bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 cover-dot-grid p-6 md:p-8 text-white">
                         <span class="inline-block bg-white/20 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2">${escapeHtml(categoryEn)}</span>
                         <div class="text-xs font-bold text-indigo-100">STENOGYM EDITORIAL GUIDE &bull; ⏱️ ${readMins} Min Read</div>
                        </div>`}
@@ -509,35 +681,106 @@ export default async (req) => {
 
             ${relatedPosts.length > 0 ? `<section class="mt-8">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-black text-slate-900 dark:text-white">Keep Reading</h2>
-                    <a href="/blog.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline">All Guides &rarr;</a>
+                    <h2 class="text-lg md:text-xl font-black text-slate-900 dark:text-white">
+                        <span class="lang-en">Keep Reading</span>
+                        <span class="lang-hi hidden">अन्य गाइड पढ़ें</span>
+                    </h2>
+                    <a href="/blog.html" class="text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline">
+                        <span class="lang-en">View All Guides &rarr;</span>
+                        <span class="lang-hi hidden">सभी गाइड देखें &rarr;</span>
+                    </a>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    ${relatedPosts.map((rp) => `<a href="/blog/${encodeURIComponent((rp.slug || "").trim() || rp.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 rounded-2xl p-5 shadow-2xs transition block">
-                        <span class="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">${escapeHtml(rp.category || "Guide")}</span>
-                        <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white mt-1 mb-2 line-clamp-2">${escapeHtml(rp.title)}</h3>
-                        <span class="text-xs font-black text-indigo-600 dark:text-indigo-400">Read Guide &rarr;</span>
-                    </a>`).join("")}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    ${relatedPosts.map(renderRelatedCardHtml).join("")}
                 </div>
             </section>` : ""}
         </div>
 
         <aside class="w-full lg:w-1/3">
-            <div class="lg:sticky lg:top-24 space-y-5">
-                ${tocDesktopHtml}
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
-                    <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">⚡ Free Exam Toolkit</h3>
-                    <div class="grid grid-cols-2 gap-2.5 text-xs font-black">
-                        <a href="/current-affairs-archive" class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-slate-900 dark:text-white hover:border-indigo-400 border border-indigo-100 dark:border-indigo-900">📚 2026 Archive</a>
-                        <a href="/gk.html" class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-slate-900 dark:text-white hover:border-emerald-400 border border-emerald-100 dark:border-emerald-900">📖 Static GK</a>
-                        <a href="/app.html" class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-slate-900 dark:text-white hover:border-blue-400 border border-blue-100 dark:border-blue-900">🎧 Steno Room</a>
-                        <a href="/gear.html" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-slate-900 dark:text-white hover:border-amber-400 border border-amber-100 dark:border-amber-900">🛒 Books &amp; Gear</a>
+            <div class="lg:sticky lg:top-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5">
+                ${tocDesktopHtml ? `<div class="md:col-span-2 lg:col-span-1">${tocDesktopHtml}</div>` : ""}
+
+                <!-- Card 1: Free Exam Toolkit (Matched to blog.html Bento Style) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+                            <span class="lang-en">⚡ Free Exam Toolkit</span>
+                            <span class="lang-hi hidden">⚡ मुफ़्त परीक्षा टूलकिट</span>
+                        </h3>
+                        <span class="text-[10px] font-black bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">100% FREE</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <a href="/current-affairs.html" class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 hover:border-indigo-400 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm mb-2 shadow-xs group-hover:scale-105 transition-transform">🗞️</div>
+                            <div class="font-black text-slate-900 dark:text-white leading-tight"><span class="lang-en">Daily CA</span><span class="lang-hi hidden">दैनिक CA</span></div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5"><span class="lang-en">Notes &amp; Quiz</span><span class="lang-hi hidden">नोट्स और क्विज़</span></div>
+                        </a>
+                        <a href="/gk.html" class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 hover:border-emerald-400 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm mb-2 shadow-xs group-hover:scale-105 transition-transform">📚</div>
+                            <div class="font-black text-slate-900 dark:text-white leading-tight"><span class="lang-en">Static GK</span><span class="lang-hi hidden">स्टेटिक GK</span></div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5"><span class="lang-en">Cheat Sheets</span><span class="lang-hi hidden">चीट शीट्स</span></div>
+                        </a>
+                        <a href="/app.html" class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 hover:border-blue-400 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm mb-2 shadow-xs group-hover:scale-105 transition-transform">🎧</div>
+                            <div class="font-black text-slate-900 dark:text-white leading-tight"><span class="lang-en">Steno Room</span><span class="lang-hi hidden">स्टेनो रूम</span></div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">80–120 WPM</div>
+                        </a>
+                        <a href="/generator.html" class="p-3 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/40 border border-fuchsia-100 dark:border-fuchsia-900/60 hover:border-fuchsia-400 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-fuchsia-600 text-white flex items-center justify-center text-sm mb-2 shadow-xs group-hover:scale-105 transition-transform">🧠</div>
+                            <div class="font-black text-slate-900 dark:text-white leading-tight"><span class="lang-en">AI Studio</span><span class="lang-hi hidden">AI स्टूडियो</span></div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5"><span class="lang-en">Fresh Audio</span><span class="lang-hi hidden">नए डिक्टेशन</span></div>
+                        </a>
+                        <a href="/scanner.html" class="col-span-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0">📄</span>
+                                <div>
+                                    <div class="font-black text-slate-900 dark:text-white leading-tight"><span class="lang-en">Live OCR Document Scanner</span><span class="lang-hi hidden">लाइव OCR डॉक्यूमेंट स्कैनर</span></div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400"><span class="lang-en">Turn any magazine page into spoken dictation</span><span class="lang-hi hidden">किसी भी प्रिंटेड पेज को ऑडियो डिक्टेशन में बदलें</span></div>
+                                </div>
+                            </div>
+                            <span class="text-indigo-600 dark:text-indigo-400 font-black">&rarr;</span>
+                        </a>
                     </div>
                 </div>
-                <div class="rounded-2xl bg-gradient-to-br from-[#0088cc] to-indigo-700 text-white p-5 shadow-md space-y-2.5">
-                    <h3 class="text-base font-black">Free Daily Revision PDFs</h3>
-                    <p class="text-xs text-sky-100">Join Stenogym on Telegram for daily Current Affairs PDFs &amp; shorthand outlines.</p>
-                    <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="inline-block w-full text-center bg-white text-[#0077b5] font-black text-xs py-2.5 rounded-xl">✈ Join t.me/stenogym &rarr;</a>
+
+                <!-- Card 2: Live Top Books & Mock Passes (Synced from Firestore store_products) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                            <span class="lang-en">🛒 Top Books &amp; Mock Passes</span>
+                            <span class="lang-hi hidden">🛒 शीर्ष पुस्तकें और मॉक पास</span>
+                        </h3>
+                        <a href="/gear.html" class="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline">
+                            <span class="lang-en">View All &rarr;</span>
+                            <span class="lang-hi hidden">सभी देखें &rarr;</span>
+                        </a>
+                    </div>
+                    <div class="space-y-3">
+                        ${sidebarGearHtml}
+                    </div>
+                </div>
+
+                <!-- Card 3: High-Contrast Telegram Community Banner -->
+                <div class="md:col-span-2 lg:col-span-1 rounded-2xl bg-gradient-to-br from-[#0088cc] via-[#0284c7] to-indigo-700 text-white p-5 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 text-7xl opacity-15 pointer-events-none select-none">✈</div>
+                    <div class="relative z-10">
+                        <span class="inline-block text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2.5">
+                            <span class="lang-en">Free Student Channel</span>
+                            <span class="lang-hi hidden">मुफ़्त छात्र चैनल</span>
+                        </span>
+                        <h3 class="text-base font-black leading-snug mb-1.5">
+                            <span class="lang-en">Get Daily Printable PDFs &amp; Exam Alerts</span>
+                            <span class="lang-hi hidden">दैनिक प्रिंटेबल PDF और परीक्षा अलर्ट पाएं</span>
+                        </h3>
+                        <p class="text-xs text-sky-100 leading-relaxed mb-4">
+                            <span class="lang-en">Join Stenogym on Telegram for daily Current Affairs PDFs, shorthand outlines, and SSC/Banking notifications.</span>
+                            <span class="lang-hi hidden">दैनिक करंट अफेयर्स PDF, शॉर्टहैंड आउटलाइन और परीक्षा नोटिफिकेशन के लिए स्टेनोजिम टेलीग्राम से जुड़ें।</span>
+                        </p>
+                        <a href="https://t.me/stenogym" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full bg-white hover:bg-sky-50 text-[#0077b5] font-black text-xs py-2.5 px-4 rounded-xl shadow-sm transition">
+                            <span class="lang-en">✈ Join t.me/stenogym Free &rarr;</span>
+                            <span class="lang-hi hidden">✈ मुफ़्त टेलीग्राम से जुड़ें &rarr;</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </aside>
@@ -591,6 +834,19 @@ export default async (req) => {
                 btn.innerHTML = '✅ Copied';
                 setTimeout(() => { btn.innerHTML = orig; }, 1600);
             } catch (e) {}
+        };
+
+        window.copySidebarCoupon = async function(e, code, btnEl) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+                if (navigator.clipboard) await navigator.clipboard.writeText(code);
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '✅ ' + code;
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+            } catch (err) {
+                prompt('Copy code:', code);
+            }
         };
 
         window.addEventListener('scroll', () => {

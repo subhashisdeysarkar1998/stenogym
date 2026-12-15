@@ -1012,41 +1012,92 @@
         /* ========================================================= */
         const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-        async function translateEnToHi(text) {
-            if (!text || text.trim() === "") return "";
-            await delay(300); 
+        async function translatePlainTextEnToHi(text) {
+            const raw = String(text || "");
+            if (!raw.trim()) return raw;
 
-            if (text.length < 1200) {
+            const fetchChunk = async (part) => {
+                if (!part.trim()) return part;
                 try {
-                    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(text)}`);
+                    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(part)}`);
+                    if (!res.ok) throw new Error("HTTP " + res.status);
                     const data = await res.json();
-                    return data[0].map(item => item[0]).join('');
-                } catch (e) { 
-                    console.error("Translation Error:", e); 
-                    return ""; 
-                }
-            } else {
-                let chunks = text.split(/(<\/p>|<br>|<\/h[1-6]>|<\/li>)/gi);
-                let translatedText = "";
-                
-                for (let chunk of chunks) {
-                    if (chunk.trim() === "") continue;
-                    
-                    if (chunk.match(/(<\/p>|<br>|<\/h[1-6]>|<\/li>)/gi)) {
-                        translatedText += chunk;
-                    } else {
-                        try {
-                            await delay(350); 
-                            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(chunk)}`);
-                            const data = await res.json();
-                            translatedText += data[0].map(item => item[0]).join('');
-                        } catch (e) { 
-                            translatedText += ""; 
-                        }
+                    if (Array.isArray(data?.[0])) {
+                        return data[0].map(item => item?.[0] || "").join('');
                     }
+                    return part;
+                } catch (e) {
+                    console.error("Translation Error:", e);
+                    return part;
                 }
-                return translatedText;
+            };
+
+            if (raw.length <= 1000) {
+                await delay(140);
+                return await fetchChunk(raw);
             }
+
+            // Safely chunk long plain text along sentence/newline boundaries
+            const sentences = raw.match(/[^.!?\n]+[.!?\n]*\s*/g) || [raw];
+            let out = "";
+            let buf = "";
+            for (const s of sentences) {
+                if ((buf + s).length > 900 && buf.trim()) {
+                    await delay(180);
+                    out += await fetchChunk(buf);
+                    buf = s;
+                } else {
+                    buf += s;
+                }
+            }
+            if (buf.trim()) {
+                await delay(180);
+                out += await fetchChunk(buf);
+            }
+            return out || raw;
+        }
+
+        async function translateHtmlEnToHi(html) {
+            if (!html || !String(html).trim()) return "";
+            const container = document.createElement('div');
+            container.innerHTML = html;
+
+            const textNodes = [];
+            const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    const parentTag = node.parentElement ? node.parentElement.tagName : '';
+                    if (['SCRIPT', 'STYLE', 'CODE', 'PRE'].includes(parentTag)) return NodeFilter.FILTER_REJECT;
+                    if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+            while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+            // Translate visible text nodes in small throttled batches — zero HTML tags ever sent!
+            const BATCH_SIZE = 3;
+            for (let i = 0; i < textNodes.length; i += BATCH_SIZE) {
+                const batch = textNodes.slice(i, i + BATCH_SIZE);
+                await Promise.all(batch.map(async (node) => {
+                    const orig = node.nodeValue || "";
+                    const m = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
+                    if (!m || !m[2].trim()) return;
+                    const translated = await translatePlainTextEnToHi(m[2]);
+                    if (translated && translated.trim()) {
+                        node.nodeValue = m[1] + translated + m[3];
+                    }
+                }));
+                if (i + BATCH_SIZE < textNodes.length) await delay(160);
+            }
+            return container.innerHTML;
+        }
+
+        async function translateEnToHi(text) {
+            if (!text || String(text).trim() === "") return "";
+            const str = String(text);
+            if (/<\/?(p|div|h[1-6]|ul|ol|li|blockquote|strong|b|em|i|u|a|br|span|table|tr|td|th)\b[^>]*>/i.test(str)) {
+                return await translateHtmlEnToHi(str);
+            }
+            return await translatePlainTextEnToHi(str);
         }
 
         const qOptions = { theme: 'snow', modules: { toolbar: [[{'header': [1,2,3,false]}], ['bold','italic','underline'], [{'list': 'ordered'},{'list': 'bullet'}], ['blockquote', 'link', 'clean']] } };
@@ -2110,48 +2161,65 @@
             }
         }
 
+        async function translatePipeSeparatedRow(rowStr) {
+            const cells = String(rowStr || "").split('|').map(c => c.trim());
+            const translated = [];
+            for (const cell of cells) {
+                translated.push(cell ? await translatePlainTextEnToHi(cell) : "");
+            }
+            return translated.join(' | ');
+        }
+
         async function translateBlogContext(ctx) {
             const isEdit = ctx === 'edit';
             const p = isEdit ? 'editBlog' : 'blog';
-            const titleEn = document.getElementById(p + 'Title_en').value;
-            if (titleEn) document.getElementById(p + 'Title_hi').value = await translateEnToHi(titleEn);
-            const metaEn = document.getElementById(p + 'Meta_en').value;
-            if (metaEn) document.getElementById(p + 'Meta_hi').value = await translateEnToHi(metaEn);
-
             const qEn = isEdit ? window.quillEditBlogEn : window.quillBlogEn;
             const qHi = isEdit ? window.quillEditBlogHi : window.quillBlogHi;
-            const contentEn = qEn.root.innerHTML;
-            if (contentEn && contentEn !== "<p><br></p>") {
-                qHi.clipboard.dangerouslyPasteHTML(await translateEnToHi(contentEn));
+
+            // Protect pre-filled Bilingual JSON Hindi from accidental overwrite
+            const existingHi = (qHi.getText() || '').trim();
+            if (existingHi.length > 40) {
+                if (!confirm("Hindi article content is already filled. Overwrite it with auto-translation?")) {
+                    return false;
+                }
             }
 
-            // Translate Comparison Table if present
+            const titleEn = document.getElementById(p + 'Title_en').value;
+            if (titleEn) document.getElementById(p + 'Title_hi').value = await translatePlainTextEnToHi(titleEn);
+            const metaEn = document.getElementById(p + 'Meta_en').value;
+            if (metaEn) document.getElementById(p + 'Meta_hi').value = await translatePlainTextEnToHi(metaEn);
+
+            const contentEn = qEn.root.innerHTML;
+            if (contentEn && contentEn !== "<p><br></p>") {
+                const hiHtml = await translateHtmlEnToHi(contentEn);
+                qHi.setContents([]);
+                qHi.clipboard.dangerouslyPasteHTML(hiHtml);
+            }
+
+            // Translate Comparison Table cell-by-cell so | separators stay intact
             const tTitle = document.getElementById(p + 'TableTitle_en')?.value.trim();
-            if (tTitle) document.getElementById(p + 'TableTitle_hi').value = await translateEnToHi(tTitle);
+            if (tTitle) document.getElementById(p + 'TableTitle_hi').value = await translatePlainTextEnToHi(tTitle);
             const tHdrs = document.getElementById(p + 'TableHeaders_en')?.value.trim();
-            if (tHdrs) document.getElementById(p + 'TableHeaders_hi').value = await translateEnToHi(tHdrs);
+            if (tHdrs) document.getElementById(p + 'TableHeaders_hi').value = await translatePipeSeparatedRow(tHdrs);
             const tblCont = document.getElementById(isEdit ? 'editBlogTableRowsContainer' : 'blogTableRowsContainer');
             if (tblCont) {
                 for (const rowEl of tblCont.querySelectorAll('.blog-tbl-row')) {
                     const rEn = rowEl.querySelector('.tbl-row-en')?.value.trim();
-                    if (rEn) rowEl.querySelector('.tbl-row-hi').value = await translateEnToHi(rEn);
+                    if (rEn) rowEl.querySelector('.tbl-row-hi').value = await translatePipeSeparatedRow(rEn);
                 }
             }
 
-            // Translate FAQs if present
+            // Translate FAQs cleanly (Q and A separately to avoid delimiter corruption)
             const faqCont = document.getElementById(isEdit ? 'editBlogFaqsContainer' : 'blogFaqsContainer');
             if (faqCont) {
                 for (const fqEl of faqCont.querySelectorAll('.blog-faq-entry')) {
                     const qTxt = fqEl.querySelector('.faq-en-q')?.value.trim();
                     const aTxt = fqEl.querySelector('.faq-en-a')?.value.trim();
-                    if (qTxt || aTxt) {
-                        const tr = await translateEnToHi(`${qTxt} ||| ${aTxt}`);
-                        const parts = tr.split(/\s*\|\|\|\s*/);
-                        if (parts[0]) fqEl.querySelector('.faq-hi-q').value = parts[0].trim();
-                        if (parts[1]) fqEl.querySelector('.faq-hi-a').value = parts[1].trim();
-                    }
+                    if (qTxt) fqEl.querySelector('.faq-hi-q').value = await translatePlainTextEnToHi(qTxt);
+                    if (aTxt) fqEl.querySelector('.faq-hi-a').value = await translatePlainTextEnToHi(aTxt);
                 }
             }
+            return true;
         }
 
         window.autoTranslateBlog = async function() {
@@ -2160,8 +2228,8 @@
             if (btn) { btn.innerHTML = "⚡ Translating..."; btn.disabled = true; }
             if (topBtn) { topBtn.innerHTML = "⚡ Translating..."; topBtn.disabled = true; }
             try {
-                await translateBlogContext('new');
-                alert("✅ Full Hindi Translation Complete (Article + Table + FAQs)!");
+                const ran = await translateBlogContext('new');
+                if (ran !== false) alert("✅ Full Hindi Translation Complete (HTML-Safe Article + Table + FAQs)!");
             } catch (e) {
                 alert("Translation failed. Check connection.");
             } finally {
@@ -2174,8 +2242,8 @@
             const btn = document.getElementById('btnAutoTranslateEditBlog');
             btn.innerHTML = "⚡ Translating..."; btn.disabled = true;
             try {
-                await translateBlogContext('edit');
-                alert("✅ Full Hindi Translation Complete! Review before saving.");
+                const ran = await translateBlogContext('edit');
+                if (ran !== false) alert("✅ Full Hindi Translation Complete! Review before saving.");
             } catch (e) {
                 alert("Translation failed. Check connection.");
             } finally {
