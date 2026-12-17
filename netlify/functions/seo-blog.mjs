@@ -1,8 +1,8 @@
-// netlify/functions/seo-blog.mjs (v2.1)
+// netlify/functions/seo-blog.mjs (v2.2)
 // Crawlable Server-Rendered Bilingual Blog Articles at /blog/:slug
-// Upgrades: 60s CDN cache for fast admin edits, live Sidebar Top Books & Mock Passes,
-// Keep Reading 16:9 cover images with gradient fallbacks, upgraded 5-tile Free Exam Toolkit,
-// bilingual EN/HI Table of Contents, structured Comparison Tables, Exam FAQs with FAQPage JSON-LD.
+// Upgrades (v2.2): Core Web Vitals optimization — hero image preconnect + high-priority preload,
+// non-blocking Google Fonts, critical above-the-fold CSS to eliminate Desktop CLS,
+// explicit dimensions on all images, lazy-loading on inline body images, and non-blocking GA4 placement.
 
 const PROJECT_ID = "stenogym";
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -70,6 +70,14 @@ function sanitizeHttpUrl(url) {
     return /^https?:\/\//i.test(raw) ? raw : "";
 }
 
+function getOriginSafe(url) {
+    try {
+        return url ? new URL(url).origin : "";
+    } catch (e) {
+        return "";
+    }
+}
+
 function stripTags(html) {
     return String(html || "").replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
 }
@@ -82,6 +90,7 @@ function sanitizeServerHtml(html) {
         .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(/javascript:/gi, "");
     clean = clean.replace(/<table\b/gi, '<div class="table-wrap"><table').replace(/<\/table>/gi, '</table></div>');
+    clean = clean.replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
     return clean;
 }
 
@@ -209,7 +218,7 @@ function renderSidebarGearHtml(gearProducts) {
 
         const thumbFallback = `<div class="${imgUrl ? "hidden" : "flex"} w-full h-full items-center justify-center text-xl ${isMock ? "bg-amber-100 dark:bg-amber-900/40" : "bg-indigo-50 dark:bg-indigo-900/40"}">${isMock ? "🎯" : "📘"}</div>`;
         const thumbHtml = imgUrl
-            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nameEn)}" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal">${thumbFallback}`
+            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(nameEn)}" width="56" height="64" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-1 mix-blend-multiply dark:mix-blend-normal">${thumbFallback}`
             : thumbFallback;
 
         return `
@@ -266,12 +275,12 @@ function renderRelatedCardHtml(rp) {
         </div>`;
 
     const coverHtml = rpImg
-        ? `<img src="${escapeHtml(rpImg)}" alt="${escapeHtml(rpTitleEn)}" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/20 to-transparent p-4 flex items-start justify-between"><span class="bg-slate-950/65 backdrop-blur-md text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase"><span class="lang-en">${escapeHtml(rpCatEn)}</span><span class="lang-hi hidden">${escapeHtml(rpCatHi)}</span></span><span class="bg-slate-950/65 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full"><span class="lang-en">⏱️ ${rpMins} Min</span><span class="lang-hi hidden">⏱️ ${rpMins} मिनट</span></span></div>${fallbackCover}`
+        ? `<img src="${escapeHtml(rpImg)}" alt="${escapeHtml(rpTitleEn)}" width="640" height="360" loading="lazy" decoding="async" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.add('hidden'); this.nextElementSibling.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.nextElementSibling.classList.add('flex');" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/20 to-transparent p-4 flex items-start justify-between"><span class="bg-slate-950/65 backdrop-blur-md text-white font-black text-[10px] px-2.5 py-1 rounded-full uppercase"><span class="lang-en">${escapeHtml(rpCatEn)}</span><span class="lang-hi hidden">${escapeHtml(rpCatHi)}</span></span><span class="bg-slate-950/65 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full"><span class="lang-en">⏱️ ${rpMins} Min</span><span class="lang-hi hidden">⏱️ ${rpMins} मिनट</span></span></div>${fallbackCover}`
         : fallbackCover;
 
     return `
         <a href="/blog/${encodeURIComponent(rpSlug)}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-lift flex flex-col group">
-            <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">${coverHtml}</div>
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-900" style="aspect-ratio:16/9;">${coverHtml}</div>
             <div class="p-4 md:p-5 flex flex-col flex-grow">
                 <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-2 mb-3 flex-grow">
                     <span class="lang-en">${escapeHtml(rpTitleEn)}</span>
@@ -386,6 +395,10 @@ export default async (req) => {
         const showUpdated = modIso.slice(0, 10) !== pubIso.slice(0, 10);
 
         const imgUrl = sanitizeHttpUrl(post.image || "");
+        const imgOrigin = getOriginSafe(imgUrl);
+        const imgPreloadHints = imgUrl
+            ? `${imgOrigin && imgOrigin !== SITE_URL ? `<link rel="preconnect" href="${escapeHtml(imgOrigin)}" crossorigin>\n    <link rel="dns-prefetch" href="${escapeHtml(imgOrigin)}">\n    ` : ""}<link rel="preload" as="image" href="${escapeHtml(imgUrl)}" fetchpriority="high">`
+            : "";
 
         const sanitizedEn = sanitizeServerHtml(rawBodyEn);
         const sanitizedHi = sanitizeServerHtml(rawBodyHi);
@@ -530,9 +543,13 @@ export default async (req) => {
     <meta name="twitter:title" content="${escapeHtml(titleEn)} | Stenogym">
     <meta name="twitter:description" content="${escapeHtml(desc)}">
 
+    ${imgPreloadHints}
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
     <script>
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -541,16 +558,27 @@ export default async (req) => {
             document.documentElement.classList.remove('dark');
         }
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
-    <script defer src="/site-config.js?v=1.0"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HH10S2KS46');</script>
-    <script type="application/ld+json">${schemaJson}</script>
 
     <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        /* Critical above-the-fold layout CSS — prevents CLS before Tailwind CDN compiles */
+        *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
+        body { margin: 0; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding-top: 4rem; background-color: #f8fafc; color: #1e293b; }
+        .dark body { background-color: #020617; color: #e2e8f0; }
+        .hidden { display: none; }
+        .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 4rem; background-color: #1e1b4b; }
+        .dark .site-nav { background-color: #020617; }
+        .blog-shell { max-width: 80rem; margin-left: auto; margin-right: auto; width: 100%; display: flex; flex-direction: column; gap: 2rem; }
+        .blog-main-col, .blog-side-col { width: 100%; }
+        .hero-cover-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background-color: #0f172a; margin: 0; }
+        .hero-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        @media (min-width: 1024px) {
+            body { padding-top: 5rem; }
+            .site-nav { height: 5rem; }
+            .blog-shell { flex-direction: row; }
+            .blog-main-col { width: 66.666667%; }
+            .blog-side-col { width: 33.333333%; }
+        }
         .hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
         .hover-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.16); }
         .dark .hover-lift:hover { box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.45); }
@@ -585,6 +613,10 @@ export default async (req) => {
         .ad-slot-wrapper { width: 100%; overflow: hidden; text-align: center; }
         .ad-slot-wrapper[data-ad-active="true"] { min-height: 100px; margin: 18px 0; padding: 8px 0; border-radius: 1rem; background: rgba(148,163,184,0.06); }
     </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+    <script defer src="/site-config.js?v=1.0"></script>
+    <script type="application/ld+json">${schemaJson}</script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col pt-16 lg:pt-20 transition-colors duration-300">
     <!-- TOP READING PROGRESS BAR -->
@@ -592,7 +624,7 @@ export default async (req) => {
         <div id="readProgressBar" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-400 transition-[width] duration-100" style="width:0%;"></div>
     </div>
 
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-indigo-950 dark:bg-slate-950 border-b border-white/10 h-16 lg:h-20">
+    <nav class="site-nav fixed top-0 left-0 right-0 z-50 bg-indigo-950 dark:bg-slate-950 border-b border-white/10 h-16 lg:h-20">
         <div class="max-w-7xl mx-auto px-4 md:px-6 h-full flex justify-between items-center text-white">
             <a href="/index.html" class="flex items-center gap-2 font-black tracking-wider text-lg md:text-2xl uppercase"><span class="text-yellow-400">✏️</span> STENOGYM</a>
             <div class="flex items-center gap-2.5 md:gap-5 font-bold text-xs md:text-sm">
@@ -611,8 +643,8 @@ export default async (req) => {
         </div>
     </nav>
 
-    <main class="flex-grow max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-9 w-full flex flex-col lg:flex-row gap-8">
-        <div class="w-full lg:w-2/3 flex flex-col">
+    <main class="blog-shell flex-grow max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-9 w-full flex flex-col lg:flex-row gap-8">
+        <div class="blog-main-col w-full lg:w-2/3 flex flex-col">
             <nav aria-label="Breadcrumb" class="flex items-center justify-between gap-2 mb-5 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <a href="/index.html" class="hover:text-indigo-600">Home</a> <span>›</span>
@@ -625,7 +657,7 @@ export default async (req) => {
 
             <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 ${imgUrl
-                    ? `<figure class="w-full aspect-[16/9] relative overflow-hidden bg-slate-900"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(titleEn)}" width="1280" height="720" fetchpriority="high" decoding="async" class="w-full h-full object-cover"></figure>`
+                    ? `<figure class="hero-cover-frame w-full aspect-[16/9] relative overflow-hidden bg-slate-900"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(titleEn)}" width="1280" height="720" loading="eager" fetchpriority="high" decoding="sync" class="hero-cover-img w-full h-full object-cover"></figure>`
                     : `<div class="w-full bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 cover-dot-grid p-6 md:p-8 text-white">
                         <span class="inline-block bg-white/20 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2">${escapeHtml(categoryEn)}</span>
                         <div class="text-xs font-bold text-indigo-100">STENOGYM EDITORIAL GUIDE &bull; ⏱️ ${readMins} Min Read</div>
@@ -696,7 +728,7 @@ export default async (req) => {
             </section>` : ""}
         </div>
 
-        <aside class="w-full lg:w-1/3">
+        <aside class="blog-side-col w-full lg:w-1/3">
             <div class="lg:sticky lg:top-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5">
                 ${tocDesktopHtml ? `<div class="md:col-span-2 lg:col-span-1">${tocDesktopHtml}</div>` : ""}
 
@@ -857,6 +889,8 @@ export default async (req) => {
             bar.style.width = (total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0) + '%';
         }, { passive: true });
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HH10S2KS46');</script>
 </body>
 </html>`;
 
