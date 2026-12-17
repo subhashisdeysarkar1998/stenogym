@@ -1,5 +1,5 @@
 // ==========================================================
-// STENOGYM GLOBAL SITE CONFIG & FUNNEL TRACKER (v1.0)
+// STENOGYM GLOBAL SITE CONFIG & FUNNEL TRACKER (v1.1)
 // Single Source of Truth for Social URLs, AdSense, PWA & GA4
 // ==========================================================
 (function () {
@@ -161,7 +161,7 @@
     function registerPWA() {
         if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
             window.addEventListener("load", () => {
-                navigator.serviceWorker.register("sw.js").catch(() => {});
+                navigator.serviceWorker.register("/sw.js").catch(() => {});
             });
         }
     }

@@ -619,9 +619,9 @@ async function hydrateCaFeaturedGear() {
     const grid = document.getElementById("caLiveGearGrid");
     if (!grid) return;
     try {
-        let items = readSessionCache("sg_ca_gear_v2");
+        let items = readSessionCache("sg_ca_gear_v3");
         if (!items) {
-            const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=20`);
+            const res = await fetch(`${FIRESTORE_REST_BASE}/store_products?pageSize=100`);
             if (!res.ok) return;
             const json = await res.json();
             if (!Array.isArray(json.documents) || json.documents.length === 0) return;
@@ -629,7 +629,7 @@ async function hydrateCaFeaturedGear() {
                 .map((doc) => formatRestDocument(doc))
                 .filter((p) => p && p.name)
                 .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-            writeSessionCache("sg_ca_gear_v2", items);
+            writeSessionCache("sg_ca_gear_v3", items);
         }
         const picks = items.slice(0, 3);
         if (picks.length === 0) return;
