@@ -1,5 +1,5 @@
 {
-  "name": "Stenogym \u2014 Free Current Affairs, Static GK & AI Steno Room",
+  "name": "Stenogym — Free Current Affairs, Static GK & AI Steno Room",
   "short_name": "Stenogym",
   "description": "100% Free Daily Current Affairs, Bilingual Quizzes, Static GK Vault & AI Shorthand Practice for SSC, IBPS & RRB aspirants.",
   "start_url": "/current-affairs.html?source=pwa",
@@ -32,6 +32,26 @@
       "short_name": "Static GK",
       "url": "/gk.html",
       "description": "Topic-wise cheat sheets, flashcards & PYQs"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

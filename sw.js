@@ -1,5 +1,5 @@
 // Stenogym Lightweight PWA Service Worker (Network-First, Zero Stale Data)
-const CACHE_NAME = "stenogym-shell-v2";
+const CACHE_NAME = "stenogym-shell-v3";
 const SHELL_ASSETS = [
     "/",
     "/index.html",

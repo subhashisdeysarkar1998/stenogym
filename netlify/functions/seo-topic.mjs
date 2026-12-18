@@ -121,6 +121,10 @@ function renderNotFoundPage(label) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Study Deck Not Found | Stenogym</title>
     <meta name="robots" content="noindex, follow">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-6 font-sans">
@@ -338,7 +342,7 @@ function renderSeoHtmlPage({
                 isAccessibleForFree: true,
                 educationalLevel: "SSC CGL, CHSL, Stenographer, IBPS PO/Clerk, RRB NTPC",
                 author: { "@type": "Organization", name: "Stenogym Editorial Desk", url: `${SITE_URL}/about.html` },
-                provider: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/` },
+                provider: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 } },
                 url: canonicalUrl
             },
             {
@@ -362,6 +366,10 @@ function renderSeoHtmlPage({
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
     <meta name="robots" content="${robotsDirective}">
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#1e1b4b">
 
     <meta property="og:site_name" content="Stenogym">
@@ -369,6 +377,10 @@ function renderSeoHtmlPage({
     <meta property="og:title" content="${escapeHtml(cleanTitle)} | Stenogym">
     <meta property="og:description" content="${escapeHtml(metaDesc)}">
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+    <meta property="og:image" content="${SITE_URL}/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:image" content="${SITE_URL}/og-banner.png">
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -384,7 +396,7 @@ function renderSeoHtmlPage({
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };</script>
-    <script defer src="/site-config.js?v=1.0"></script>
+    <script defer src="/site-config.js?v=1.1"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HH10S2KS46');</script>
     <script type="application/ld+json">${schemaJson}</script>

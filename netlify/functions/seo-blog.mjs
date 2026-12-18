@@ -1,8 +1,8 @@
 // netlify/functions/seo-blog.mjs (v2.2)
 // Crawlable Server-Rendered Bilingual Blog Articles at /blog/:slug
 // Upgrades (v2.2): Core Web Vitals optimization — hero image preconnect + high-priority preload,
-// non-blocking Google Fonts, critical above-the-fold CSS to eliminate Desktop CLS,
-// explicit dimensions on all images, lazy-loading on inline body images, and non-blocking GA4 placement.
+// non-blocking Google Fonts, critical above-the-fold layout CSS to eliminate Desktop CLS,
+// explicit dimensions on all images, lazy-loading for in-article images, and non-blocking GA4 placement.
 
 const PROJECT_ID = "stenogym";
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -90,6 +90,7 @@ function sanitizeServerHtml(html) {
         .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
         .replace(/javascript:/gi, "");
     clean = clean.replace(/<table\b/gi, '<div class="table-wrap"><table').replace(/<\/table>/gi, '</table></div>');
+    // Ensure any inline body images are lazy-loaded and async-decoded so they never compete with the LCP cover
     clean = clean.replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
     return clean;
 }
@@ -349,7 +350,7 @@ export default async (req) => {
         ]);
 
         if (!post) {
-            return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide Not Found | Stenogym</title><meta name="robots" content="noindex,follow"><script src="https://cdn.tailwindcss.com"></script></head><body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 font-sans"><div class="bg-white border border-slate-200 rounded-3xl p-8 max-w-md text-center space-y-4"><div class="text-4xl">✍️</div><h1 class="text-xl font-black">Guide Not Found</h1><p class="text-sm text-slate-500">This guide may have moved. Browse all exam guides on our Blog Hub.</p><a href="/blog.html" class="inline-block bg-indigo-600 text-white font-black text-xs px-5 py-3 rounded-xl">Open Blog Hub &rarr;</a></div></body></html>`, { status: 404, headers: CACHE_404_HEADERS });
+            return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide Not Found | Stenogym</title><meta name="robots" content="noindex,follow"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><script src="https://cdn.tailwindcss.com"></script></head><body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 font-sans"><div class="bg-white border border-slate-200 rounded-3xl p-8 max-w-md text-center space-y-4"><div class="text-4xl">✍️</div><h1 class="text-xl font-black">Guide Not Found</h1><p class="text-sm text-slate-500">This guide may have moved. Browse all exam guides on our Blog Hub.</p><a href="/blog.html" class="inline-block bg-indigo-600 text-white font-black text-xs px-5 py-3 rounded-xl">Open Blog Hub &rarr;</a></div></body></html>`, { status: 404, headers: CACHE_404_HEADERS });
         }
 
         // Permanent 301 redirect from legacy /blog/<docId> to clean /blog/<slug>
@@ -396,9 +397,6 @@ export default async (req) => {
 
         const imgUrl = sanitizeHttpUrl(post.image || "");
         const imgOrigin = getOriginSafe(imgUrl);
-        const imgPreloadHints = imgUrl
-            ? `${imgOrigin && imgOrigin !== SITE_URL ? `<link rel="preconnect" href="${escapeHtml(imgOrigin)}" crossorigin>\n    <link rel="dns-prefetch" href="${escapeHtml(imgOrigin)}">\n    ` : ""}<link rel="preload" as="image" href="${escapeHtml(imgUrl)}" fetchpriority="high">`
-            : "";
 
         const sanitizedEn = sanitizeServerHtml(rawBodyEn);
         const sanitizedHi = sanitizeServerHtml(rawBodyHi);
@@ -492,7 +490,7 @@ export default async (req) => {
                 datePublished: pubIso,
                 dateModified: modIso,
                 author: { "@type": "Organization", name: "Stenogym Editorial Desk", url: `${SITE_URL}/about.html` },
-                publisher: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/` },
+                publisher: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 } },
                 mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl }
             },
             {
@@ -518,6 +516,10 @@ export default async (req) => {
 
         const schemaJson = JSON.stringify({ "@context": "https://schema.org", "@graph": schemaGraph });
 
+        const imgPreloadHints = imgUrl
+            ? `${imgOrigin && imgOrigin !== SITE_URL ? `<link rel="preconnect" href="${escapeHtml(imgOrigin)}" crossorigin>\n    <link rel="dns-prefetch" href="${escapeHtml(imgOrigin)}">\n    ` : ""}<link rel="preload" as="image" href="${escapeHtml(imgUrl)}" fetchpriority="high">`
+            : "";
+
         const html = `<!DOCTYPE html>
 <html lang="en" class="light scroll-smooth">
 <head>
@@ -528,6 +530,10 @@ export default async (req) => {
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#1e1b4b">
 
     <meta property="og:site_name" content="Stenogym">
@@ -538,7 +544,7 @@ export default async (req) => {
     <meta property="article:published_time" content="${escapeHtml(pubIso)}">
     <meta property="article:modified_time" content="${escapeHtml(modIso)}">
     <meta property="article:section" content="${escapeHtml(categoryEn)}">
-    ${imgUrl ? `<meta property="og:image" content="${escapeHtml(imgUrl)}">\n    <meta property="og:image:width" content="1280">\n    <meta property="og:image:height" content="720">\n    <meta name="twitter:image" content="${escapeHtml(imgUrl)}">` : ""}
+    ${imgUrl ? `<meta property="og:image" content="${escapeHtml(imgUrl)}">\n    <meta property="og:image:width" content="1280">\n    <meta property="og:image:height" content="720">\n    <meta name="twitter:image" content="${escapeHtml(imgUrl)}">` : `<meta property="og:image" content="${SITE_URL}/og-banner.png">\n    <meta property="og:image:width" content="1200">\n    <meta property="og:image:height" content="630">\n    <meta name="twitter:image" content="${SITE_URL}/og-banner.png">`}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(titleEn)} | Stenogym">
     <meta name="twitter:description" content="${escapeHtml(desc)}">
@@ -551,23 +557,14 @@ export default async (req) => {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
-    <script>
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
-
     <style>
-        /* Critical above-the-fold layout CSS — prevents CLS before Tailwind CDN compiles */
+        /* Critical above-the-fold layout CSS — prevents CLS before Tailwind JIT compiles */
         *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body { margin: 0; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding-top: 4rem; background-color: #f8fafc; color: #1e293b; }
         .dark body { background-color: #020617; color: #e2e8f0; }
         .hidden { display: none; }
         .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 4rem; background-color: #1e1b4b; }
-        .dark .site-nav { background-color: #020617; }
         .blog-shell { max-width: 80rem; margin-left: auto; margin-right: auto; width: 100%; display: flex; flex-direction: column; gap: 2rem; }
         .blog-main-col, .blog-side-col { width: 100%; }
         .hero-cover-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background-color: #0f172a; margin: 0; }
@@ -613,9 +610,17 @@ export default async (req) => {
         .ad-slot-wrapper { width: 100%; overflow: hidden; text-align: center; }
         .ad-slot-wrapper[data-ad-active="true"] { min-height: 100px; margin: 18px 0; padding: 8px 0; border-radius: 1rem; background: rgba(148,163,184,0.06); }
     </style>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
-    <script defer src="/site-config.js?v=1.0"></script>
+    <script defer src="/site-config.js?v=1.1"></script>
     <script type="application/ld+json">${schemaJson}</script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans min-h-screen flex flex-col pt-16 lg:pt-20 transition-colors duration-300">

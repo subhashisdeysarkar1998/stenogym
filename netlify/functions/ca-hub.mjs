@@ -454,7 +454,7 @@ export default async (req) => {
                 url: `${SITE_URL}/current-affairs-archive`,
                 inLanguage: ["en-IN", "hi-IN"],
                 isPartOf: { "@type": "WebSite", name: "Stenogym", url: `${SITE_URL}/` },
-                publisher: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/` }
+                publisher: { "@type": "Organization", name: "Stenogym", url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 } }
             },
             { "@type": "ItemList", name: "Daily, Weekly, Monthly & Special Current Affairs Decks", numberOfItems: itemListElements.length, itemListElement: itemListElements },
             {
@@ -799,6 +799,10 @@ export default async (req) => {
     <link rel="canonical" href="${SITE_URL}/current-affairs-archive" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#1e1b4b" />
 
     <meta property="og:site_name" content="Stenogym" />
@@ -806,6 +810,10 @@ export default async (req) => {
     <meta property="og:title" content="Current Affairs 2026–27 Master Archive | Stenogym" />
     <meta property="og:description" content="100% Free Bilingual Current Affairs Archive: Daily digests, Weekly speed drills, 12-Category Monthly folders &amp; Special boosters." />
     <meta property="og:url" content="${SITE_URL}/current-affairs-archive" />
+    <meta property="og:image" content="${SITE_URL}/og-banner.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image" content="${SITE_URL}/og-banner.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -826,7 +834,7 @@ export default async (req) => {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } }
         };
     </script>
-    <script defer src="/site-config.js?v=1.0"></script>
+    <script defer src="/site-config.js?v=1.1"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-HH10S2KS46"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HH10S2KS46');</script>
     <script type="application/ld+json">${schemaJson}</script>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found (404) | Stenogym</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#1e1b4b">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col items-center justify-center p-6">
+    <main class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 md:p-10 max-w-lg w-full text-center shadow-lg space-y-5">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center p-3">
+            <img src="/icon-192.png" alt="Stenogym" class="w-full h-full object-contain">
+        </div>
+        <div class="space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-black uppercase tracking-wider">Error 404</span>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Page Not Found</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">This link may have moved or expired. Jump straight back into your free preparation below.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs font-black">
+            <a href="/" class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-xl shadow-sm transition">🏠 Home Page</a>
+            <a href="/current-affairs-archive" class="bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-xl shadow-sm transition">📚 2026–27 Archive</a>
+            <a href="/current-affairs.html" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 py-3 px-4 rounded-xl transition">🗞️ Daily Current Affairs</a>
+            <a href="/app.html" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 py-3 px-4 rounded-xl transition">🎧 Steno Practice Room</a>
+        </div>
+    </main>
+</body>
+</html>
